@@ -1,13 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowLeft,
-  CheckCircle2,
   Cpu,
   Disc,
   Gamepad2,
   HardDrive,
-  Loader2,
   Lock,
 } from 'lucide-react';
 import { useI18n } from '../i18n/useI18n';
@@ -43,8 +42,13 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
   const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [score, setScore] = useState(0);
+  const [wheelFailed, setWheelFailed] = useState(false);
   const inputRef = useRef({ left: false, right: false, up: false, down: false, paddleX: 0.5 });
   const isRealRom = Boolean(game.playable);
+
+  useEffect(() => {
+    setWheelFailed(false);
+  }, [game.id, game.wheelUrl]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -296,6 +300,9 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
   const isLaunching = isRealRom && (!launchState || launchState.status === 'launching');
   const isLaunched = isRealRom && launchState?.status === 'launched';
   const isError = isRealRom && launchState?.status === 'error';
+  const isLaunchSplash = isRealRom && !isError;
+  const isPortrait = orientation === 'portrait';
+  const showWheelLogo = Boolean(game.wheelUrl) && !wheelFailed;
 
   return (
     <div
@@ -303,9 +310,10 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
         position: 'absolute',
         inset: 0,
         zIndex: 30,
-        background: '#050812',
+        background: isLaunchSplash ? 'var(--bg-screen)' : '#050812',
         display: 'flex',
         flexDirection: 'column',
+        overflow: 'hidden',
       }}
     >
       {!isRealRom && (
@@ -322,64 +330,434 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
         />
       )}
 
-      {/* Real ROM RetroArch Launch Backdrop */}
-      {isRealRom && (
+      {/* Theme-Driven Ambient Launch Splash Backdrop */}
+      {isLaunchSplash && (
         <div
           style={{
             position: 'absolute',
             inset: 0,
-            background: isError
-              ? 'radial-gradient(circle at 50% 42%, rgba(239,68,68,0.22) 0%, #050812 68%)'
-              : 'radial-gradient(circle at 50% 42%, rgba(16,245,160,0.18) 0%, rgba(0,245,255,0.08) 38%, #050812 72%)',
+            pointerEvents: 'none',
+            overflow: 'hidden',
+          }}
+        >
+          <motion.div
+            animate={{
+              opacity: isLaunched ? [0.16, 0.24, 0.16] : [0.14, 0.28, 0.14],
+              scale: [0.95, 1.08, 0.95],
+            }}
+            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+            style={{
+              position: 'absolute',
+              top: '44%',
+              left: '50%',
+              width: isPortrait ? 380 : 520,
+              height: isPortrait ? 380 : 520,
+              transform: 'translate(-50%, -50%)',
+              borderRadius: '50%',
+              background: 'var(--accent-primary)',
+              filter: 'blur(96px)',
+            }}
+          />
+          <motion.div
+            animate={{
+              opacity: [0.08, 0.16, 0.08],
+              scale: [1.05, 0.92, 1.05],
+            }}
+            transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+            style={{
+              position: 'absolute',
+              top: '56%',
+              left: '50%',
+              width: isPortrait ? 280 : 380,
+              height: isPortrait ? 280 : 380,
+              transform: 'translate(-50%, -50%)',
+              borderRadius: '50%',
+              background: 'var(--accent-secondary)',
+              filter: 'blur(92px)',
+            }}
+          />
+        </div>
+      )}
+
+      {/* Error Backdrop */}
+      {isError && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'radial-gradient(circle at 50% 42%, rgba(239,68,68,0.22) 0%, #050812 68%)',
           }}
         />
       )}
 
-      {/* Live RetroArch Video Shader Preview Overlay */}
-      {videoShader !== 'none' && (
+      {/* Live RetroArch Video Shader Preview Overlay (Interactive Demo Only) */}
+      {!isRealRom && videoShader !== 'none' && (
         <div className={`video-shader-overlay shader-${videoShader}`} />
       )}
 
-      {/* Top RetroArch Live HUD */}
-      <div
-        style={{
-          position: 'relative',
-          zIndex: 10,
-          padding: '8px 12px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          background: 'linear-gradient(180deg, rgba(4,7,15,0.88), rgba(4,7,15,0))',
-        }}
-      >
-        <div>
-          <div className="font-display" style={{ fontSize: 13, fontWeight: 900, color: '#ffffff' }}>
-            {game.title}
+      {/* Top RetroArch Live HUD (Interactive Demo & Error Mode Only) */}
+      {!isLaunchSplash && (
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 10,
+            padding: '8px 12px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            background: 'linear-gradient(180deg, rgba(4,7,15,0.88), rgba(4,7,15,0))',
+          }}
+        >
+          <div>
+            <div className="font-display" style={{ fontSize: 13, fontWeight: 900, color: '#ffffff' }}>
+              {game.title}
+            </div>
+            <div className="font-mono" style={{ fontSize: 9.5, color: '#94a3b8' }}>
+              <Cpu size={10} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} />
+              RetroArch • {resolvedCore} • {isRealRom ? 'ROM LOCALE' : '60 FPS'} • {t('ingame.shaderLabel')}: {videoShader.toUpperCase()}
+            </div>
           </div>
-          <div className="font-mono" style={{ fontSize: 9.5, color: '#94a3b8' }}>
-            <Cpu size={10} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} />
-            RetroArch • {resolvedCore} • {isRealRom ? 'ROM LOCALE' : '60 FPS'} • {t('ingame.shaderLabel')}: {videoShader.toUpperCase()}
+
+          <div className="font-mono" style={{ textAlign: 'right' }}>
+            {isError ? (
+              <div style={{ fontSize: 11, fontWeight: 800, color: '#f87171' }}>
+                LAUNCH FAILED
+              </div>
+            ) : (
+              <div style={{ fontSize: 13, fontWeight: 800, color: '#facc15' }}>
+                1UP {String(score).padStart(6, '0')}
+              </div>
+            )}
+            <div style={{ fontSize: 9, color: '#00f5a0' }}>
+              {isPortrait ? 'TATE 480×800' : 'LAND 800×480'}
+            </div>
           </div>
         </div>
+      )}
 
-        <div className="font-mono" style={{ textAlign: 'right' }}>
-          {isRealRom ? (
-            <div style={{ fontSize: 11, fontWeight: 800, color: isError ? '#f87171' : '#34f5b2' }}>
-              {isError ? 'LAUNCH FAILED' : isLaunched ? `PID ${launchState?.pid ?? 'LIVE'}` : 'STARTING...'}
+      {/* Console-Grade SpinCade Launch Splash Animation (Launching & Running) */}
+      {isLaunchSplash && (
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 10,
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: isPortrait ? '42px 24px 28px' : '32px 36px 24px',
+          }}
+        >
+          {/* Subtle Top Brand Wordmark */}
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 0.72, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="font-display"
+            style={{
+              fontSize: 11,
+              fontWeight: 800,
+              letterSpacing: '0.28em',
+              color: 'var(--text-secondary)',
+              textTransform: 'uppercase',
+            }}
+          >
+            SPINCADE
+          </motion.div>
+
+          {/* Center Animated SpinCade Emblem + Game Wheel/Title + Pulsing Progress */}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: isPortrait ? 22 : 16,
+              width: '100%',
+              maxWidth: isPortrait ? 400 : 560,
+              textAlign: 'center',
+            }}
+          >
+            {/* Glowing Animated SpinCade Gyroscopic Emblem */}
+            <motion.div
+              initial={{ scale: 0.78, opacity: 0 }}
+              animate={{ scale: [1, 1.035, 1], opacity: 1 }}
+              transition={{
+                scale: { duration: 2.8, repeat: Infinity, ease: 'easeInOut' },
+                opacity: { duration: 0.4, ease: 'easeOut' },
+              }}
+              style={{
+                position: 'relative',
+                width: isPortrait ? 132 : 116,
+                height: isPortrait ? 132 : 116,
+                borderRadius: '50%',
+                background: 'var(--bg-panel)',
+                border: '1.5px solid var(--border-subtle)',
+                boxShadow: 'var(--glow-primary)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {/* Outer Rotating Orbital Ring */}
+              <motion.svg
+                viewBox="0 0 200 200"
+                width={isPortrait ? 124 : 108}
+                height={isPortrait ? 124 : 108}
+                animate={{ rotate: 360 }}
+                transition={{
+                  duration: isLaunching ? 6 : 12,
+                  repeat: Infinity,
+                  ease: 'linear',
+                }}
+                style={{ position: 'absolute' }}
+              >
+                <g transform="translate(100, 100)">
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="86"
+                    fill="none"
+                    stroke="var(--accent-primary)"
+                    strokeOpacity="0.24"
+                    strokeWidth="1.5"
+                  />
+                  <g stroke="var(--accent-primary)" strokeWidth="2.8" strokeLinecap="round" strokeOpacity="0.7">
+                    {Array.from({ length: 24 }).map((_, i) => (
+                      <line
+                        key={i}
+                        x1="0"
+                        y1="-86"
+                        x2="0"
+                        y2={i % 6 === 0 ? '-75' : '-80'}
+                        transform={`rotate(${i * 15})`}
+                      />
+                    ))}
+                  </g>
+                  <path
+                    d="M -14 -66 A 67 67 0 0 1 66 14"
+                    fill="none"
+                    stroke="var(--accent-primary)"
+                    strokeWidth="6.5"
+                    strokeLinecap="round"
+                  />
+                  <polygon points="66,22 57,8 75,8" fill="var(--accent-primary)" />
+                  <path
+                    d="M 14 66 A 67 67 0 0 1 -66 -14"
+                    fill="none"
+                    stroke="var(--accent-secondary)"
+                    strokeWidth="6.5"
+                    strokeLinecap="round"
+                  />
+                  <polygon points="-66,-22 -57,-8 -75,-8" fill="var(--accent-secondary)" />
+                </g>
+              </motion.svg>
+
+              {/* Inner Gyroscopic Screen Core */}
+              <svg
+                viewBox="0 0 200 200"
+                width={isPortrait ? 124 : 108}
+                height={isPortrait ? 124 : 108}
+                style={{ position: 'relative', zIndex: 2 }}
+              >
+                <g transform="translate(100, 100)">
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="46"
+                    fill="var(--bg-panel-strong)"
+                    stroke="var(--accent-primary)"
+                    strokeOpacity="0.45"
+                    strokeWidth="2"
+                    strokeDasharray="7 5"
+                  />
+                  <rect
+                    x="-19"
+                    y="-31"
+                    width="38"
+                    height="62"
+                    rx="7"
+                    fill="none"
+                    stroke="var(--accent-secondary)"
+                    strokeOpacity="0.55"
+                    strokeWidth="2.2"
+                    strokeDasharray="4 3"
+                  />
+                  <rect
+                    x="-31"
+                    y="-19"
+                    width="62"
+                    height="38"
+                    rx="7"
+                    fill="var(--bg-panel)"
+                    stroke="var(--accent-primary)"
+                    strokeWidth="3.2"
+                  />
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="9"
+                    fill="var(--bg-panel-strong)"
+                    stroke="var(--accent-secondary)"
+                    strokeWidth="2.5"
+                  />
+                  <circle cx="0" cy="0" r="3.5" fill="var(--text-primary)" />
+                </g>
+              </svg>
+            </motion.div>
+
+            {/* Game Wheel Logo or Crisp Typography */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.08 }}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 6,
+                width: '100%',
+              }}
+            >
+              {showWheelLogo ? (
+                <img
+                  src={game.wheelUrl}
+                  alt={game.title}
+                  onError={() => setWheelFailed(true)}
+                  style={{
+                    maxWidth: isPortrait ? '82%' : 360,
+                    maxHeight: isPortrait ? 110 : 96,
+                    objectFit: 'contain',
+                    filter: 'drop-shadow(0 8px 22px rgba(0,0,0,0.55))',
+                  }}
+                />
+              ) : (
+                <h2
+                  className="font-display"
+                  style={{
+                    fontSize: isPortrait ? 'clamp(22px, 5vw, 30px)' : 'clamp(24px, 3vw, 36px)',
+                    fontWeight: 900,
+                    letterSpacing: '0.06em',
+                    lineHeight: 1.15,
+                    color: 'var(--text-primary)',
+                    textShadow: 'var(--glow-primary)',
+                    margin: 0,
+                  }}
+                >
+                  {game.title}
+                </h2>
+              )}
+              {showWheelLogo && (
+                <div
+                  className="font-mono"
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 700,
+                    letterSpacing: '0.12em',
+                    color: 'var(--text-secondary)',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {game.title}
+                </div>
+              )}
+            </motion.div>
+
+            {/* Subtle Pulsing Progress Bar & Status Label */}
+            <div
+              style={{
+                width: '100%',
+                maxWidth: isPortrait ? 280 : 340,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 9,
+              }}
+            >
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  height: 5,
+                  borderRadius: 999,
+                  background: 'var(--bg-panel)',
+                  border: '1px solid var(--border-subtle)',
+                  overflow: 'hidden',
+                }}
+              >
+                {isLaunching ? (
+                  <motion.div
+                    animate={{ x: ['-100%', '220%'] }}
+                    transition={{ duration: 1.35, repeat: Infinity, ease: 'easeInOut' }}
+                    style={{
+                      width: '45%',
+                      height: '100%',
+                      borderRadius: 999,
+                      background: 'var(--accent-primary)',
+                      boxShadow: 'var(--glow-primary)',
+                    }}
+                  />
+                ) : (
+                  <motion.div
+                    animate={{ opacity: [0.55, 1, 0.55] }}
+                    transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      borderRadius: 999,
+                      background: 'var(--accent-primary)',
+                      boxShadow: 'var(--glow-primary)',
+                    }}
+                  />
+                )}
+              </div>
+
+              <motion.div
+                animate={{ opacity: [0.65, 1, 0.65] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                className="font-mono"
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: '0.2em',
+                  color: 'var(--accent-primary)',
+                }}
+              >
+                {isLaunching ? 'AVVIO IN CORSO...' : 'IN ESECUZIONE'}
+              </motion.div>
             </div>
-          ) : (
-            <div style={{ fontSize: 13, fontWeight: 800, color: '#facc15' }}>
-              1UP {String(score).padStart(6, '0')}
-            </div>
-          )}
-          <div style={{ fontSize: 9, color: '#00f5a0' }}>
-            {orientation === 'portrait' ? 'TATE 480×800' : 'LAND 800×480'}
           </div>
-        </div>
-      </div>
 
-      {/* Real RetroArch Launch Status Stage */}
-      {isRealRom && (
+          {/* Discreet Bottom Exit Button */}
+          <button
+            type="button"
+            onClick={onExit}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 7,
+              padding: '7px 14px',
+              borderRadius: 999,
+              border: '1px solid var(--border-subtle)',
+              background: 'var(--bg-panel)',
+              color: 'var(--text-secondary)',
+              fontFamily: 'JetBrains Mono, monospace',
+              fontSize: 10.5,
+              fontWeight: 700,
+              letterSpacing: '0.08em',
+              cursor: 'pointer',
+              backdropFilter: 'blur(10px)',
+            }}
+          >
+            <ArrowLeft size={12} style={{ color: 'var(--accent-primary)' }} />
+            ESC / B — {t('ingame.backToSpincade').toUpperCase()}
+          </button>
+        </div>
+      )}
+
+      {/* Clear Actionable Error Card (Only when launch fails) */}
+      {isError && (
         <div
           style={{
             position: 'relative',
@@ -388,26 +766,18 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: orientation === 'portrait' ? '16px 20px' : '12px 28px',
+            padding: isPortrait ? '16px 20px' : '12px 28px',
           }}
         >
           <div
             style={{
               width: '100%',
-              maxWidth: orientation === 'portrait' ? 410 : 540,
+              maxWidth: isPortrait ? 410 : 540,
               borderRadius: 16,
-              padding: orientation === 'portrait' ? '22px 18px' : '20px 24px',
+              padding: isPortrait ? '22px 18px' : '20px 24px',
               background: 'rgba(9, 14, 28, 0.88)',
-              border: `1.5px solid ${
-                isError
-                  ? 'rgba(248, 113, 113, 0.65)'
-                  : isLaunched
-                    ? 'rgba(52, 245, 178, 0.72)'
-                    : 'rgba(0, 245, 255, 0.55)'
-              }`,
-              boxShadow: isError
-                ? '0 16px 46px rgba(0,0,0,0.6), 0 0 28px rgba(239,68,68,0.22)'
-                : '0 16px 46px rgba(0,0,0,0.6), 0 0 32px rgba(16,245,160,0.2)',
+              border: '1.5px solid rgba(248, 113, 113, 0.65)',
+              boxShadow: '0 16px 46px rgba(0,0,0,0.6), 0 0 28px rgba(239,68,68,0.22)',
               backdropFilter: 'blur(14px)',
               display: 'flex',
               flexDirection: 'column',
@@ -424,42 +794,24 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: isError
-                  ? 'rgba(239, 68, 68, 0.16)'
-                  : isLaunched
-                    ? 'rgba(16, 245, 160, 0.16)'
-                    : 'rgba(0, 245, 255, 0.14)',
-                border: `1px solid ${
-                  isError
-                    ? 'rgba(248, 113, 113, 0.55)'
-                    : isLaunched
-                      ? 'rgba(52, 245, 178, 0.65)'
-                      : 'rgba(0, 245, 255, 0.55)'
-                }`,
-                color: isError ? '#f87171' : isLaunched ? '#34f5b2' : '#00f5ff',
+                background: 'rgba(239, 68, 68, 0.16)',
+                border: '1px solid rgba(248, 113, 113, 0.55)',
+                color: '#f87171',
               }}
             >
-              {isLaunching && (
-                <Loader2 size={26} style={{ animation: 'spin 0.9s linear infinite' }} />
-              )}
-              {isLaunched && <CheckCircle2 size={28} />}
-              {isError && <AlertTriangle size={26} />}
+              <AlertTriangle size={26} />
             </div>
 
             <div
               className="font-display"
               style={{
-                fontSize: orientation === 'portrait' ? 16 : 18,
+                fontSize: isPortrait ? 16 : 18,
                 fontWeight: 900,
                 letterSpacing: '0.09em',
-                color: isError ? '#fca5a5' : isLaunched ? '#34f5b2' : '#ffffff',
+                color: '#fca5a5',
               }}
             >
-              {isLaunching
-                ? 'AVVIO RETROARCH...'
-                : isLaunched
-                  ? 'RETROARCH AVVIATO'
-                  : 'AVVIO RETROARCH NON RIUSCITO'}
+              AVVIO RETROARCH NON RIUSCITO
             </div>
 
             <div
@@ -475,14 +827,9 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
                 gap: 6,
               }}
             >
-              <span className="badge-pill" style={{ borderColor: 'rgba(0,245,255,0.45)', color: '#7dd3fc' }}>
+              <span className="badge-pill" style={{ borderColor: 'rgba(248,113,113,0.45)', color: '#fca5a5' }}>
                 <Cpu size={10} /> {resolvedCore}
               </span>
-              {isLaunched && launchState?.pid !== undefined && (
-                <span className="badge-pill rom-ready">
-                  PID {launchState.pid}
-                </span>
-              )}
             </div>
 
             <div
@@ -504,7 +851,7 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
               }}
               title={game.romPath || game.romFile}
             >
-              <HardDrive size={11} style={{ flexShrink: 0, color: '#34f5b2' }} />
+              <HardDrive size={11} style={{ flexShrink: 0, color: '#f87171' }} />
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {game.romPath || game.romFile}
               </span>
@@ -515,9 +862,9 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
                 style={{
                   fontSize: 11.5,
                   lineHeight: 1.4,
-                  color: isError ? '#fecaca' : '#cbd5e1',
-                  background: isError ? 'rgba(239,68,68,0.12)' : 'rgba(16,245,160,0.08)',
-                  border: `1px solid ${isError ? 'rgba(248,113,113,0.35)' : 'rgba(52,245,178,0.28)'}`,
+                  color: '#fecaca',
+                  background: 'rgba(239,68,68,0.12)',
+                  border: '1px solid rgba(248,113,113,0.35)',
                   borderRadius: 9,
                   padding: '8px 12px',
                   width: '100%',
@@ -537,8 +884,8 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
                 gap: 7,
                 padding: '8px 16px',
                 borderRadius: 10,
-                border: `1px solid ${isError ? 'rgba(248,113,113,0.65)' : 'rgba(52,245,178,0.7)'}`,
-                background: isError ? 'rgba(239,68,68,0.2)' : 'rgba(16,245,160,0.16)',
+                border: '1px solid rgba(248,113,113,0.65)',
+                background: 'rgba(239,68,68,0.2)',
                 color: '#ffffff',
                 fontFamily: 'Orbitron, sans-serif',
                 fontSize: 10.5,
@@ -553,65 +900,67 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
         </div>
       )}
 
-      {/* Bottom Interactive Controls + Smart Stay Exit Banner */}
-      <div
-        style={{
-          position: 'relative',
-          zIndex: 10,
-          marginTop: 'auto',
-          padding: '10px 12px',
-          background: 'linear-gradient(0deg, rgba(4,7,15,0.92), rgba(4,7,15,0))',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 8,
-          flexWrap: 'wrap',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          {game.spinner && (
-            <span className="badge-pill spinner">
-              <Disc size={10} /> {t('ingame.moveSpinner')}
-            </span>
-          )}
-          {game.c64JumpUp && (
-            <span className="badge-pill c64">
-              <Gamepad2 size={10} /> {t('ingame.c64Active')}
-            </span>
-          )}
-          {!game.spinner && !game.c64JumpUp && (
-            <span className="badge-pill">
-              {t('ingame.moveShip')}
-            </span>
-          )}
-          {orientation === 'portrait' && smartStay && (
-            <span className="badge-pill" style={{ color: '#00f5a0' }}>
-              <Lock size={9} /> {t('ingame.smartStayKeep')}
-            </span>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={onExit}
+      {/* Bottom Interactive Controls + Smart Stay Exit Banner (Interactive Demo Only) */}
+      {!isRealRom && (
+        <div
           style={{
-            display: 'inline-flex',
+            position: 'relative',
+            zIndex: 10,
+            marginTop: 'auto',
+            padding: '10px 12px',
+            background: 'linear-gradient(0deg, rgba(4,7,15,0.92), rgba(4,7,15,0))',
+            display: 'flex',
             alignItems: 'center',
-            gap: 6,
-            padding: '6px 12px',
-            borderRadius: 8,
-            border: '1px solid rgba(255,255,255,0.35)',
-            background: 'rgba(15, 23, 42, 0.85)',
-            color: '#ffffff',
-            fontFamily: 'JetBrains Mono, monospace',
-            fontSize: 10.5,
-            fontWeight: 700,
-            cursor: 'pointer',
+            justifyContent: 'space-between',
+            gap: 8,
+            flexWrap: 'wrap',
           }}
         >
-          <ArrowLeft size={12} /> {t('ingame.backToSpincade')}
-        </button>
-      </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            {game.spinner && (
+              <span className="badge-pill spinner">
+                <Disc size={10} /> {t('ingame.moveSpinner')}
+              </span>
+            )}
+            {game.c64JumpUp && (
+              <span className="badge-pill c64">
+                <Gamepad2 size={10} /> {t('ingame.c64Active')}
+              </span>
+            )}
+            {!game.spinner && !game.c64JumpUp && (
+              <span className="badge-pill">
+                {t('ingame.moveShip')}
+              </span>
+            )}
+            {isPortrait && smartStay && (
+              <span className="badge-pill" style={{ color: '#00f5a0' }}>
+                <Lock size={9} /> {t('ingame.smartStayKeep')}
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={onExit}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '6px 12px',
+              borderRadius: 8,
+              border: '1px solid rgba(255,255,255,0.35)',
+              background: 'rgba(15, 23, 42, 0.85)',
+              color: '#ffffff',
+              fontFamily: 'JetBrains Mono, monospace',
+              fontSize: 10.5,
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            <ArrowLeft size={12} /> {t('ingame.backToSpincade')}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

@@ -28,7 +28,7 @@ from urllib.parse import quote
 
 import httpx
 
-from gamelist import GamelistManager, normalize_system_id
+from gamelist import GamelistManager, lookup_homebrew_metadata, normalize_system_id
 from retroarch_manager import RetroArchManager
 
 ScrapeCallback = Callable[[Dict[str, Any]], Awaitable[None]]
@@ -37,6 +37,89 @@ LIBRETRO_GITHUB_RAW_URL = "https://raw.githubusercontent.com/libretro-thumbnails
 LIBRETRO_GITHUB_API_URL = "https://api.github.com/repos/libretro-thumbnails"
 LIBRETRO_BASE_URL = "https://thumbnails.libretro.com"
 SCREENSCRAPER_API_URL = "https://api.screenscraper.fr/api2/jeuInfos.php"
+THEGAMESDB_API_URL = "https://api.thegamesdb.net/v1/Games/ByGameName"
+ARCADE_DATABASE_API_URL = "http://adb.arcadeitalia.net/service_scraper.php"
+
+WIKIPEDIA_VG_KEYWORDS: Dict[str, str] = {
+    "it": "videogioco",
+    "en": "video game",
+    "es": "videojuego",
+    "de": "Computerspiel",
+    "fr": "jeu vidéo",
+}
+
+WIKIPEDIA_VG_HINTS: Tuple[str, ...] = (
+    "videogioco",
+    "videogiochi",
+    "video game",
+    "arcade",
+    "console",
+    "nintendo",
+    "sega",
+    "playstation",
+    "super nintendo",
+    "snes",
+    "mega drive",
+    "genesis",
+    "game boy",
+    "atari",
+    "commodore",
+    "amiga",
+    "neo geo",
+    "snk",
+    "capcom",
+    "konami",
+    "namco",
+    "taito",
+    "videojuego",
+    "computerspiel",
+    "videospiel",
+    "jeu vidéo",
+    "jeux vidéo",
+    "platform",
+    "sparatutto",
+    "picchiaduro",
+    "shooter",
+    "rpg",
+    "metroidvania",
+    "run and gun",
+    "beat 'em up",
+    "avventura",
+    "rom",
+)
+
+# Mappa system_id -> platform ID ufficiale TheGamesDB API v1
+THEGAMESDB_PLATFORM_IDS: Dict[str, int] = {
+    "arcade": 23,
+    "neogeo": 24,
+    "daphne": 23,
+    "nes": 7,
+    "snes": 6,
+    "n64": 3,
+    "mastersystem": 35,
+    "megadrive": 18,
+    "sega32x": 33,
+    "segacd": 21,
+    "saturn": 17,
+    "dreamcast": 16,
+    "pcengine": 34,
+    "ps1": 10,
+    "psp": 13,
+    "gb": 4,
+    "gbc": 41,
+    "gba": 5,
+    "nds": 8,
+    "gamegear": 20,
+    "ngp": 4922,
+    "ngpc": 4923,
+    "lynx": 4924,
+    "wonderswan": 4925,
+    "atari2600": 22,
+    "c64": 40,
+    "amiga": 4911,
+    "msx": 4929,
+    "scummvm": 1,
+}
 
 # Caratteri non ammessi nei nomi file Libretro Thumbnails -> sostituiti con '_'
 LIBRETRO_SANITIZE_RE = re.compile(r'[&*/:`?"<>\\|]')
@@ -442,6 +525,118 @@ def _compute_rom_hashes(rom_path: Path) -> Optional[Tuple[str, str, int]]:
         return (f"{crc & 0xFFFFFFFF:08X}", md5.hexdigest().upper(), size)
     except OSError:
         return None
+
+
+def _is_placeholder_description(desc: str) -> bool:
+    """Restituisce True se la descrizione è assente o ancora un testo segnaposto."""
+    s = str(desc or "").strip()
+    if not s or len(s) < 12:
+        return True
+    low = s.lower()
+    return (
+        low.startswith("rom rilevata in ")
+        or low.startswith("rom caricata (")
+        or low in ("n/a", "none", "da identificare")
+    )
+
+
+def _is_placeholder_developer(dev: str) -> bool:
+    """Restituisce True se lo sviluppatore è assente o segnaposto generico."""
+    s = str(dev or "").strip().lower()
+    return s in (
+        "",
+        "local collection",
+        "homebrew / open source",
+        "da identificare (scraper)",
+        "unknown",
+        "n/a",
+    )
+
+
+def _clean_search_title(title: str, filename: str = "") -> str:
+    """Pulisce il titolo da tag regionali/versione `(USA)`, `[!]`, `(Rev 1)` per ricerche API/Wikipedia."""
+    resolved = resolve_arcade_shortname(title, filename)
+    raw = resolved or str(title or "").strip()
+    if not raw and filename:
+        raw = re.sub(r"[_\-]+", " ", Path(filename).stem).strip()
+    cleaned = re.sub(r"\s*[\(\[][^\)\]]*[\)\]]", "", raw)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned or raw
+
+
+def _clean_adb_title(raw_title: str) -> str:
+    """Pulisce il titolo MAME di Arcade Database Italia rimuovendo codici set finali es. `(NGM-2410)`."""
+    t = str(raw_title or "").strip()
+    if not t:
+        return ""
+    cleaned = re.sub(r"(?:\s*\([^)]*\))+\s*$", "", t).strip()
+    return cleaned or t
+
+
+def _format_synopsis(text: str, max_chars: int = 320, max_sentences: int = 2) -> str:
+    """Formatta una sinossi pulita (max ~320 caratteri, fino a 2 frasi ben formate)."""
+    raw = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not raw:
+        return ""
+
+    # Suddivide in frasi rispettando punteggiatura finale
+    parts = re.split(r"(?<=[.!?])\s+", raw)
+    selected: List[str] = []
+    total_len = 0
+    for sentence in parts:
+        sent = sentence.strip()
+        if not sent:
+            continue
+        projected = total_len + (1 if selected else 0) + len(sent)
+        if selected and (len(selected) >= max_sentences or projected > max_chars):
+            break
+        selected.append(sent)
+        total_len = projected
+        if len(selected) >= max_sentences:
+            break
+
+    out = " ".join(selected).strip()
+    if len(out) > max_chars:
+        cut = out[: max_chars - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
+        out = (cut or out[: max_chars - 1]).rstrip() + "…"
+    return out
+
+
+def _clean_adb_history(history: str) -> str:
+    """Pulisce il campo `history` di Arcade Database Italia da intestazioni tecniche MAME."""
+    raw = str(history or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+    if not raw:
+        return ""
+
+    # Taglia eventuali sezioni tecniche MAME ("- TECHNICAL -", "- TRIVIA -", "- TIPS AND TRICKS -", ecc.)
+    raw = re.split(r"\n\s*-\s*[A-Z0-9\s]{3,}\s*-\s*\n", raw, maxsplit=1)[0]
+
+    paragraphs: List[str] = []
+    for block in re.split(r"\n\s*\n", raw):
+        line = re.sub(r"\s+", " ", block).strip()
+        if not line:
+            continue
+        # Salta la classica prima riga header tipo "Metal Slug 2 (c) 1998 SNK."
+        if re.search(r"\(c\)\s*\d{4}", line, re.IGNORECASE) and len(line) < 95:
+            continue
+        paragraphs.append(line)
+
+    candidate = " ".join(paragraphs) if paragraphs else re.sub(r"\s+", " ", raw).strip()
+    return _format_synopsis(candidate, max_chars=340, max_sentences=2)
+
+
+def _looks_like_video_game_summary(data: Dict[str, Any], clean_title: str) -> bool:
+    """Verifica che il summary REST di Wikipedia riguardi effettivamente un videogioco."""
+    if not isinstance(data, dict):
+        return False
+    if str(data.get("type", "")).lower() == "disambiguation":
+        return False
+    extract = str(data.get("extract", "")).strip()
+    if len(extract) < 35:
+        return False
+    desc = str(data.get("description", "")).lower()
+    combined = f"{desc} {extract[:280].lower()}"
+    return any(hint in combined for hint in WIKIPEDIA_VG_HINTS)
 
 
 class _FastRepoIndex:
@@ -859,10 +1054,11 @@ class RealScraperEngine:
         game: Dict[str, Any],
         ss_user: str,
         ss_pass: str,
+        lang: str = "it",
     ) -> Dict[str, Any]:
         """
-        Livello 2 opzionale: interroga ScreenScraper.fr `jeuInfos.php` con credenziali utente.
-        Restituisce metadati (description, year, developer, genre, rating) e byte boxart/snap se trovati.
+        Fonte 2 (opzionale): interroga ScreenScraper.fr `jeuInfos.php` con credenziali utente
+        e lingua configurata (`it`, `en`, `es`, `de`, `fr`).
         """
         result: Dict[str, Any] = {
             "ok": False,
@@ -873,6 +1069,12 @@ class RealScraperEngine:
         if not ss_user or not ss_pass:
             return result
 
+        norm_lang = str(lang or "it").strip().lower()
+        lang_priority: List[str] = []
+        for lcode in (norm_lang, "en", "it"):
+            if lcode not in lang_priority:
+                lang_priority.append(lcode)
+
         params: Dict[str, Any] = {
             "ssid": ss_user,
             "sspassword": ss_pass,
@@ -880,6 +1082,7 @@ class RealScraperEngine:
             "output": "json",
             "romtype": "rom",
             "romnom": str(game.get("filename") or game.get("title") or ""),
+            "langue": norm_lang,
         }
         ss_sys_id = SCREENSCRAPER_SYSTEM_IDS.get(sys_id)
         if ss_sys_id is not None:
@@ -897,7 +1100,7 @@ class RealScraperEngine:
                     params["romtaille"] = str(size_bytes)
 
         try:
-            resp = await client.get(SCREENSCRAPER_API_URL, params=params)
+            resp = await client.get(SCREENSCRAPER_API_URL, params=params, timeout=6.0)
             if resp.status_code != 200:
                 return result
             payload = resp.json()
@@ -910,20 +1113,36 @@ class RealScraperEngine:
 
         meta: Dict[str, Any] = {}
 
-        # Sinossi (preferenza IT -> EN -> prima disponibile)
+        # Titolo (preferenza regione europea/world/usa)
+        noms = jeu.get("noms") or []
+        if isinstance(noms, list):
+            for reg in ("eu", "wor", "us", "ss", "jp"):
+                ntxt = next(
+                    (
+                        n.get("text")
+                        for n in noms
+                        if isinstance(n, dict) and n.get("region") == reg and n.get("text")
+                    ),
+                    None,
+                )
+                if ntxt:
+                    meta["title"] = str(ntxt).strip()
+                    break
+
+        # Sinossi (preferenza lingua corrente -> EN -> IT)
         synopses = jeu.get("synopsis") or []
         if isinstance(synopses, list):
-            for lang in ("it", "en"):
+            for lcode in lang_priority:
                 match = next(
                     (
                         s.get("text")
                         for s in synopses
-                        if isinstance(s, dict) and s.get("langue") == lang and s.get("text")
+                        if isinstance(s, dict) and s.get("langue") == lcode and s.get("text")
                     ),
                     None,
                 )
                 if match:
-                    meta["description"] = str(match).strip()
+                    meta["description"] = _format_synopsis(str(match), max_chars=360, max_sentences=3)
                     break
 
         # Anno di uscita
@@ -941,19 +1160,24 @@ class RealScraperEngine:
         if isinstance(dev, dict) and dev.get("text"):
             meta["developer"] = str(dev["text"]).strip()
 
-        # Genere (preferenza IT -> EN)
+        # Giocatori
+        joueurs = jeu.get("joueurs")
+        if isinstance(joueurs, dict) and joueurs.get("text"):
+            meta["players"] = str(joueurs["text"]).strip()
+
+        # Genere (preferenza lingua corrente -> EN -> IT)
         genres = jeu.get("genres") or []
         if isinstance(genres, list) and genres:
             first_genre = genres[0]
             if isinstance(first_genre, dict):
-                noms = first_genre.get("noms") or []
-                if isinstance(noms, list):
-                    for lang in ("it", "en"):
+                noms_g = first_genre.get("noms") or []
+                if isinstance(noms_g, list):
+                    for lcode in lang_priority:
                         gtxt = next(
                             (
                                 n.get("text")
-                                for n in noms
-                                if isinstance(n, dict) and n.get("langue") == lang and n.get("text")
+                                for n in noms_g
+                                if isinstance(n, dict) and n.get("langue") == lcode and n.get("text")
                             ),
                             None,
                         )
@@ -996,37 +1220,383 @@ class RealScraperEngine:
         result["ok"] = bool(meta or result["boxart"] or result["snap"])
         return result
 
+    async def _try_thegamesdb_for_game(
+        self,
+        client: httpx.AsyncClient,
+        sys_id: str,
+        game: Dict[str, Any],
+        api_key: str,
+    ) -> Dict[str, Any]:
+        """
+        Fonte 3 (opzionale): interroga TheGamesDB API v1 (`ByGameName`)
+        per `overview`, `release_date`, `players`, `boxart`.
+        """
+        result: Dict[str, Any] = {
+            "ok": False,
+            "boxart": None,
+            "metadata": {},
+        }
+        if not api_key:
+            return result
+
+        query_name = _clean_search_title(str(game.get("title", "")), str(game.get("filename", "")))
+        if not query_name:
+            return result
+
+        params: Dict[str, Any] = {
+            "apikey": api_key,
+            "name": query_name,
+            "fields": "players,publishers,genres,overview,rating",
+            "include": "boxart",
+        }
+        plat_id = THEGAMESDB_PLATFORM_IDS.get(sys_id)
+        if plat_id is not None:
+            params["filter[platform]"] = str(plat_id)
+
+        try:
+            resp = await client.get(THEGAMESDB_API_URL, params=params, timeout=6.0)
+            if resp.status_code != 200:
+                return result
+            payload = resp.json()
+        except Exception:
+            return result
+
+        games_list = payload.get("data", {}).get("games") or []
+        if not isinstance(games_list, list) or not games_list:
+            return result
+
+        norm_target = _normalize_for_match(query_name)
+        chosen = next(
+            (
+                g
+                for g in games_list
+                if isinstance(g, dict) and _normalize_for_match(g.get("game_title", "")) == norm_target
+            ),
+            games_list[0],
+        )
+        if not isinstance(chosen, dict):
+            return result
+
+        meta: Dict[str, Any] = {}
+        if chosen.get("game_title"):
+            meta["title"] = str(chosen["game_title"]).strip()
+        if chosen.get("overview"):
+            meta["description"] = _format_synopsis(str(chosen["overview"]), max_chars=360, max_sentences=3)
+        if chosen.get("release_date"):
+            m = re.match(r"^(\d{4})", str(chosen["release_date"]).strip())
+            if m:
+                meta["year"] = int(m.group(1))
+        if chosen.get("players"):
+            try:
+                pnum = int(chosen["players"])
+                meta["players"] = "1" if pnum <= 1 else f"1-{pnum}"
+            except (TypeError, ValueError):
+                meta["players"] = str(chosen["players"]).strip()
+
+        # Boxart frontale da include.boxart
+        game_tgdb_id = str(chosen.get("id", ""))
+        boxart_include = payload.get("include", {}).get("boxart", {})
+        if isinstance(boxart_include, dict) and game_tgdb_id:
+            base_urls = boxart_include.get("base_url") or {}
+            base_url = str(base_urls.get("medium") or base_urls.get("original") or "").strip()
+            entries = (boxart_include.get("data") or {}).get(game_tgdb_id) or []
+            if base_url and isinstance(entries, list):
+                front = next(
+                    (
+                        e
+                        for e in entries
+                        if isinstance(e, dict)
+                        and str(e.get("type", "")).lower() == "boxart"
+                        and str(e.get("side", "")).lower() == "front"
+                        and e.get("filename")
+                    ),
+                    None,
+                )
+                if front:
+                    img_url = f"{base_url.rstrip('/')}/{str(front['filename']).lstrip('/')}"
+                    result["boxart"] = await self._download_image(client, img_url, timeout=6.0)
+
+        result["metadata"] = meta
+        result["ok"] = bool(meta or result["boxart"])
+        return result
+
+    async def _try_arcade_database_for_game(
+        self,
+        client: httpx.AsyncClient,
+        sys_id: str,
+        game: Dict[str, Any],
+        lang: str = "it",
+    ) -> Dict[str, Any]:
+        """
+        Fonte 4 (Zero account, per `arcade` e `neogeo`):
+        Interroga Arcade Database Italia (`http://adb.arcadeitalia.net/service_scraper.php`)
+        per titolo ufficiale, descrizione/storia, anno, produttore, genere, giocatori,
+        orientamento reale (TATE) e supporto spinner (`dial`).
+        """
+        result: Dict[str, Any] = {"ok": False, "metadata": {}}
+        if sys_id not in ("arcade", "neogeo"):
+            return result
+
+        filename = str(game.get("filename", "")).strip()
+        shortname = Path(filename).stem.strip().lower() if filename else ""
+        if not shortname:
+            shortname = re.sub(r"[^a-z0-9]+", "", str(game.get("title", "")).lower())
+        if not shortname:
+            return result
+
+        adb_lang = "it" if str(lang or "it").strip().lower() == "it" else "en"
+        params = {
+            "ajax": "query_mame",
+            "game_name": shortname,
+            "lang": adb_lang,
+        }
+
+        try:
+            resp = await client.get(ARCADE_DATABASE_API_URL, params=params, timeout=5.0)
+            if resp.status_code != 200:
+                return result
+            payload = resp.json()
+        except Exception:
+            return result
+
+        items = payload.get("result")
+        if not isinstance(items, list) or not items or not isinstance(items[0], dict):
+            return result
+
+        item = items[0]
+        meta: Dict[str, Any] = {}
+
+        # Titolo ufficiale pulito (rimuove codici set finali es. "(NGM-2410)(NGH-2410)")
+        raw_title = str(item.get("title", "")).strip()
+        if raw_title:
+            clean_t = _clean_adb_title(raw_title)
+            if clean_t:
+                meta["title"] = clean_t
+
+        # Descrizione / storia MAME
+        history = str(item.get("history", "")).strip()
+        if history:
+            cleaned_hist = _clean_adb_history(history)
+            if cleaned_hist:
+                meta["description"] = cleaned_hist
+
+        # Anno
+        year_raw = str(item.get("year", "")).strip()
+        m_year = re.match(r"^(\d{4})", year_raw)
+        if m_year:
+            meta["year"] = int(m_year.group(1))
+
+        # Produttore
+        manufacturer = str(item.get("manufacturer", "")).strip()
+        if manufacturer:
+            meta["developer"] = manufacturer
+
+        # Genere
+        genre = str(item.get("genre", "")).strip()
+        if genre:
+            meta["genre"] = genre
+
+        # Giocatori
+        players_raw = str(item.get("players", "")).strip()
+        if players_raw:
+            m_p = re.search(r"(\d+)", players_raw)
+            if m_p:
+                pnum = int(m_p.group(1))
+                meta["players"] = "1" if pnum <= 1 else f"1-{pnum}"
+            else:
+                meta["players"] = players_raw
+
+        # Orientamento reale (TATE)
+        screen_orient = str(item.get("screen_orientation", "")).strip().lower()
+        screen_rot_raw = str(item.get("screen_rotation", "")).strip()
+        if "vertical" in screen_orient:
+            rot_deg = 270 if screen_rot_raw == "270" else 90
+            meta["detected_orientation"] = "vertical_270" if rot_deg == 270 else "vertical_90"
+            meta["mame_rotate"] = rot_deg
+        elif "horizontal" in screen_orient:
+            meta["detected_orientation"] = "horizontal"
+            meta["mame_rotate"] = 0
+
+        # Supporto Spinner (`dial` nei controlli MAME)
+        controls_raw = item.get("input_controls") or item.get("controls") or ""
+        if isinstance(controls_raw, list):
+            controls_str = " ".join(str(c) for c in controls_raw).lower()
+        else:
+            controls_str = str(controls_raw).lower()
+        if "dial" in controls_str:
+            meta["spinner_supported"] = True
+
+        # Rating (0..100 -> 0.0..1.0)
+        rate_raw = item.get("rate")
+        if rate_raw is not None:
+            try:
+                rval = float(rate_raw)
+                if rval > 0:
+                    meta["rating"] = round(max(0.0, min(1.0, rval / 100.0)), 2)
+            except (TypeError, ValueError):
+                pass
+
+        result["metadata"] = meta
+        result["ok"] = bool(meta)
+        return result
+
+    async def _try_wikipedia_for_game(
+        self,
+        client: httpx.AsyncClient,
+        sys_id: str,
+        game: Dict[str, Any],
+        lang: str = "it",
+    ) -> Dict[str, Any]:
+        """
+        Fonte 5 (Zero account, per Console & Computer e fallback):
+        Interroga Wikipedia REST API (`https://{lang}.wikipedia.org/api/rest_v1/page/summary/{query}`)
+        con OpenSearch fallback e fallback automatico su `en.wikipedia.org`.
+        Estrae una sinossi pulita (max ~320 caratteri, 2 frasi).
+        """
+        result: Dict[str, Any] = {"ok": False, "description": "", "lang": ""}
+        clean_title = _clean_search_title(str(game.get("title", "")), str(game.get("filename", "")))
+        if not clean_title or len(clean_title) < 2:
+            return result
+
+        norm_lang = str(lang or "it").strip().lower()
+        if norm_lang not in WIKIPEDIA_VG_KEYWORDS:
+            norm_lang = "it"
+        langs_to_try = [norm_lang] + (["en"] if norm_lang != "en" else [])
+
+        # Se il titolo ha un sottotitolo lungo ("Metal Slug 2 - Super Vehicle-001/II"), prepara anche la base corta
+        title_variants: List[str] = [clean_title]
+        if " - " in clean_title:
+            short_base = clean_title.split(" - ", 1)[0].strip()
+            if short_base and short_base not in title_variants:
+                title_variants.append(short_base)
+
+        async def _fetch_summary(wlang: str, page_title: str) -> Optional[Dict[str, Any]]:
+            slug = quote(page_title.replace(" ", "_"), safe="()")
+            url = f"https://{wlang}.wikipedia.org/api/rest_v1/page/summary/{slug}"
+            try:
+                resp = await client.get(url, timeout=5.0)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    if isinstance(data, dict):
+                        return data
+            except Exception:
+                return None
+            return None
+
+        for wlang in langs_to_try:
+            vg_kw = WIKIPEDIA_VG_KEYWORDS.get(wlang, "video game")
+
+            # 1. Tentativo diretto REST summary (veloce, 1 chiamata)
+            for variant in title_variants:
+                data = await _fetch_summary(wlang, variant)
+                if data and _looks_like_video_game_summary(data, variant):
+                    synopsis = _format_synopsis(str(data.get("extract", "")), max_chars=320, max_sentences=2)
+                    if synopsis:
+                        return {"ok": True, "description": synopsis, "lang": wlang}
+
+            # 2. Fallback OpenSearch API (`{title} videogioco` / `{title} video game`)
+            search_queries = [f"{title_variants[-1]} {vg_kw}"]
+            if title_variants[0] != title_variants[-1]:
+                search_queries.insert(0, f"{title_variants[0]} {vg_kw}")
+
+            for sq in search_queries:
+                try:
+                    resp = await client.get(
+                        f"https://{wlang}.wikipedia.org/w/api.php",
+                        params={
+                            "action": "opensearch",
+                            "search": sq,
+                            "limit": "3",
+                            "namespace": "0",
+                            "format": "json",
+                        },
+                        timeout=5.0,
+                    )
+                    if resp.status_code != 200:
+                        continue
+                    arr = resp.json()
+                    if not isinstance(arr, list) or len(arr) < 2 or not isinstance(arr[1], list):
+                        continue
+                    for page_title in arr[1][:2]:
+                        if not isinstance(page_title, str) or not page_title.strip():
+                            continue
+                        data = await _fetch_summary(wlang, page_title.strip())
+                        if data and _looks_like_video_game_summary(data, clean_title):
+                            synopsis = _format_synopsis(
+                                str(data.get("extract", "")), max_chars=320, max_sentences=2
+                            )
+                            if synopsis:
+                                return {"ok": True, "description": synopsis, "lang": wlang}
+                except Exception:
+                    continue
+
+        return result
+
     async def scrape_single_game(
         self,
         client: httpx.AsyncClient,
         game: Dict[str, Any],
         ss_user: str = "",
         ss_pass: str = "",
+        tgdb_key: str = "",
+        lang: str = "it",
         force: bool = False,
     ) -> Dict[str, Any]:
-        """Esegue lo scraping reale per un singolo gioco e salva i PNG su disco."""
+        """
+        Esegue lo scraping reale per un singolo gioco applicando la cascata multilingua
+        di metadati (`it`, `en`, `es`, `de`, `fr`):
+        1. `homebrew_metadata.json` (offline istantaneo)
+        2. ScreenScraper.fr (opzionale)
+        3. TheGamesDB API v1 (opzionale)
+        4. Arcade Database Italia (zero-account per `arcade` / `neogeo`)
+        5. Wikipedia REST API (zero-account con fallback `en.wikipedia.org`)
+        + Copertine e screenshot veloci da Libretro Thumbnails (`_FastRepoIndex`).
+        """
         sys_id = normalize_system_id(str(game.get("system", "")))
         game_id = str(game.get("id", ""))
         if not sys_id or not game_id:
             return {"boxart_found": False, "snap_found": False, "source": "", "skipped": False}
+
+        norm_lang = str(lang or "it").strip().lower()
+        if norm_lang not in WIKIPEDIA_VG_KEYWORDS:
+            norm_lang = "it"
 
         sys_media_dir = self.media_dir / sys_id
         sys_media_dir.mkdir(parents=True, exist_ok=True)
         boxart_file = sys_media_dir / f"{game_id}_boxart.png"
         snap_file = sys_media_dir / f"{game_id}_snap.png"
 
-        # Skip istantaneo se la boxart valida è già presente su disco (salvo force=True)
-        if not force and _is_valid_image_file(boxart_file):
-            has_snap = _is_valid_image_file(snap_file)
-            game["boxart_url"] = f"/media/{sys_id}/{game_id}_boxart.png"
-            if has_snap:
-                game["snap_url"] = f"/media/{sys_id}/{game_id}_snap.png"
+        # Rileva qualsiasi boxart/snap già presente su disco (.png, .jpg, .jpeg, .webp o URL già salvato)
+        def _find_existing_media(kind: str, url_field: str) -> Optional[Path]:
+            raw_url = str(game.get(url_field, "") or "").strip()
+            if raw_url.startswith("/media/"):
+                cand = self.media_dir / raw_url[len("/media/"):]
+                if _is_valid_image_file(cand):
+                    return cand
+            for ext in (".png", ".jpg", ".jpeg", ".webp"):
+                cand = sys_media_dir / f"{game_id}_{kind}{ext}"
+                if _is_valid_image_file(cand):
+                    return cand
+            return None
+
+        existing_boxart = _find_existing_media("boxart", "boxart_url")
+        existing_snap = _find_existing_media("snap", "snap_url")
+        has_valid_boxart = existing_boxart is not None
+        has_valid_snap = existing_snap is not None
+        needs_desc = _is_placeholder_description(str(game.get("description", "")))
+        needs_dev = _is_placeholder_developer(str(game.get("developer", "")))
+
+        # Skip istantaneo e zero richieste di rete se il gioco ha già media e metadati validi (salvo force=True)
+        if not force and has_valid_boxart and (has_valid_snap or not needs_desc) and not needs_desc:
+            game["boxart_url"] = f"/media/{sys_id}/{existing_boxart.name}"
+            if existing_snap is not None:
+                game["snap_url"] = f"/media/{sys_id}/{existing_snap.name}"
             game["scraped"] = True
             return {
                 "boxart_found": True,
-                "snap_found": has_snap,
-                "boxart_path": str(boxart_file),
-                "snap_path": str(snap_file) if has_snap else "",
+                "snap_found": has_valid_snap,
+                "boxart_path": str(existing_boxart),
+                "snap_path": str(existing_snap) if existing_snap else "",
                 "source": str(game.get("scrape_source") or "Cache locale"),
                 "skipped": True,
             }
@@ -1034,23 +1604,118 @@ class RealScraperEngine:
         boxart_bytes: Optional[bytes] = None
         snap_bytes: Optional[bytes] = None
         sources: List[str] = []
+        is_homebrew = False
+        got_description = not needs_desc
 
-        # Livello 2: ScreenScraper.fr (se credenziali configurate)
-        if ss_user and ss_pass:
-            ss_res = await self._try_screenscraper_for_game(client, sys_id, game, ss_user, ss_pass)
+        def _apply_meta(meta: Dict[str, Any], allow_overwrite_title: bool = False) -> None:
+            nonlocal got_description
+            if not meta:
+                return
+            if meta.get("title") and (allow_overwrite_title or force):
+                game["title"] = str(meta["title"]).strip()
+            # NON sovrascrive MAI una descrizione reale già presente (salvo force=True)
+            if meta.get("description") and (
+                force or _is_placeholder_description(str(game.get("description", "")))
+            ):
+                game["description"] = str(meta["description"]).strip()
+                got_description = True
+            if meta.get("year") and (force or not game.get("year") or int(game.get("year", 0)) in (0, 2024)):
+                game["year"] = int(meta["year"])
+            if meta.get("developer") and (
+                force or _is_placeholder_developer(str(game.get("developer", "")))
+            ):
+                game["developer"] = str(meta["developer"]).strip()
+            if meta.get("genre") and (
+                force or str(game.get("genre", "")).strip() in ("", "Local ROM", "Homebrew / Open Source", "Arcade / Retro")
+            ):
+                game["genre"] = str(meta["genre"]).strip()
+            if meta.get("players") and (force or not str(game.get("players", "")).strip()):
+                game["players"] = str(meta["players"]).strip()
+            if meta.get("rating") and (force or not float(game.get("rating", 0) or 0)):
+                game["rating"] = float(meta["rating"])
+            if meta.get("detected_orientation"):
+                det = str(meta["detected_orientation"])
+                game["detected_orientation"] = det
+                if game.get("orientation") in ("auto", "horizontal") and "vertical" in det:
+                    game["orientation"] = det if game.get("orientation") != "auto" else "auto"
+            if "mame_rotate" in meta and meta["mame_rotate"] is not None:
+                game["mame_rotate"] = int(meta["mame_rotate"])
+            if meta.get("spinner_supported"):
+                game["spinner_supported"] = True
+
+        # --- FONTE 1: homebrew_metadata.json (offline istantaneo) ---
+        hb_meta = lookup_homebrew_metadata(
+            title=str(game.get("title", "")),
+            filename=str(game.get("filename", "")),
+            system_id=sys_id,
+            lang=norm_lang,
+        )
+        if hb_meta:
+            is_homebrew = True
+            sources.append("Homebrew DB")
+            _apply_meta(hb_meta, allow_overwrite_title=True)
+
+        # --- FONTE 2: ScreenScraper.fr (opzionale, con lingua) ---
+        if not is_homebrew and ss_user and ss_pass:
+            ss_res = await self._try_screenscraper_for_game(
+                client, sys_id, game, ss_user, ss_pass, lang=norm_lang
+            )
             if ss_res["ok"]:
                 sources.append("ScreenScraper.fr")
-                for k, v in ss_res["metadata"].items():
-                    if v:
-                        game[k] = v
+                _apply_meta(ss_res["metadata"], allow_overwrite_title=True)
                 if ss_res["boxart"]:
                     boxart_bytes = ss_res["boxart"]
                 if ss_res["snap"]:
                     snap_bytes = ss_res["snap"]
 
-        # Livello 1: Libretro Thumbnails (Index-First)
-        need_boxart = boxart_bytes is None
-        need_snap = snap_bytes is None and (force or not _is_valid_image_file(snap_file))
+        # --- FONTE 3: TheGamesDB API v1 (opzionale) ---
+        still_needs_meta = (
+            not got_description
+            and _is_placeholder_description(str(game.get("description", "")))
+        ) or _is_placeholder_developer(str(game.get("developer", "")))
+        if not is_homebrew and tgdb_key and (still_needs_meta or (boxart_bytes is None and not has_valid_boxart) or force):
+            tgdb_res = await self._try_thegamesdb_for_game(client, sys_id, game, tgdb_key)
+            if tgdb_res["ok"]:
+                sources.append("TheGamesDB")
+                _apply_meta(tgdb_res["metadata"], allow_overwrite_title=False)
+                if boxart_bytes is None and tgdb_res["boxart"]:
+                    boxart_bytes = tgdb_res["boxart"]
+
+        # --- FONTE 4: Arcade Database Italia (Zero account, per arcade & neogeo) ---
+        if not is_homebrew and sys_id in ("arcade", "neogeo"):
+            is_shortname_title = (
+                bool(resolve_arcade_shortname(str(game.get("title", "")), str(game.get("filename", ""))))
+                or str(game.get("title", "")).strip().lower() == Path(str(game.get("filename", ""))).stem.strip().lower()
+            )
+            if (
+                force
+                or not got_description
+                or _is_placeholder_description(str(game.get("description", "")))
+                or _is_placeholder_developer(str(game.get("developer", "")))
+                or is_shortname_title
+            ):
+                adb_res = await self._try_arcade_database_for_game(
+                    client, sys_id, game, lang=norm_lang
+                )
+                if adb_res["ok"]:
+                    sources.append("Arcade Database Italia")
+                    _apply_meta(adb_res["metadata"], allow_overwrite_title=is_shortname_title or force)
+
+        # --- FONTE 5: Wikipedia REST API (Zero account, Console & Computer + fallback) ---
+        if not is_homebrew and (
+            _is_placeholder_description(str(game.get("description", "")))
+            or (force and not got_description)
+        ):
+            wiki_res = await self._try_wikipedia_for_game(client, sys_id, game, lang=norm_lang)
+            if wiki_res["ok"] and wiki_res.get("description"):
+                wlang_label = str(wiki_res.get("lang") or norm_lang).upper()
+                sources.append(f"Wikipedia ({wlang_label})")
+                game["description"] = wiki_res["description"]
+                got_description = True
+
+        # --- COPERTINE & SCREENSHOT: Libretro Thumbnails (Index-First) ---
+        need_boxart = boxart_bytes is None and (force or not has_valid_boxart)
+        need_snap = snap_bytes is None and (force or not has_valid_snap)
         if need_boxart or need_snap:
             lr_box, lr_snap, lr_src = await self._try_libretro_for_game(
                 client,
@@ -1073,7 +1738,7 @@ class RealScraperEngine:
             boxart_file.write_bytes(boxart_bytes)
             game["boxart_url"] = f"/media/{sys_id}/{game_id}_boxart.png"
             boxart_found = True
-        elif _is_valid_image_file(boxart_file):
+        elif has_valid_boxart:
             game["boxart_url"] = f"/media/{sys_id}/{game_id}_boxart.png"
             boxart_found = True
 
@@ -1081,7 +1746,7 @@ class RealScraperEngine:
             snap_file.write_bytes(snap_bytes)
             game["snap_url"] = f"/media/{sys_id}/{game_id}_snap.png"
             snap_found = True
-        elif _is_valid_image_file(snap_file):
+        elif has_valid_snap:
             game["snap_url"] = f"/media/{sys_id}/{game_id}_snap.png"
             snap_found = True
 
@@ -1117,9 +1782,9 @@ class RealScraperEngine:
     ) -> Dict[str, Any]:
         """
         Esegue lo scraping reale asincrono raggruppato per sistema (`by_system`),
-        con pre-caricamento indice Libretro 1 volta per sistema, fino a 6 download paralleli
-        (`asyncio.Semaphore(6)`), salvataggio progressivo e notifica `system_completed`
-        al completamento di ciascun sistema.
+        con pre-caricamento indice Libretro 1 volta per sistema, cascata metadati multilingua,
+        fino a 6 download paralleli (`asyncio.Semaphore(6)`), salvataggio progressivo e
+        notifica `system_completed` al completamento di ciascun sistema.
         """
         if self._lock.locked():
             return dict(self.scrape_state)
@@ -1130,11 +1795,15 @@ class RealScraperEngine:
                 settings = self.retroarch.get_settings()
                 ss_user = str(settings.get("screenscraper_user", "")).strip()
                 ss_pass = str(settings.get("screenscraper_pass", "")).strip()
-                default_source = (
-                    "ScreenScraper.fr + Libretro Thumbnails"
-                    if (ss_user and ss_pass)
-                    else "Libretro Thumbnails"
-                )
+                tgdb_key = str(settings.get("thegamesdb_api_key", "")).strip()
+                lang = str(settings.get("language", "it")).strip().lower() or "it"
+
+                active_sources: List[str] = ["Libretro Thumbnails", "ADB/Wikipedia"]
+                if ss_user and ss_pass:
+                    active_sources.insert(0, "ScreenScraper.fr")
+                if tgdb_key:
+                    active_sources.insert(0, "TheGamesDB")
+                default_source = " + ".join(active_sources)
 
                 all_games = self.gamelist.get_raw_games()
                 if game_ids:
@@ -1193,6 +1862,8 @@ class RealScraperEngine:
                                     game,
                                     ss_user=ss_user,
                                     ss_pass=ss_pass,
+                                    tgdb_key=tgdb_key,
+                                    lang=lang,
                                     force=force,
                                 )
                                 completed_count += 1

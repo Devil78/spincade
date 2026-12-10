@@ -6,10 +6,13 @@ import {
   ChevronRight,
   Cpu,
   Download,
+  Film,
   Gamepad2,
   Globe,
   HardDrive,
+  Image as ImageIcon,
   ImageDown,
+  KeyRound,
   Keyboard,
   Monitor,
   Music,
@@ -37,8 +40,10 @@ import { LANGUAGES, useI18n } from '../i18n/useI18n';
 import {
   checkForUpdates,
   fetchDiagnostics,
+  fetchScraperCredentials,
   fetchThemeStore,
   installStoreTheme,
+  saveScraperCredentials,
   startRealScraper,
   triggerRomScan,
 } from '../services/apiClient';
@@ -51,6 +56,7 @@ import {
   InputMappingProfile,
   Orientation,
   RomsetSummary,
+  ScraperCredentials,
   ScrapeProgressEvent,
   StoreThemeItem,
   ThemeId,
@@ -58,6 +64,7 @@ import {
   VideoShaderId,
 } from '../types';
 import { APP_VERSION } from './BrandFooter';
+import { OnScreenKeyboard } from './OnScreenKeyboard';
 import {
   ClientPlatform,
   getPlatformDisplayName,
@@ -298,6 +305,44 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [fullScanning, setFullScanning] = useState(false);
   const [lastUpdatedSystem, setLastUpdatedSystem] = useState<string | null>(null);
 
+  // Scraper Credentials + On-Screen Keyboard state
+  type OskFieldId = 'screenscraper_user' | 'screenscraper_pass' | 'thegamesdb_api_key';
+  const [scraperCreds, setScraperCreds] = useState<ScraperCredentials>({
+    screenscraper_user: '',
+    screenscraper_pass: '',
+    thegamesdb_api_key: '',
+  });
+  const [oskField, setOskField] = useState<OskFieldId | null>(null);
+  const [credToast, setCredToast] = useState<string | null>(null);
+  const credToastTimer = useRef<number | null>(null);
+
+  const showCredToast = useCallback((msg: string) => {
+    setCredToast(msg);
+    if (credToastTimer.current !== null) {
+      window.clearTimeout(credToastTimer.current);
+    }
+    credToastTimer.current = window.setTimeout(() => {
+      setCredToast(null);
+      credToastTimer.current = null;
+    }, 2600);
+  }, []);
+
+  const handleConfirmOsk = useCallback(
+    async (val: string) => {
+      if (!oskField) return;
+      const next: ScraperCredentials = {
+        ...scraperCreds,
+        [oskField]: val.trim(),
+      };
+      setScraperCreds(next);
+      setOskField(null);
+      await saveScraperCredentials(next);
+      soundEngine.playMotorLock();
+      showCredToast('Credenziali salvate');
+    },
+    [oskField, scraperCreds, showCredToast]
+  );
+
   const isScanBusy =
     fullScanning || scanningDiag || scraperStarting || scrapeProgress?.status === 'running';
 
@@ -337,7 +382,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setItemIdx(0);
       setWizardActive(false);
       setWizardCapturedText(null);
+      setOskField(null);
       setMapping(loadInputMapping());
+    } else {
+      setOskField(null);
     }
   }, [open]);
 
@@ -348,7 +396,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   // Auto scrollIntoView on focused sidebar tab or content item
   useEffect(() => {
-    if (!open || wizardActive) return;
+    if (!open || wizardActive || oskField !== null) return;
     const raf = window.requestAnimationFrame(() => {
       const target =
         focusZone === 'sidebar'
@@ -359,7 +407,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       }
     });
     return () => window.cancelAnimationFrame(raf);
-  }, [open, wizardActive, focusZone, activeTabIdx, itemIdx]);
+  }, [open, wizardActive, oskField, focusZone, activeTabIdx, itemIdx]);
 
   const runDiagnostics = useCallback(async (withRomScan = false) => {
     setScanningDiag(true);
@@ -461,8 +509,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         setStoreOffline(Boolean(offline));
         setStoreLoaded(true);
       });
-    } else if (activeTab === 'diagnostics' && !diagLoaded && !scanningDiag) {
-      void runDiagnostics();
+    } else if (activeTab === 'diagnostics') {
+      if (!diagLoaded && !scanningDiag) {
+        void runDiagnostics();
+      }
+      void fetchScraperCredentials().then((creds) => {
+        setScraperCreds(creds);
+      });
     } else if (activeTab === 'updates' && !updateLoaded && !checkingUpdate) {
       void runUpdateCheck();
     }
@@ -816,7 +869,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const getSectionItemCount = useCallback((): number => {
     switch (activeTab) {
       case 'general':
-        return 3; // lang, bootAnim, customCollections
+        return 4; // lang, bootAnim, customCollections, showEmptySystems
       case 'hardware':
         return hasSimToggle ? 3 : 2; // (simToggle), smartStay, rotateNow
       case 'controller':
@@ -828,7 +881,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       case 'video':
         return 3; // shader, integerScaling, uiScanlines
       case 'diagnostics':
-        return 3; // 0: full scan all, 1: rescan rom+bios, 2: start real artwork scraper
+        return 8; // 0: full scan, 1: rom+bios, 2: scraper, 3: preferredArtwork, 4: videoPreviewEnabled, 5: ss user, 6: ss pass, 7: tgdb key
       case 'updates':
         return updateResult ? 2 : 1; // check updates, (optional) download
     }
@@ -875,6 +928,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         if (itemIdx === 2) {
           soundEngine.playSpinnerTick(1.2);
           onUpdateSettings({ showCustomCollections: !settings.showCustomCollections });
+          return;
+        }
+        if (itemIdx === 3) {
+          soundEngine.playSpinnerTick(1.2);
+          onUpdateSettings({ showEmptySystems: !settings.showEmptySystems });
           return;
         }
       } else if (activeTab === 'hardware') {
@@ -966,6 +1024,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onUpdateSettings({ uiScanlines: !settings.uiScanlines });
           return;
         }
+      } else if (activeTab === 'diagnostics') {
+        if (itemIdx === 3) {
+          soundEngine.playSelect();
+          onUpdateSettings({
+            preferredArtwork: settings.preferredArtwork === 'snap' ? 'boxart' : 'snap',
+          });
+          return;
+        }
+        if (itemIdx === 4) {
+          soundEngine.playSpinnerTick(1.2);
+          onUpdateSettings({
+            videoPreviewEnabled: !(settings.videoPreviewEnabled ?? true),
+          });
+          return;
+        }
       }
 
       // Fallback on single-action controls (diagnostics, updates, etc.): LEFT returns cleanly to sidebar
@@ -1001,6 +1074,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       } else if (itemIdx === 2) {
         soundEngine.playSpinnerTick(1.2);
         onUpdateSettings({ showCustomCollections: !settings.showCustomCollections });
+      } else if (itemIdx === 3) {
+        soundEngine.playSpinnerTick(1.2);
+        onUpdateSettings({ showEmptySystems: !settings.showEmptySystems });
       }
     } else if (activeTab === 'hardware') {
       if (itemIdx === hwSimIdx) {
@@ -1056,17 +1132,38 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         onUpdateSettings({ uiScanlines: !settings.uiScanlines });
       }
     } else if (activeTab === 'diagnostics') {
-      if (isScanBusy) {
-        soundEngine.playBack();
-        return;
-      }
-      if (itemIdx === 0) {
-        void handleFullScanAll();
-      } else if (itemIdx === 1) {
+      if (itemIdx === 3) {
         soundEngine.playSelect();
-        void runDiagnostics(true);
+        onUpdateSettings({
+          preferredArtwork: settings.preferredArtwork === 'snap' ? 'boxart' : 'snap',
+        });
+      } else if (itemIdx === 4) {
+        soundEngine.playSpinnerTick(1.2);
+        onUpdateSettings({
+          videoPreviewEnabled: !(settings.videoPreviewEnabled ?? true),
+        });
+      } else if (itemIdx === 5) {
+        soundEngine.playSelect();
+        setOskField('screenscraper_user');
+      } else if (itemIdx === 6) {
+        soundEngine.playSelect();
+        setOskField('screenscraper_pass');
+      } else if (itemIdx === 7) {
+        soundEngine.playSelect();
+        setOskField('thegamesdb_api_key');
       } else {
-        void handleStartScraper();
+        if (isScanBusy) {
+          soundEngine.playBack();
+          return;
+        }
+        if (itemIdx === 0) {
+          void handleFullScanAll();
+        } else if (itemIdx === 1) {
+          soundEngine.playSelect();
+          void runDiagnostics(true);
+        } else {
+          void handleStartScraper();
+        }
       }
     } else if (activeTab === 'updates') {
       if (itemIdx === 0) {
@@ -1103,7 +1200,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   // 100% Zero-Mouse 2-Zone Arcade Navigation
   useArcadeInput({
-    disabled: !open || wizardActive,
+    disabled: !open || wizardActive || oskField !== null,
     onUp: () => {
       if (focusZone === 'sidebar') switchSidebarTab(-1);
       else moveContentFocus(-1);
@@ -1556,6 +1653,33 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           {isContentFocused(2) && focusBadge('arrows')}
                           <button type="button" style={togglePill(settings.showCustomCollections)}>
                             {settings.showCustomCollections ? 'ON' : 'OFF'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* 3. Mostra Sistemi Vuoti (0 ROM) */}
+                      <div
+                        ref={registerItemRef(3)}
+                        onClick={() => {
+                          setFocusZone('content');
+                          setItemIdx(3);
+                          soundEngine.playSpinnerTick(1.2);
+                          onUpdateSettings({ showEmptySystems: !settings.showEmptySystems });
+                        }}
+                        style={{ ...rowStyle(isContentFocused(3)), cursor: 'pointer' }}
+                      >
+                        <div>
+                          <div style={{ fontSize: 13, fontWeight: 800 }}>
+                            Mostra Sistemi Vuoti (0 ROM)
+                          </div>
+                          <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+                            Se disattivo, nasconde dal carosello le console senza ROM rilevate su disco.
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
+                          {isContentFocused(3) && focusBadge('arrows')}
+                          <button type="button" style={togglePill(settings.showEmptySystems)}>
+                            {settings.showEmptySystems ? 'ON' : 'OFF'}
                           </button>
                         </div>
                       </div>
@@ -3268,6 +3392,260 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         )}
                       </div>
 
+                      {/* 3. Immagine Preferita (Boxart / Screenshot) */}
+                      <div
+                        ref={registerItemRef(3)}
+                        onClick={() => {
+                          setFocusZone('content');
+                          setItemIdx(3);
+                        }}
+                        style={{
+                          ...rowStyle(isContentFocused(3)),
+                          flexDirection: 'column',
+                          alignItems: 'stretch',
+                          gap: 8,
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                          <div>
+                            <div
+                              className="font-mono"
+                              style={{
+                                fontSize: 11,
+                                fontWeight: 800,
+                                color: 'var(--accent-primary)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 6,
+                              }}
+                            >
+                              <ImageIcon size={13} />
+                              Immagine Preferita (Boxart / Screenshot)
+                            </div>
+                            <div style={{ fontSize: 10.5, color: 'var(--text-secondary)', marginTop: 2 }}>
+                              Scegli se mostrare la copertina o lo screenshot di gioco nella lista e nell&apos;anteprima.
+                            </div>
+                          </div>
+                          {isContentFocused(3) && focusBadge('arrows')}
+                        </div>
+                        <div
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: isPortrait ? '1fr' : 'repeat(2, minmax(0, 1fr))',
+                            gap: 6,
+                          }}
+                        >
+                          {(
+                            [
+                              { id: 'boxart', label: 'Boxart (Copertina)' },
+                              { id: 'snap', label: 'Screenshot (Schermata)' },
+                            ] as const
+                          ).map((opt) => {
+                            const selected = (settings.preferredArtwork ?? 'boxart') === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setFocusZone('content');
+                                  setItemIdx(3);
+                                  soundEngine.playSelect();
+                                  onUpdateSettings({ preferredArtwork: opt.id });
+                                }}
+                                style={{
+                                  padding: '7px 10px',
+                                  borderRadius: 8,
+                                  textAlign: 'center',
+                                  border: selected
+                                    ? '1.5px solid var(--accent-primary)'
+                                    : '1px solid var(--border-subtle)',
+                                  background: selected ? 'var(--accent-primary)' : 'rgba(255,255,255,0.05)',
+                                  color: selected ? 'var(--text-on-accent)' : 'var(--text-primary)',
+                                  fontFamily: 'JetBrains Mono, monospace',
+                                  fontSize: 10.5,
+                                  fontWeight: 800,
+                                  cursor: 'pointer',
+                                  boxShadow: selected ? 'var(--glow-primary)' : undefined,
+                                }}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* 4. Video Preview Automatici */}
+                      <div
+                        ref={registerItemRef(4)}
+                        onClick={() => {
+                          setFocusZone('content');
+                          setItemIdx(4);
+                          soundEngine.playSpinnerTick(1.2);
+                          onUpdateSettings({
+                            videoPreviewEnabled: !(settings.videoPreviewEnabled ?? true),
+                          });
+                        }}
+                        style={{ ...rowStyle(isContentFocused(4)), cursor: 'pointer' }}
+                      >
+                        <div>
+                          <div
+                            className="font-mono"
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 800,
+                              color: 'var(--accent-primary)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6,
+                            }}
+                          >
+                            <Film size={13} />
+                            Video Preview Automatici
+                          </div>
+                          <div style={{ fontSize: 10.5, color: 'var(--text-secondary)', marginTop: 2 }}>
+                            Riproduce l&apos;anteprima MP4 dopo 0.7s e abbassa automaticamente la musica BGM al 5%.
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
+                          {isContentFocused(4) && focusBadge('arrows')}
+                          <button type="button" style={togglePill(settings.videoPreviewEnabled ?? true)}>
+                            {(settings.videoPreviewEnabled ?? true) ? 'ON' : 'OFF'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Toast Credenziali Salvate */}
+                      <AnimatePresence>
+                        {credToast && (
+                          <motion.div
+                            key="cred-toast"
+                            initial={{ opacity: 0, y: -4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -4 }}
+                            transition={{ duration: 0.16 }}
+                            className="font-mono"
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: 7,
+                              padding: '7px 12px',
+                              borderRadius: 9,
+                              background: 'var(--accent-primary)',
+                              color: 'var(--text-on-accent)',
+                              fontSize: 10.5,
+                              fontWeight: 900,
+                              letterSpacing: '0.06em',
+                              boxShadow: 'var(--glow-primary)',
+                            }}
+                          >
+                            <CheckCircle2 size={13} />
+                            <span>{credToast}</span>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+
+                      {/* 5, 6, 7: Credenziali ScreenScraper.fr & TheGamesDB */}
+                      {(
+                        [
+                          {
+                            idx: 5,
+                            field: 'screenscraper_user' as const,
+                            label: 'ScreenScraper.fr — Nome Utente',
+                            masked: false,
+                          },
+                          {
+                            idx: 6,
+                            field: 'screenscraper_pass' as const,
+                            label: 'ScreenScraper.fr — Password',
+                            masked: true,
+                          },
+                          {
+                            idx: 7,
+                            field: 'thegamesdb_api_key' as const,
+                            label: 'TheGamesDB — API Key (opzionale)',
+                            masked: true,
+                          },
+                        ] as const
+                      ).map((credItem) => {
+                        const rawVal = scraperCreds[credItem.field] ?? '';
+                        const configured = rawVal.trim().length > 0;
+                        const displayVal = configured
+                          ? credItem.masked
+                            ? '••••••••'
+                            : rawVal
+                          : 'Premi Invio / A per inserire';
+                        return (
+                          <div
+                            key={credItem.field}
+                            ref={registerItemRef(credItem.idx)}
+                            onClick={() => {
+                              setFocusZone('content');
+                              setItemIdx(credItem.idx);
+                              soundEngine.playSelect();
+                              setOskField(credItem.field);
+                            }}
+                            style={{
+                              ...rowStyle(isContentFocused(credItem.idx)),
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <div style={{ minWidth: 0, flex: 1 }}>
+                              <div
+                                className="font-mono"
+                                style={{
+                                  fontSize: 11,
+                                  fontWeight: 800,
+                                  color: 'var(--text-primary)',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: 6,
+                                }}
+                              >
+                                <KeyRound size={12} style={{ color: 'var(--accent-primary)', flexShrink: 0 }} />
+                                <span>{credItem.label}</span>
+                              </div>
+                              <div
+                                className="font-mono"
+                                style={{
+                                  fontSize: 10,
+                                  color: configured ? 'var(--text-secondary)' : 'var(--text-muted)',
+                                  marginTop: 2,
+                                  whiteSpace: 'nowrap',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                }}
+                              >
+                                {displayVal}
+                              </div>
+                            </div>
+
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
+                              <span
+                                className="font-mono"
+                                style={{
+                                  padding: '2px 7px',
+                                  borderRadius: 999,
+                                  fontSize: 9,
+                                  fontWeight: 900,
+                                  letterSpacing: '0.05em',
+                                  background: configured ? 'var(--accent-primary)' : 'rgba(255,255,255,0.06)',
+                                  color: configured ? 'var(--text-on-accent)' : 'var(--text-muted)',
+                                  border: configured
+                                    ? '1px solid var(--accent-primary)'
+                                    : '1px solid var(--border-subtle)',
+                                }}
+                              >
+                                {configured ? 'CONFIGURATO' : 'NON IMPOSTATO'}
+                              </span>
+                              {isContentFocused(credItem.idx) && focusBadge('enter')}
+                            </div>
+                          </div>
+                        );
+                      })}
+
                       {/* BIOS Traffic-Light Table */}
                       <div
                         style={{
@@ -3409,7 +3787,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             SpinCade v{APP_VERSION}
                           </div>
                           <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-                            {t('settings.updates.installedVersion')} • RetroLab OS
+                            {t('settings.updates.installedVersion')} • {isCabinetMode ? 'RetroLab OS' : 'SpinCade'}
                           </div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
@@ -3557,6 +3935,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {bottomHint}
             </div>
           </motion.div>
+
+          {/* 100% Arcade Virtual Keyboard Overlay */}
+          <OnScreenKeyboard
+            open={oskField !== null}
+            title={
+              oskField === 'screenscraper_user'
+                ? 'ScreenScraper.fr — Nome Utente'
+                : oskField === 'screenscraper_pass'
+                  ? 'ScreenScraper.fr — Password'
+                  : 'TheGamesDB — API Key'
+            }
+            initialValue={oskField ? scraperCreds[oskField] : ''}
+            isPassword={oskField === 'screenscraper_pass' || oskField === 'thegamesdb_api_key'}
+            onConfirm={(val) => {
+              void handleConfirmOsk(val);
+            }}
+            onCancel={() => setOskField(null)}
+          />
         </motion.div>
       )}
     </AnimatePresence>

@@ -5,13 +5,13 @@ import { getSystemStats } from '../data/catalog';
 import { SystemHardwareArt } from '../data/artwork';
 import { useI18n } from '../i18n/useI18n';
 import { Orientation, SystemEntry } from '../types';
-import { IS_CABINET_BUILD_ENABLED } from '../utils/platform';
 
 interface SystemCarouselProps {
   systems: SystemEntry[];
   selectedIndex: number;
   orientation: Orientation;
   desktopFluid?: boolean;
+  isCabinetMode?: boolean;
   onSelectIndex: (idx: number) => void;
   onOpenSystem: (system: SystemEntry) => void;
 }
@@ -21,6 +21,7 @@ export const SystemCarousel: React.FC<SystemCarouselProps> = ({
   selectedIndex,
   orientation,
   desktopFluid = false,
+  isCabinetMode = false,
   onSelectIndex,
   onOpenSystem,
 }) => {
@@ -75,7 +76,7 @@ export const SystemCarousel: React.FC<SystemCarouselProps> = ({
     : isPortrait
       ? 86
       : 92;
-  const settingsOsLabel = IS_CABINET_BUILD_ENABLED ? t('settingsPlatform.badgeOs') : 'SpinCade';
+  const settingsOsLabel = isCabinetMode ? t('settingsPlatform.badgeOs') : 'SpinCade';
 
   /** Circular shortest offset for infinite-feel 3D Coverflow */
   const getCircularOffset = (index: number) => {
@@ -167,7 +168,7 @@ export const SystemCarousel: React.FC<SystemCarouselProps> = ({
           }}
         >
           {activeSystem.isSettingsPlatform
-            ? `${IS_CABINET_BUILD_ENABLED ? activeSystem.manufacturer : 'SpinCade'} — ${t('settingsPlatform.tagline')}`
+            ? `${isCabinetMode ? activeSystem.manufacturer : 'SpinCade'} — ${t('settingsPlatform.tagline')}`
             : activeSystem.isCollection
               ? activeSystem.tagline
               : `${activeSystem.manufacturer} (${activeSystem.year}) — ${activeSystem.tagline}`}
@@ -281,7 +282,7 @@ export const SystemCarousel: React.FC<SystemCarouselProps> = ({
                     }}
                   >
                     {sys.isSettingsPlatform
-                      ? `${sys.shortName} • ${t('settingsPlatform.badgeVersion')}`
+                      ? `${isCabinetMode ? sys.shortName : 'SPINCADE'} • ${t('settingsPlatform.badgeVersion')}`
                       : sys.isCollection
                         ? `${sys.shortName} • DYNAMIC`
                         : `${sys.shortName} • ${sys.year}`}
@@ -305,9 +306,9 @@ export const SystemCarousel: React.FC<SystemCarouselProps> = ({
                     }}
                   >
                     {sys.isSettingsPlatform
-                      ? IS_CABINET_BUILD_ENABLED
+                      ? isCabinetMode
                         ? t('settingsPlatform.openHint')
-                        : 'SpinCade • Configurazione'
+                        : t('settingsPlatform.openHintDesktop')
                       : t('app.titlesReady', { count: stats.total })}
                   </div>
                 </div>
@@ -318,7 +319,7 @@ export const SystemCarousel: React.FC<SystemCarouselProps> = ({
                     filter: isCenter ? `drop-shadow(0 0 16px ${sys.accentColor}88)` : undefined,
                   }}
                 >
-                  <SystemHardwareArt system={sys} size={artSize} />
+                  <SystemHardwareArt system={sys} size={artSize} isCabinetMode={isCabinetMode} />
                 </div>
               </div>
 

@@ -242,18 +242,18 @@ LIBRETRO_CORES_BY_SYSTEM: Dict[str, List[Dict[str, Any]]] = {
     ],
     "pcengine": [
         {
+            "id": "mednafen_pce",
+            "name": "Beetle PCE (Accurate + SuperGrafx)",
+            "libretro": "mednafen_pce_libretro",
+            "default": True,
+            "notes": "Supporta HuCard (.pce), SuperGrafx (.sgx) e PC Engine CD con accuratezza ciclo-esatta.",
+        },
+        {
             "id": "mednafen_pce_fast",
             "name": "Beetle PCE Fast",
             "libretro": "mednafen_pce_fast_libretro",
-            "default": True,
-            "notes": "Emulatore PC Engine / TurboGrafx-16 & CD veloce e fedele.",
-        },
-        {
-            "id": "mednafen_pce",
-            "name": "Beetle PCE (Accurate)",
-            "libretro": "mednafen_pce_libretro",
             "default": False,
-            "notes": "Include supporto SuperGrafx e accuratezza ciclo-esatta.",
+            "notes": "Alternativa ultra-veloce per PC Engine / TurboGrafx-16 & CD (solo .pce/.chd/.cue).",
         },
     ],
     "ps1": [
@@ -290,6 +290,13 @@ LIBRETRO_CORES_BY_SYSTEM: Dict[str, List[Dict[str, Any]]] = {
             "notes": "Core Game Boy di riferimento con palette LCD originali e zero lag.",
         },
         {
+            "id": "sameboy",
+            "name": "SameBoy (Accurate)",
+            "libretro": "sameboy_libretro",
+            "default": False,
+            "notes": "Massima fedeltà hardware GB/GBC/SGB e compatibilità homebrew moderni.",
+        },
+        {
             "id": "mgba",
             "name": "mGBA",
             "libretro": "mgba_libretro",
@@ -304,6 +311,13 @@ LIBRETRO_CORES_BY_SYSTEM: Dict[str, List[Dict[str, Any]]] = {
             "libretro": "gambatte_libretro",
             "default": True,
             "notes": "Correzione colore Game Boy Color accurata e bassissima latenza.",
+        },
+        {
+            "id": "sameboy",
+            "name": "SameBoy (Accurate)",
+            "libretro": "sameboy_libretro",
+            "default": False,
+            "notes": "Massima fedeltà hardware GB/GBC/SGB e compatibilità homebrew moderni.",
         },
         {
             "id": "mgba",
@@ -475,6 +489,7 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
     "smart_stay": True,
     "screenscraper_user": "",
     "screenscraper_pass": "",
+    "thegamesdb_api_key": "",
 }
 
 
@@ -588,6 +603,9 @@ class RetroArchManager:
 
         if "screenscraper_pass" in patch and patch["screenscraper_pass"] is not None:
             self._settings["screenscraper_pass"] = str(patch["screenscraper_pass"]).strip()
+
+        if "thegamesdb_api_key" in patch and patch["thegamesdb_api_key"] is not None:
+            self._settings["thegamesdb_api_key"] = str(patch["thegamesdb_api_key"]).strip()
 
         self._save()
         return self.get_settings()
@@ -747,6 +765,26 @@ class RetroArchManager:
                 popen_kwargs["startupinfo"] = si
                 popen_kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
             proc = subprocess.Popen(cmd, **popen_kwargs)
+            # Protezione anti-blocco: verifica che RetroArch non si chiuda subito (es. ROM/core incompatibile)
+            # prima di ridurre a icona SpinCade.
+            import time
+            early_rc: Optional[int] = None
+            for _ in range(6):
+                time.sleep(0.1)
+                early_rc = proc.poll()
+                if early_rc is not None:
+                    break
+            if early_rc is not None:
+                self._active_proc = None
+                self.restore_spincade_window()
+                return {
+                    "launched": False,
+                    "core": core_path.stem,
+                    "error": (
+                        f"RetroArch si è chiuso subito all'avvio (codice {early_rc}) con il core "
+                        f"'{core_path.stem}'. Controlla il formato della ROM oppure cambia core con il tasto C."
+                    ),
+                }
             self._active_proc = proc
             self.minimize_spincade_window()
         except Exception as exc:

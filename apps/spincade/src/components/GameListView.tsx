@@ -5,6 +5,7 @@ import {
   Cpu,
   Disc,
   Gamepad2,
+  ImageOff,
   Monitor,
   Play,
   RotateCw,
@@ -12,16 +13,21 @@ import {
   Star,
   Users,
 } from 'lucide-react';
+import { soundEngine } from '../audio/soundEngine';
 import { C64_BUTTON_MAP, SYSTEMS } from '../data/catalog';
-import { GameCoverArt, SystemHardwareArt } from '../data/artwork';
+import { SystemHardwareArt } from '../data/artwork';
 import { useI18n } from '../i18n/useI18n';
-import { GameEntry, Orientation, SystemEntry } from '../types';
+import { GameEntry, Orientation, PreferredArtwork, SystemEntry } from '../types';
 
 interface GameListViewProps {
   system: SystemEntry;
   selectedIndex: number;
   orientation: Orientation;
   desktopFluid?: boolean;
+  preferredArtwork?: PreferredArtwork;
+  videoPreviewEnabled?: boolean;
+  videoSuspended?: boolean;
+  muted?: boolean;
   spinnerHudLetter: string | null;
   gameCoreOverrides: Record<string, string>;
   favoriteIds: Set<string>;
@@ -37,6 +43,10 @@ export const GameListView: React.FC<GameListViewProps> = ({
   selectedIndex,
   orientation,
   desktopFluid = false,
+  preferredArtwork = 'boxart',
+  videoPreviewEnabled = true,
+  videoSuspended = false,
+  muted = false,
   spinnerHudLetter,
   gameCoreOverrides,
   favoriteIds,
@@ -51,10 +61,61 @@ export const GameListView: React.FC<GameListViewProps> = ({
   const games = system.games;
   const activeGame = games[selectedIndex] ?? games[0];
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const [failedUrls, setFailedUrls] = useState<Record<string, true>>({});
+  const [showVideo, setShowVideo] = useState(false);
+  const [videoPlaying, setVideoPlaying] = useState(false);
 
   const markUrlFailed = (url: string) => {
     setFailedUrls((prev) => (prev[url] ? prev : { ...prev, [url]: true }));
+  };
+
+  const activeVideoUrl =
+    activeGame?.videoUrl && !failedUrls[activeGame.videoUrl] ? activeGame.videoUrl : undefined;
+  const activeWheelUrl =
+    activeGame?.wheelUrl && !failedUrls[activeGame.wheelUrl] ? activeGame.wheelUrl : undefined;
+  const canPlayVideo = Boolean(videoPreviewEnabled && !videoSuspended && activeVideoUrl);
+
+  // Dwell 700ms on the same game before mounting/playing the MP4 video preview;
+  // immediately unduck BGM on game change, disable, suspend, or unmount.
+  useEffect(() => {
+    setShowVideo(false);
+    setVideoPlaying(false);
+    soundEngine.setVideoDucking(false);
+
+    if (!canPlayVideo) return;
+
+    const timer = window.setTimeout(() => {
+      setShowVideo(true);
+    }, 700);
+
+    return () => {
+      window.clearTimeout(timer);
+      soundEngine.setVideoDucking(false);
+    };
+  }, [activeGame?.id, activeVideoUrl, canPlayVideo]);
+
+  // Safety net: always restore BGM volume when leaving GameListView
+  useEffect(() => {
+    return () => {
+      soundEngine.setVideoDucking(false);
+    };
+  }, []);
+
+  // Keep HTML5 <video> volume & mute synchronized with global mute toggle
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    const isMuted = muted || soundEngine.isMuted();
+    el.muted = isMuted;
+    el.volume = isMuted ? 0 : 0.75;
+  }, [muted, showVideo, videoPlaying]);
+
+  const handleLaunch = (game: GameEntry) => {
+    setShowVideo(false);
+    setVideoPlaying(false);
+    soundEngine.setVideoDucking(false);
+    onLaunchGame(game);
   };
 
   useEffect(() => {
@@ -149,9 +210,15 @@ export const GameListView: React.FC<GameListViewProps> = ({
     );
   }
 
-  const activeArtworkUrl =
-    (activeGame.boxartUrl && !failedUrls[activeGame.boxartUrl] ? activeGame.boxartUrl : undefined) ||
-    (activeGame.snapUrl && !failedUrls[activeGame.snapUrl] ? activeGame.snapUrl : undefined);
+  const resolvePreferredArtwork = (game: GameEntry): string | undefined => {
+    const primary = preferredArtwork === 'snap' ? game.snapUrl : game.boxartUrl;
+    const fallback = preferredArtwork === 'snap' ? game.boxartUrl : game.snapUrl;
+    if (primary && !failedUrls[primary]) return primary;
+    if (fallback && !failedUrls[fallback]) return fallback;
+    return undefined;
+  };
+
+  const activeArtworkUrl = resolvePreferredArtwork(activeGame);
 
   const needsRotation = activeGame.orientation !== orientation;
   const effectiveCore = gameCoreOverrides[activeGame.id] ?? activeGame.core;
@@ -315,7 +382,7 @@ export const GameListView: React.FC<GameListViewProps> = ({
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  zIndex: 2,
+                  zIndex: 3,
                   padding: '14px 10px 6px',
                   background:
                     'linear-gradient(180deg, rgba(4,7,16,0) 0%, rgba(4,7,16,0.78) 65%, rgba(4,7,16,0.92) 100%)',
@@ -355,23 +422,146 @@ export const GameListView: React.FC<GameListViewProps> = ({
               </div>
             </div>
           ) : (
-            <GameCoverArt game={activeGame} />
+            <div
+              style={{
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                padding: '16px 20px',
+                background: 'var(--bg-elevated)',
+                textAlign: 'center',
+              }}
+            >
+              <ImageOff size={desktopFluid ? 34 : 26} style={{ color: 'var(--text-muted)', opacity: 0.65 }} />
+              <div
+                className="font-display"
+                style={{
+                  fontSize: desktopFluid ? 'clamp(13px, 1.3vw, 18px)' : 13,
+                  fontWeight: 800,
+                  color: 'var(--text-primary)',
+                  letterSpacing: '0.04em',
+                }}
+              >
+                {activeGame.title}
+              </div>
+              <div
+                className="font-mono"
+                style={{
+                  fontSize: 10,
+                  color: 'var(--text-muted)',
+                  letterSpacing: '0.06em',
+                }}
+              >
+                NESSUNA COPERTINA • AVVIA SCRAPING
+              </div>
+            </div>
           )}
 
-          {activeGame.playable && (
+          {/* HTML5 MP4 Video Preview Layer (mounted after 700ms dwell, fades in smoothly over artwork) */}
+          {showVideo && activeVideoUrl && (
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                zIndex: 2,
+                background: '#050812',
+                opacity: videoPlaying ? 1 : 0,
+                transition: 'opacity 0.35s ease',
+                pointerEvents: 'none',
+              }}
+            >
+              <video
+                ref={videoRef}
+                key={activeVideoUrl}
+                src={activeVideoUrl}
+                autoPlay
+                loop
+                playsInline
+                muted={muted}
+                onLoadedData={(e) => {
+                  const el = e.currentTarget;
+                  const isMuted = muted || soundEngine.isMuted();
+                  el.muted = isMuted;
+                  el.volume = isMuted ? 0 : 0.75;
+                }}
+                onPlaying={() => {
+                  setVideoPlaying(true);
+                  soundEngine.setVideoDucking(true);
+                }}
+                onError={() => {
+                  markUrlFailed(activeVideoUrl);
+                  setVideoPlaying(false);
+                  setShowVideo(false);
+                  soundEngine.setVideoDucking(false);
+                }}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  display: 'block',
+                }}
+              />
+            </div>
+          )}
+
+          {/* Discreet Transparent Wheel Logo Overlay (if scraped via Skraper) */}
+          {activeWheelUrl && (
+            <img
+              src={activeWheelUrl}
+              alt=""
+              aria-hidden="true"
+              onError={() => markUrlFailed(activeWheelUrl)}
+              style={{
+                position: 'absolute',
+                left: 10,
+                bottom: activeArtworkUrl ? 28 : 10,
+                zIndex: 3,
+                maxWidth: '38%',
+                maxHeight: desktopFluid ? 46 : 34,
+                objectFit: 'contain',
+                pointerEvents: 'none',
+                opacity: 0.92,
+                filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.85))',
+              }}
+            />
+          )}
+
+          {(activeGame.playable || videoPlaying) && (
             <div
               style={{
                 position: 'absolute',
                 top: 8,
                 left: 8,
-                zIndex: 3,
+                zIndex: 4,
                 display: 'flex',
+                alignItems: 'center',
                 gap: 5,
+                flexWrap: 'wrap',
               }}
             >
-              <span className="badge-pill rom-ready">
-                ● READY • ROM
-              </span>
+              {activeGame.playable && (
+                <span className="badge-pill rom-ready">
+                  ● READY • ROM
+                </span>
+              )}
+              {videoPlaying && (
+                <span
+                  className="badge-pill font-mono"
+                  style={{
+                    background: 'var(--bg-panel-strong)',
+                    borderColor: 'var(--accent-primary)',
+                    color: 'var(--accent-primary)',
+                    boxShadow: 'var(--glow-primary)',
+                    letterSpacing: '0.06em',
+                  }}
+                >
+                  ▶ VIDEO PREVIEW
+                </span>
+              )}
             </div>
           )}
 
@@ -380,7 +570,7 @@ export const GameListView: React.FC<GameListViewProps> = ({
               position: 'absolute',
               top: 8,
               right: 8,
-              zIndex: 3,
+              zIndex: 4,
               display: 'flex',
               gap: 5,
             }}
@@ -568,7 +758,7 @@ export const GameListView: React.FC<GameListViewProps> = ({
 
           <button
             type="button"
-            onClick={() => onLaunchGame(activeGame)}
+            onClick={() => handleLaunch(activeGame)}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -664,9 +854,7 @@ export const GameListView: React.FC<GameListViewProps> = ({
           {games.map((game, idx) => {
             const isSelected = idx === selectedIndex;
             const isItemFav = favoriteIds.has(game.id);
-            const thumbUrl =
-              (game.boxartUrl && !failedUrls[game.boxartUrl] ? game.boxartUrl : undefined) ||
-              (game.snapUrl && !failedUrls[game.snapUrl] ? game.snapUrl : undefined);
+            const thumbUrl = resolvePreferredArtwork(game);
             return (
               <button
                 key={`${system.id}-${game.id}`}
@@ -675,7 +863,7 @@ export const GameListView: React.FC<GameListViewProps> = ({
                 }}
                 type="button"
                 onClick={() => {
-                  if (isSelected) onLaunchGame(game);
+                  if (isSelected) handleLaunch(game);
                   else onSelectIndex(idx);
                 }}
                 style={{

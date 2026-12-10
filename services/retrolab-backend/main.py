@@ -80,6 +80,7 @@ class RetroArchSettingsRequest(BaseModel):
     github_repo: Optional[str] = None
     screenscraper_user: Optional[str] = None
     screenscraper_pass: Optional[str] = None
+    thegamesdb_api_key: Optional[str] = None
 
 
 class UpdateDownloadRequest(BaseModel):
@@ -158,9 +159,9 @@ class ConnectionManager:
 class RetroLabState:
     def __init__(self) -> None:
         self.driver = create_hardware_driver()
-        self.gamelist = GamelistManager(DATA_DIR)
-        self.gamelist.scan_disk_roms()
         self.retroarch = RetroArchManager(DATA_DIR)
+        self.gamelist = GamelistManager(DATA_DIR)
+        self.gamelist.scan_disk_roms(language=self.retroarch.get_settings().get("language", "it"))
         self.scraper = RealScraperEngine(DATA_DIR, self.gamelist, self.retroarch)
         self.diagnostics = DiagnosticsManager(DATA_DIR, self.gamelist)
         self.updater = UpdaterAndThemeStore(DATA_DIR, self.retroarch)
@@ -590,7 +591,8 @@ async def api_patch_game(game_id: str, req: GamePatchRequest) -> Dict[str, Any]:
 
 @app.post("/api/v1/roms/scan")
 async def api_scan_disk_roms() -> Dict[str, Any]:
-    result = state.gamelist.scan_disk_roms()
+    lang = state.retroarch.get_settings().get("language", "it")
+    result = state.gamelist.scan_disk_roms(language=lang)
     await state.ws_hub.broadcast(
         {
             "type": "roms_scanned",
@@ -674,6 +676,20 @@ async def api_upload_rom(
     filename = file.filename or "uploaded_rom.zip"
     game = state.gamelist.add_uploaded_rom(system, filename, content)
     return {"uploaded": True, "game": game}
+
+
+@app.get("/api/v1/games/{game_id}/video")
+async def api_stream_game_video(game_id: str) -> FileResponse:
+    game = state.gamelist.get_game(game_id)
+    if not game:
+        raise HTTPException(status_code=404, detail=f"Gioco '{game_id}' non trovato")
+    raw_video_path = str(game.get("video_path", "") or "").strip()
+    if not raw_video_path:
+        raise HTTPException(status_code=404, detail="Video preview non disponibile per questo gioco")
+    video_file = Path(raw_video_path)
+    if not video_file.is_file():
+        raise HTTPException(status_code=404, detail="File video preview non trovato su disco")
+    return FileResponse(path=str(video_file), media_type="video/mp4")
 
 
 @app.get("/api/v1/games/{system}/gamelist.xml", response_class=PlainTextResponse)

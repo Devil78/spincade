@@ -519,6 +519,7 @@
     $("#btn-save-ss")?.addEventListener("click", async () => {
       const user = ($("#ss-user")?.value || "").trim();
       const pass = ($("#ss-pass")?.value || "").trim();
+      const tgdbKey = ($("#tgdb-key")?.value || "").trim();
       try {
         await api("/api/v1/retroarch/settings", {
           method: "POST",
@@ -526,12 +527,16 @@
           body: JSON.stringify({
             screenscraper_user: user,
             screenscraper_pass: pass,
+            thegamesdb_api_key: tgdbKey,
           }),
         });
+        const enabled = [];
+        if (user && pass) enabled.push("ScreenScraper.fr");
+        if (tgdbKey) enabled.push("TheGamesDB");
         showToast(
-          user && pass
-            ? "Credenziali ScreenScraper.fr salvate!"
-            : "Credenziali ScreenScraper.fr rimosse (modalità solo Libretro)"
+          enabled.length
+            ? `Chiavi salvate (${enabled.join(" + ")})!`
+            : "Chiavi opzionali rimosse (modalità zero-account attiva)"
         );
       } catch (err) {
         showToast(`Errore salvataggio credenziali: ${err.message}`);
@@ -806,6 +811,9 @@
       }
       if ($("#ss-pass") && typeof s.screenscraper_pass === "string") {
         $("#ss-pass").value = s.screenscraper_pass;
+      }
+      if ($("#tgdb-key") && typeof s.thegamesdb_api_key === "string") {
+        $("#tgdb-key").value = s.thegamesdb_api_key;
       }
       renderRetroArchQuickSettings();
     } catch {

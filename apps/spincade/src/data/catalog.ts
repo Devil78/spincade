@@ -613,8 +613,8 @@ export const SYSTEMS: SystemEntry[] = [
     tagline: 'HuCard Shmup Heaven • CD-ROM² Pioneer',
     accentColor: '#f97316',
     secondaryColor: '#e2e8f0',
-    coreDefault: 'mednafen_pce_fast_libretro',
-    availableCores: ['mednafen_pce_fast_libretro', 'mednafen_supergrafx_libretro'],
+    coreDefault: 'mednafen_pce_libretro',
+    availableCores: ['mednafen_pce_libretro', 'mednafen_pce_fast_libretro'],
     games: [
       {
         id: 'rtype-pce',
@@ -1234,7 +1234,7 @@ export const SYSTEMS: SystemEntry[] = [
     accentColor: '#84cc16',
     secondaryColor: '#9f1239',
     coreDefault: 'gambatte_libretro',
-    availableCores: ['gambatte_libretro', 'sameboy_libretro'],
+    availableCores: ['gambatte_libretro', 'sameboy_libretro', 'mgba_libretro'],
     games: [
       {
         id: 'gb-tetris',
@@ -1302,7 +1302,7 @@ export const SYSTEMS: SystemEntry[] = [
     accentColor: '#a855f7',
     secondaryColor: '#ec4899',
     coreDefault: 'gambatte_libretro',
-    availableCores: ['gambatte_libretro', 'sameboy_libretro'],
+    availableCores: ['gambatte_libretro', 'sameboy_libretro', 'mgba_libretro'],
     games: [
       {
         id: 'shantae-gbc',
@@ -2184,7 +2184,7 @@ export const SYSTEMS: SystemEntry[] = [
     tagline: 'Impostazioni Sistema, RetroArch, Temi, BIOS & Aggiornamenti',
     accentColor: '#00f0ff',
     secondaryColor: '#ff2a85',
-    coreDefault: 'RetroLab OS v0.2.0',
+    coreDefault: 'RetroLab OS v0.3.0',
     availableCores: [],
     isSettingsPlatform: true,
     games: [],

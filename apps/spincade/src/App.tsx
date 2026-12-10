@@ -15,7 +15,6 @@ import { SYSTEMS, THEMES } from './data/catalog';
 import { notifySettingsChanged, useArcadeInput } from './hooks/useArcadeInput';
 import { useI18n } from './i18n/useI18n';
 import {
-  fetchAllCatalogArtwork,
   fetchDiskGames,
   launchGameInRetroArch,
   patchGameCore,
@@ -23,7 +22,6 @@ import {
 import { hardwareBridge } from './services/hardwareBridge';
 import {
   AppSettings,
-  GameArtworkUrls,
   GameEntry,
   HardwareState,
   Orientation,
@@ -51,12 +49,15 @@ const DEFAULT_SETTINGS: AppSettings = {
   bgmVolume: 35,
   bootAnimationEnabled: true,
   showCustomCollections: true,
+  showEmptySystems: false,
   cabinetSimulatorEnabled: false,
   videoShader: 'crt-light',
   integerScaling: true,
   uiScanlines: true,
   c64JumpUp: true,
   spinnerSensitivity: 60,
+  preferredArtwork: 'boxart',
+  videoPreviewEnabled: true,
 };
 
 function loadStringList(key: string): string[] {
@@ -116,7 +117,6 @@ export const App: React.FC = () => {
   const [gameIdx, setGameIdx] = useState(0);
   const [activeGame, setActiveGame] = useState<GameEntry | null>(null);
   const [diskGames, setDiskGames] = useState<GameEntry[]>([]);
-  const [artworkMap, setArtworkMap] = useState<Map<string, GameArtworkUrls>>(() => new Map());
   const [launchState, setLaunchState] = useState<RetroArchLaunchState | null>(null);
 
   const [pi5Fullscreen, setPi5Fullscreen] = useState(false);
@@ -205,12 +205,8 @@ export const App: React.FC = () => {
   }, []);
 
   const refreshDiskGames = useCallback(async () => {
-    const [games, artwork] = await Promise.all([
-      fetchDiskGames(),
-      fetchAllCatalogArtwork(),
-    ]);
+    const games = await fetchDiskGames();
     setDiskGames(games);
-    setArtworkMap(artwork);
   }, []);
 
   // Load real ROMs & scraped artwork from backend catalog on startup
@@ -218,55 +214,35 @@ export const App: React.FC = () => {
     void refreshDiskGames();
   }, [refreshDiskGames]);
 
-  // Merge real disk ROMs (playable: true) AT THE TOP of each system's list + attach real PNG artwork
+  // Populate each system strictly with real disk ROMs (playable: true) + scraped artwork/video
   const mergedSystems = useMemo<SystemEntry[]>(() => {
-    if (diskGames.length === 0 && artworkMap.size === 0) return SYSTEMS;
-
-    const enrichArtwork = (g: GameEntry): GameEntry => {
-      if (artworkMap.size === 0) return g;
-      const art =
-        artworkMap.get(g.id) ??
-        artworkMap.get(g.romFile.toLowerCase()) ??
-        artworkMap.get(g.title.toLowerCase());
-      if (!art) return g;
-      const boxartUrl = g.boxartUrl ?? art.boxartUrl;
-      const snapUrl = g.snapUrl ?? art.snapUrl;
-      if (boxartUrl === g.boxartUrl && snapUrl === g.snapUrl) return g;
-      return { ...g, boxartUrl, snapUrl };
-    };
-
     const bySystem = new Map<string, GameEntry[]>();
     for (const g of diskGames) {
-      const enriched = enrichArtwork(g);
-      const list = bySystem.get(enriched.systemId);
-      if (list) list.push(enriched);
-      else bySystem.set(enriched.systemId, [enriched]);
+      const list = bySystem.get(g.systemId);
+      if (list) list.push(g);
+      else bySystem.set(g.systemId, [g]);
     }
     return SYSTEMS.map((sys) => {
-      const realGames = bySystem.get(sys.id) ?? [];
-      if (realGames.length === 0) {
-        return {
-          ...sys,
-          games: sys.games.map(enrichArtwork),
-        };
-      }
-      const realIds = new Set(realGames.map((g) => g.id));
-      const realFiles = new Set(realGames.map((g) => g.romFile.toLowerCase()));
-      const demoGames = sys.games
-        .filter((g) => !realIds.has(g.id) && !realFiles.has(g.romFile.toLowerCase()))
-        .map(enrichArtwork);
+      const list = (bySystem.get(sys.id) ?? []).slice();
+      list.sort((a, b) =>
+        a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' })
+      );
       return {
         ...sys,
-        games: [...realGames, ...demoGames],
+        games: list,
       };
     });
-  }, [diskGames, artworkMap]);
+  }, [diskGames]);
 
   const favoriteIdSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
 
-  // Dynamic ES-DE-style Custom Collections prepended before Arcade
+  // Dynamic ES-DE-style Custom Collections prepended before populated systems
   const carouselSystems = useMemo<SystemEntry[]>(() => {
-    if (!settings.showCustomCollections) return mergedSystems;
+    const visibleSystems = settings.showEmptySystems
+      ? mergedSystems
+      : mergedSystems.filter((sys) => sys.isSettingsPlatform || sys.games.length > 0);
+
+    if (!settings.showCustomCollections) return visibleSystems;
 
     const allGames: GameEntry[] = [];
     const byId = new Map<string, GameEntry>();
@@ -352,8 +328,8 @@ export const App: React.FC = () => {
       },
     ];
 
-    return [...collections, ...mergedSystems];
-  }, [mergedSystems, settings.showCustomCollections, favoriteIds, recentIds, t]);
+    return [...collections, ...visibleSystems];
+  }, [mergedSystems, settings.showCustomCollections, settings.showEmptySystems, favoriteIds, recentIds, t]);
 
   const activeSystem: SystemEntry = carouselSystems[systemIdx] ?? carouselSystems[0];
   const currentThemeMeta = THEMES.find((tMeta) => tMeta.id === hardware.theme) ?? THEMES[0];
@@ -445,6 +421,7 @@ export const App: React.FC = () => {
               message: res.message,
             });
           } else {
+            soundEngine.fadeInBgm(450);
             setLaunchState({
               status: 'error',
               core: res.core ?? selectedCore,
@@ -482,6 +459,7 @@ export const App: React.FC = () => {
 
   const handleLaunchGame = useCallback(
     (game: GameEntry) => {
+      soundEngine.setVideoDucking(false);
       soundEngine.playSelect();
       const targetAngle: TargetAngle = game.orientation === 'portrait' ? 90 : 0;
       const needsRotate = Math.abs(hardware.motor.currentAngle - targetAngle) > 2;
@@ -731,6 +709,8 @@ export const App: React.FC = () => {
             muted={muted}
             bgmEnabled={settings.bgmEnabled}
             breadcrumb={view === 'games' ? activeSystem.name.toUpperCase() : t('app.systemCarousel')}
+            showCabinetSimToggle={simulatorBezelEnabled && pi5Fullscreen}
+            onToggleCabinetSim={() => setPi5Fullscreen((f) => !f)}
           />
         )}
 
@@ -749,6 +729,7 @@ export const App: React.FC = () => {
                 selectedIndex={systemIdx}
                 orientation={orientation}
                 desktopFluid={isDesktopFluid}
+                isCabinetMode={clientPlatform === 'retrolab_pi5'}
                 onSelectIndex={(i) => {
                   soundEngine.playCarouselMove();
                   setSystemIdx(i);
@@ -772,6 +753,10 @@ export const App: React.FC = () => {
                 selectedIndex={gameIdx}
                 orientation={orientation}
                 desktopFluid={isDesktopFluid}
+                preferredArtwork={settings.preferredArtwork}
+                videoPreviewEnabled={settings.videoPreviewEnabled}
+                videoSuspended={settingsOpen || rotationOverlay || booting}
+                muted={muted}
                 spinnerHudLetter={spinnerHudLetter}
                 gameCoreOverrides={gameCoreOverrides}
                 favoriteIds={favoriteIdSet}

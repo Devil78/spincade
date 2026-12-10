@@ -3,7 +3,7 @@ title RetroLab OS + SpinCade Launcher
 cd /d "%~dp0"
 
 echo ========================================================
-echo   RetroLab OS v0.2.0 + SpinCade - Avvio su Desktop
+echo   RetroLab OS / SpinCade v0.3.0 - Avvio su Desktop
 echo ========================================================
 echo   SpinCade Frontend : http://localhost:5173
 echo   Web Companion     : http://127.0.0.1:8080

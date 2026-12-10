@@ -611,6 +611,7 @@ video_vsync = "true"
 video_max_swapchain_images = "2"
 video_frame_delay_auto = "true"
 video_hard_sync = "true"
+menu_show_load_content_animation = "false"
 video_shader_enable = "true"
 video_shader = "${RA_SHADERS_DIR}/presets/retrolab-zfast-crt.slangp"
 
@@ -654,6 +655,18 @@ EOF
 video_allow_rotate = "false"
 video_rotation = "0"
 aspect_ratio_index = "22"
+EOF
+
+  # 8b-bis. Profilo ottimale MSX / MSX2 (blueMSX) — Auto-detect + FM YM2413
+  mkdir -p "${RA_CONFIG_DIR}/config/blueMSX"
+  cat > "${RA_CONFIG_DIR}/config/blueMSX/blueMSX.opt" <<'EOF'
+bluemsx_msxtype = "Auto"
+bluemsx_cartmapper = "Auto"
+bluemsx_ym2413_enable = "enabled"
+bluemsx_vdp_synctype = "Auto"
+bluemsx_overscan = "MSX2"
+bluemsx_nospritelimits = "OFF"
+bluemsx_auto_rewind_cas = "enabled"
 EOF
 
   # 8c. Configurazione OBBLIGATORIA Commodore 64 (VICE x64) — Zero Tastiera

@@ -1,0 +1,274 @@
+{
+  "celeste-classic": {
+    "title": "Celeste Classic",
+    "systems": ["gba"],
+    "year": 2021,
+    "developer": "Maddy Makes Games / JeffRuLz",
+    "genre": "Platformer",
+    "players": "1",
+    "rating": 0.95,
+    "descriptions": {
+      "it": "Porting homebrew per Game Boy Advance dell'originale Celeste PICO-8. Scala la montagna affrontando 30 schermi di platforming ultra-preciso con salto, arrampicata e scatto aereo.",
+      "en": "Game Boy Advance homebrew port of the original PICO-8 Celeste. Climb the mountain across 30 screens of razor-sharp precision platforming with jumping, wall-climbing, and air-dashing.",
+      "es": "Versión homebrew para Game Boy Advance del Celeste original de PICO-8. Escala la montaña superando 30 pantallas de plataformas de alta precisión con salto, escalada e impulso aéreo.",
+      "de": "Game-Boy-Advance-Homebrew-Port des originalen PICO-8-Celeste. Erklimme den Berg in 30 präzisen Plattform-Bildschirmen mit Sprung, Wandklettern und Luft-Dash.",
+      "fr": "Portage homebrew sur Game Boy Advance du Celeste original de PICO-8. Gravissez la montagne à travers 30 écrans de plateforme ultra-précise mêlant sauts, escalade et dash aérien."
+    }
+  },
+  "tobu-tobu-girl": {
+    "title": "Tobu Tobu Girl",
+    "systems": ["gb", "gbc"],
+    "year": 2017,
+    "developer": "Tangram Games",
+    "genre": "Arcade Platformer",
+    "players": "1",
+    "rating": 0.92,
+    "descriptions": {
+      "it": "Frenetico platform arcade open-source per Game Boy in cui devi rimbalzare sui nemici e usare lo scatto aereo per raggiungere il tuo gatto che fluttua nello spazio prima che scada il tempo.",
+      "en": "Fast-paced open-source Game Boy arcade platformer where you bounce off enemies and air-dash upward to rescue your cat floating into space before time runs out.",
+      "es": "Frenético juego arcade de plataformas open-source para Game Boy donde rebotas sobre enemigos y usas impulsos aéreos para rescatar a tu gato que flota hacia el espacio.",
+      "de": "Rasantes Open-Source-Arcade-Plattformspiel für den Game Boy: Springe von Gegnern ab und nutze Luft-Dashes, um deine ins All schwebende Katze rechtzeitig zu retten.",
+      "fr": "Jeu de plateforme arcade open-source survolté pour Game Boy : rebondissez sur les ennemis et enchaînez les dashs aériens pour sauver votre chat qui dérive vers l'espace."
+    }
+  },
+  "deadeus": {
+    "title": "Deadeus",
+    "systems": ["gb", "gbc"],
+    "year": 2019,
+    "developer": "IZMA",
+    "genre": "Horror Adventure",
+    "players": "1",
+    "rating": 0.91,
+    "descriptions": {
+      "it": "Avventura horror atmosferica per Game Boy con 11 finali diversi. Un ragazzo ha un incubo profetico: tutti moriranno entro tre giorni e solo esplorando il villaggio potrà scoprire come salvarli.",
+      "en": "Atmospheric Game Boy horror adventure featuring 11 endings. A young boy has a prophetic nightmare that everyone will die in three days and must explore his village to find a way to save them.",
+      "es": "Aventura de terror atmosférica para Game Boy con 11 finales. Un niño sueña que todos morirán en tres días y deberá explorar su pueblo para encontrar una forma de salvarlos.",
+      "de": "Atmosphärisches Game-Boy-Horror-Adventure mit 11 Enden. Nach einem prophetischen Albtraum bleiben einem Jungen drei Tage, um sein Dorf zu erkunden und alle zu retten.",
+      "fr": "Aventure d'horreur atmosphérique pour Game Boy aux 11 fins différentes. Après un cauchemar prophétique, un garçon dispose de trois jours pour explorer son village et tenter de sauver tout le monde."
+    }
+  },
+  "gunman-clive": {
+    "title": "Gunman Clive",
+    "systems": ["gb", "gbc"],
+    "year": 2021,
+    "developer": "Bertil Hörberg",
+    "genre": "Run & Gun",
+    "players": "1",
+    "rating": 0.90,
+    "descriptions": {
+      "it": "Demake ufficiale per Game Boy del celebre run-and-gun western in stile Mega Man. Affronta banditi, trappole e boss meccanici nel selvaggio West in una grafica monocromatica curatissima.",
+      "en": "Official Game Boy demake of the acclaimed Mega Man-inspired western run-and-gun. Battle bandits, hazards, and mechanical bosses across the Wild West in crisp monochrome pixel art.",
+      "es": "Demake oficial para Game Boy del aclamado run-and-gun del Oeste al estilo Mega Man. Enfréntate a bandidos, trampas y jefes mecánicos con un pixel art monocromático impecable.",
+      "de": "Offizielles Game-Boy-Demake des gefeierten Western-Run-and-Gun im Mega-Man-Stil. Kämpfe gegen Banditen und mechanische Bosse im Wilden Westen in gestochen scharfer Monochrom-Optik.",
+      "fr": "Demake officiel sur Game Boy du célèbre run-and-gun western inspiré de Mega Man. Affrontez bandits, pièges et boss mécaniques dans le Far West en pixel art monochrome."
+    }
+  },
+  "infinity": {
+    "title": "Infinity",
+    "systems": ["gb", "gbc"],
+    "year": 2016,
+    "developer": "Affinix Software / Incube8 Games",
+    "genre": "RPG",
+    "players": "1",
+    "rating": 0.91,
+    "descriptions": {
+      "it": "Ambizioso gioco di ruolo tattico per Game Boy Color originariamente sviluppato nel 2001 e recuperato dalla community. Combattimenti a turni su griglia, trama epica e colonna sonora chiptune memorabile.",
+      "en": "Ambitious Game Boy Color tactical RPG originally developed in 2001 and preserved by the community. Features grid-based turn-based combat, an epic storyline, and a rich chiptune soundtrack.",
+      "es": "Ambicioso RPG táctico para Game Boy Color desarrollado originalmente en 2001 y rescatado por la comunidad, con combates por turnos en cuadrícula, historia épica y gran banda sonora.",
+      "de": "Ambitioniertes Taktik-RPG für den Game Boy Color, ursprünglich 2001 entwickelt und von der Community gerettet. Bietet rundenbasierte Rasterkämpfe, eine epische Story und starken Chiptune-Sound.",
+      "fr": "Ambitieux RPG tactique pour Game Boy Color développé à l'origine en 2001 et sauvé par la communauté, mêlant combats au tour par tour sur grille, scénario épique et musiques chiptune."
+    }
+  },
+  "alter-ego": {
+    "title": "Alter Ego",
+    "systems": ["nes"],
+    "year": 2011,
+    "developer": "Shiru / Denis Grachev",
+    "genre": "Puzzle Platformer",
+    "players": "1",
+    "rating": 0.90,
+    "descriptions": {
+      "it": "Ingegnoso puzzle-platform homebrew per NES in cui controlli un eroe e il suo doppio spettrale simmetrico. Scambia posizione con il tuo alter ego per raccogliere tutti i pixel e superare 25 livelli.",
+      "en": "Clever NES homebrew puzzle-platformer where you control a hero and his mirrored phantom twin. Swap places with your alter ego to collect every pixel across 25 brain-teasing stages.",
+      "es": "Ingenioso juego homebrew de puzles y plataformas para NES donde controlas a un héroe y a su doble fantasmal simétrico. Intercambia posiciones para recoger todos los píxeles en 25 niveles.",
+      "de": "Cleverer NES-Homebrew-Puzzle-Plattformer, in dem du einen Helden und sein gespiegeltes Phantom steuerst. Tausche Plätze mit deinem Alter Ego, um in 25 Levels alle Pixel einzusammeln.",
+      "fr": "Ingénieux puzzle-plateformer homebrew sur NES où vous dirigez un héros et son double spectral symétrique. Échangez votre place avec votre alter ego pour collecter tous les pixels sur 25 niveaux."
+    }
+  },
+  "bobl": {
+    "title": "Bobl",
+    "systems": ["nes"],
+    "year": 2019,
+    "developer": "Morphcat Games",
+    "genre": "Metroidvania",
+    "players": "1",
+    "rating": 0.93,
+    "descriptions": {
+      "it": "Delizioso mini-metroidvania open-source per NES in cui guidi una bolla di sapone attraverso grotte piene di ostacoli, correnti d'aria e segreti nascosti. Fisica fluida e pixel art brillante.",
+      "en": "Charming open-source NES mini-Metroidvania where you guide a fragile soap bubble through caverns filled with traps, air currents, and hidden secrets. Smooth physics and vibrant pixel art.",
+      "es": "Encantador mini-metroidvania open-source para NES donde guías a una burbuja de jabón por cavernas llenas de trampas, corrientes de aire y secretos, con física fluida y gran pixel art.",
+      "de": "Charmanter Open-Source-NES-Mini-Metroidvania, in dem du eine Seifenblase durch Höhlen voller Fallen, Luftströmungen und Geheimnisse steuerst. Geschmeidige Physik und lebendige Pixelkunst.",
+      "fr": "Charmant mini-metroidvania open-source sur NES où vous guidez une bulle de savon à travers des cavernes remplies de pièges, de courants d'air et de secrets, avec une physique très fluide."
+    }
+  },
+  "n-warp-daisakusen": {
+    "title": "N-Warp Daisakusen",
+    "systems": ["snes"],
+    "year": 2008,
+    "developer": "d4s",
+    "genre": "Party Fighting",
+    "players": "1-8",
+    "rating": 0.89,
+    "descriptions": {
+      "it": "Caotico picchiaduro arena homebrew per Super Nintendo che supporta fino a 8 giocatori contemporaneamente. Combattimenti rapidi, mosse speciali e spirito multiplayer da vera sala giochi.",
+      "en": "Chaotic Super Nintendo homebrew arena brawler supporting up to 8 players simultaneously. Packed with frantic combat, special moves, and pure couch-multiplayer arcade energy.",
+      "es": "Caótico juego de lucha en arena homebrew para Super Nintendo compatible con hasta 8 jugadores simultáneos. Combates frenéticos, movimientos especiales y pura diversión multijugador.",
+      "de": "Chaotischer Super-Nintendo-Homebrew-Arena-Brawler für bis zu 8 Spieler gleichzeitig. Schnelle Kämpfe, Spezialattacken und pures Couch-Multiplayer-Arcade-Feeling.",
+      "fr": "Jeu de combat en arène homebrew survolté pour Super Nintendo jouable jusqu'à 8 simultanément. Combats effrénés, coups spéciaux et pur esprit multijoueur d'arcade."
+    }
+  },
+  "super-boss-gaiden": {
+    "title": "Super Boss Gaiden",
+    "systems": ["snes"],
+    "year": 2016,
+    "developer": "ChronoMoogle & d4s",
+    "genre": "Action / Boss Rush",
+    "players": "1",
+    "rating": 0.91,
+    "descriptions": {
+      "it": "Esilarante action homebrew per SNES in cui impersoni un boss infuriato deciso a distruggere gli studi della sua stessa azienda dopo un incidente con una cartuccia prototipo. Azione 16-bit senza freni.",
+      "en": "Hilarious SNES homebrew action game where you play as a furious boss rampaging through your own company's headquarters after a prototype cartridge mishap. Nonstop 16-bit mayhem.",
+      "es": "Divertido juego de acción homebrew para SNES donde encarnas a un jefe furioso que arrasa las oficinas de su propia empresa tras un incidente con un cartucho prototipo.",
+      "de": "Urkomisches SNES-Homebrew-Actionspiel, in dem du als wütender Boss nach einem Prototyp-Missgeschick dein eigenes Firmengebäude zerlegst. Nonstop-16-Bit-Action.",
+      "fr": "Jeu d'action homebrew délirant sur SNES où vous incarnez un patron furieux ravageant les bureaux de sa propre entreprise après un incident avec une cartouche prototype."
+    }
+  },
+  "keepingsnesalive": {
+    "title": "Keeping SNES Alive",
+    "systems": ["snes"],
+    "year": 2016,
+    "developer": "Alekmaul / PVSnesLib",
+    "genre": "Arcade / Demo",
+    "players": "1",
+    "rating": 0.84,
+    "descriptions": {
+      "it": "Tributo homebrew per Super Nintendo realizzato con PVSnesLib per celebrare la scena indipendente 16-bit, con effetti grafici Mode 7, sprite fluidi e musica chiptune originale.",
+      "en": "Super Nintendo homebrew tribute built with PVSnesLib celebrating the 16-bit indie scene, showcasing smooth sprites, classic hardware effects, and original chiptune music.",
+      "es": "Homenaje homebrew para Super Nintendo creado con PVSnesLib que celebra la escena independiente de 16 bits con sprites fluidos, efectos clásicos y música chiptune original.",
+      "de": "Mit PVSnesLib entwickelte Super-Nintendo-Homebrew-Hommage an die 16-Bit-Indie-Szene mit flüssigen Sprites, klassischen Hardware-Effekten und originalem Chiptune-Soundtrack.",
+      "fr": "Hommage homebrew pour Super Nintendo développé avec PVSnesLib célébrant la scène indépendante 16 bits, avec sprites fluides, effets matériels classiques et musique chiptune originale."
+    }
+  },
+  "break-an-egg": {
+    "title": "Break An Egg",
+    "systems": ["megadrive"],
+    "year": 2019,
+    "developer": "SGDK Community",
+    "genre": "Arcade / Action",
+    "players": "1",
+    "rating": 0.86,
+    "descriptions": {
+      "it": "Divertente titolo arcade homebrew per SEGA Mega Drive sviluppato con SGDK. Riflessi pronti, ritmo incalzante e sfida a punteggio in puro stile 16-bit anni '90.",
+      "en": "Fun SEGA Mega Drive homebrew arcade game built with SGDK. Sharp reflexes, brisk pacing, and high-score chasing in authentic 1990s 16-bit style.",
+      "es": "Divertido juego arcade homebrew para SEGA Mega Drive creado con SGDK. Reflejos rápidos, ritmo ágil y persecución de récords al más puro estilo 16 bits de los 90.",
+      "de": "Unterhaltsames SEGA-Mega-Drive-Homebrew-Arcadespiel mit SGDK. Schnelle Reflexe, hohes Tempo und Highscore-Jagd im authentischen 16-Bit-Stil der 90er.",
+      "fr": "Jeu d'arcade homebrew amusant pour SEGA Mega Drive conçu avec SGDK. Réflexes vifs, rythme soutenu et chasse au meilleur score dans un pur style 16 bits des années 90."
+    }
+  },
+  "30yearsofnintendont": {
+    "title": "30 Years of Nintendon't",
+    "systems": ["megadrive"],
+    "year": 2019,
+    "developer": "Titan / Mega Drive Scene",
+    "genre": "Demo / Arcade Showcase",
+    "players": "1",
+    "rating": 0.90,
+    "descriptions": {
+      "it": "Celebre produzione homebrew per il 30° anniversario del SEGA Mega Drive che spinge al limite il chip Yamaha YM2612 e il VDP con effetti visivi spettacolari e citazioni storiche.",
+      "en": "Acclaimed homebrew celebration of the SEGA Mega Drive's 30th anniversary, pushing the VDP and Yamaha YM2612 sound chip to their limits with dazzling effects and retro tributes.",
+      "es": "Aclamada producción homebrew por el 30.º aniversario de SEGA Mega Drive que exprime al máximo el VDP y el chip YM2612 con efectos visuales espectaculares y guiños retro.",
+      "de": "Gefeierte Homebrew-Produktion zum 30. Jubiläum des SEGA Mega Drive, die VDP und Yamaha YM2612 mit eindrucksvollen Effekten und Retro-Hommagen ans Limit bringt.",
+      "fr": "Célèbre production homebrew pour les 30 ans de la SEGA Mega Drive, poussant le VDP et la puce sonore Yamaha YM2612 dans leurs retranchements avec des effets bluffants."
+    }
+  },
+  "sheepitup": {
+    "title": "Sheep It Up!",
+    "systems": ["atari2600"],
+    "year": 2017,
+    "developer": "Dr. Ludos",
+    "genre": "Arcade Platformer",
+    "players": "1",
+    "rating": 0.89,
+    "descriptions": {
+      "it": "Avvincente arcade verticale homebrew per Atari 2600 in cui una pecorella deve arrampicarsi il più in alto possibile saltando tra bande di velcro volanti. Semplice, immediato e irresistibile.",
+      "en": "Addictive Atari 2600 vertical homebrew arcade game where a little sheep climbs as high as possible by leaping onto flying velcro straps. Simple, punchy, and endlessly replayable.",
+      "es": "Adictivo arcade vertical homebrew para Atari 2600 donde una ovejita trepa lo más alto posible saltando sobre cintas de velcro voladoras. Sencillo, directo y muy rejugable.",
+      "de": "Süchtig machendes vertikales Atari-2600-Homebrew-Arcadespiel, in dem ein kleines Schaf über fliegende Klettbänder immer höher klettert. Simpel, direkt und extrem fesselnd.",
+      "fr": "Jeu d'arcade vertical homebrew addictif sur Atari 2600 où un petit mouton grimpe le plus haut possible en sautant sur des bandes velcro volantes. Simple, nerveux et irrésistible."
+    }
+  },
+  "flappy-bird": {
+    "title": "Flappy Bird",
+    "systems": ["n64", "pcengine"],
+    "year": 2014,
+    "developer": "Homebrew Community",
+    "genre": "Arcade",
+    "players": "1",
+    "rating": 0.85,
+    "descriptions": {
+      "it": "Conversione homebrew retro del celebre fenomeno arcade Flappy Bird. Dosando ogni singolo battito d'ali con tempismo perfetto, guida l'uccellino tra i tubi verdi per battere il record.",
+      "en": "Retro homebrew port of the iconic arcade hit Flappy Bird. Time every single flap with pinpoint precision to weave between the green pipes and chase a new high score.",
+      "es": "Conversión homebrew retro del famoso fenómeno arcade Flappy Bird. Calcula cada aleteo con precisión milimétrica para esquivar las tuberías verdes y superar tu récord.",
+      "de": "Retro-Homebrew-Port des Kult-Arcadespiels Flappy Bird. Stimme jeden Flügelschlag perfekt ab, um durch die grünen Röhren zu fliegen und deinen Highscore zu knacken.",
+      "fr": "Portage homebrew rétro du célèbre phénomène d'arcade Flappy Bird. Dosez chaque battement d'ailes avec précision pour slalomer entre les tuyaux verts et battre votre record."
+    }
+  },
+  "gears-of-fate": {
+    "title": "Gears of Fate",
+    "systems": ["ngp", "ngpc"],
+    "year": 2020,
+    "developer": "Neo Geo Pocket Homebrew Scene",
+    "genre": "Action / Puzzle",
+    "players": "1",
+    "rating": 0.86,
+    "descriptions": {
+      "it": "Titolo homebrew per SNK Neo Geo Pocket che unisce estetica portatile classica, controlli reattivi e sfide arcade pensate su misura per lo schermo e il microswitch della console SNK.",
+      "en": "SNK Neo Geo Pocket homebrew title blending classic handheld aesthetics, crisp controls, and bite-sized arcade challenges crafted for SNK's iconic pocket hardware.",
+      "es": "Título homebrew para SNK Neo Geo Pocket que combina estética portátil clásica, controles precisos y retos arcade diseñados a medida para la consola de SNK.",
+      "de": "SNK-Neo-Geo-Pocket-Homebrew-Titel, der klassische Handheld-Ästhetik, präzise Steuerung und knackige Arcade-Herausforderungen für die kultige SNK-Hardware vereint.",
+      "fr": "Titre homebrew pour SNK Neo Geo Pocket mêlant esthétique portable classique, commandes précises et défis d'arcade taillés sur mesure pour la console de SNK."
+    }
+  },
+  "swandriving": {
+    "title": "SwanDriving",
+    "systems": ["wonderswan"],
+    "year": 2001,
+    "developer": "WonderSwan Homebrew Scene",
+    "genre": "Racing",
+    "players": "1",
+    "rating": 0.85,
+    "descriptions": {
+      "it": "Gioco di guida arcade homebrew per Bandai WonderSwan / Color. Sfreccia su circuiti retro evitando il traffico e gli ostacoli con controlli immediati e scorrimento fluido.",
+      "en": "Homebrew arcade driving game for Bandai WonderSwan / Color. Speed down retro highways dodging traffic and obstacles with snappy controls and smooth scrolling.",
+      "es": "Juego homebrew de conducción arcade para Bandai WonderSwan / Color. Acelera por carreteras retro esquivando tráfico y obstáculos con controles ágiles y scroll fluido.",
+      "de": "Homebrew-Arcade-Rennspiel für Bandai WonderSwan / Color. Rase über Retro-Strecken, weiche Verkehr und Hindernissen aus und genieße direkte Steuerung und flüssiges Scrolling.",
+      "fr": "Jeu de course arcade homebrew pour Bandai WonderSwan / Color. Foncez sur des routes rétro en évitant le trafic et les obstacles grâce à une maniabilité nerveuse et fluide."
+    }
+  },
+  "alien-arena": {
+    "title": "Alien Arena",
+    "systems": ["arcade"],
+    "year": 1984,
+    "developer": "Duncan Brown / Williams Hardware",
+    "genre": "Arena Shooter",
+    "players": "1-2",
+    "rating": 0.88,
+    "descriptions": {
+      "it": "Raro sparatutto arcade da arena per hardware Williams, distribuito liberamente dall'autore. Affronta ondate di alieni e robot in una griglia futuristica dal ritmo frenetico.",
+      "en": "Rare arena shooter for Williams arcade hardware, freely released by its creator. Battle waves of aliens and robots across a fast-paced futuristic grid.",
+      "es": "Raro shooter arcade de arena para hardware Williams, liberado por su creador. Enfréntate a oleadas de alienígenas y robots en una frenética cuadrícula futurista.",
+      "de": "Seltener Arena-Shooter für Williams-Arcade-Hardware, vom Entwickler frei veröffentlicht. Bekämpfe Wellen aus Aliens und Robotern in einem rasanten futuristischen Raster.",
+      "fr": "Rare jeu de tir en arène pour matériel arcade Williams, libéré par son créateur. Affrontez des vagues d'aliens et de robots dans une arène futuriste au rythme effréné."
+    }
+  }
+}

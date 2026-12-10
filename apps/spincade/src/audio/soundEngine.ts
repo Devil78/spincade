@@ -605,6 +605,7 @@ class SoundEngine {
   private bgmVolume = 0.42;
   private bgmTheme: ThemeId = 'cyber-neon';
   private bgmDucked = false;
+  private videoDucking = false;
   private bootActive = true;
   private settingsMusicActive = false;
   private bgmStep = 0;
@@ -692,12 +693,14 @@ class SoundEngine {
 
   private effectiveBgmGain(): number {
     if (this.muted || !this.bgmEnabled || this.bgmDucked || this.bootActive) return 0.0001;
-    return Math.max(0.0001, this.bgmVolume * 0.32);
+    const duckMult = this.videoDucking && !this.settingsMusicActive ? 0.05 : 1;
+    return Math.max(0.0001, this.bgmVolume * 0.32 * duckMult);
   }
 
   private targetAudioVolume(): number {
     if (this.muted || !this.bgmEnabled || this.bgmDucked || this.bootActive) return 0;
-    return Math.max(0, Math.min(1, this.bgmVolume));
+    const duckMult = this.videoDucking && !this.settingsMusicActive ? 0.05 : 1;
+    return Math.max(0, Math.min(1, this.bgmVolume * duckMult));
   }
 
   /** Ensure a transparent soft limiter on the Web Audio output so boosted quiet MP3s never clip */
@@ -1491,6 +1494,13 @@ class SoundEngine {
     } else if (this.bgmEnabled && !this.muted && !this.customAudioActive) {
       this.restartBgmLoop();
     }
+  }
+
+  /** Smoothly duck BGM to 5% (~260ms) during MP4 video previews, and restore to 100% (~420ms) when stopped. */
+  public setVideoDucking(active: boolean): void {
+    if (this.videoDucking === active) return;
+    this.videoDucking = active;
+    this.updateBgmGain(active ? 0.26 : 0.42);
   }
 
   public fadeOutBgm(duration = 0.25) {

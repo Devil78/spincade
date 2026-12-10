@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Disc3, Lock, Music, RotateCw, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react';
+import { Disc3, Lock, Minimize2, Music, RotateCw, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react';
 import { useI18n } from '../i18n/useI18n';
 import { HardwareState, Orientation } from '../types';
-import { ClientPlatform, getPlatformBadgeLabel } from '../utils/platform';
+import { ClientPlatform } from '../utils/platform';
 
 interface TopStatusBarProps {
   hardware: HardwareState;
@@ -12,6 +12,8 @@ interface TopStatusBarProps {
   muted: boolean;
   bgmEnabled: boolean;
   breadcrumb?: string;
+  showCabinetSimToggle?: boolean;
+  onToggleCabinetSim?: () => void;
 }
 
 export const TopStatusBar: React.FC<TopStatusBarProps> = ({
@@ -22,6 +24,8 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
   muted,
   bgmEnabled,
   breadcrumb,
+  showCabinetSimToggle = false,
+  onToggleCabinetSim,
 }) => {
   const { t } = useI18n();
   const [clock, setClock] = useState(() =>
@@ -36,7 +40,7 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
   }, []);
 
   const isPortrait = orientation === 'portrait';
-  const platformBadge = getPlatformBadgeLabel(clientPlatform);
+  const isRetroLabPi5 = clientPlatform === 'retrolab_pi5';
 
   return (
     <header className="top-status-bar">
@@ -59,7 +63,7 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
             whiteSpace: 'nowrap',
           }}
         >
-          {isCabinetMode ? 'RETROLAB OS' : `SPINCADE • ${platformBadge}`}
+          {isRetroLabPi5 ? 'RETROLAB OS' : 'SPINCADE'}
         </span>
         {breadcrumb && !isPortrait && (
           <span
@@ -136,6 +140,46 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
         <span className="font-mono" style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-primary)' }}>
           {clock}
         </span>
+
+        {showCabinetSimToggle && onToggleCabinetSim && (
+          <button
+            type="button"
+            onClick={onToggleCabinetSim}
+            title={`${t('app.cabinetSim')} (F)`}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              padding: '2px 8px',
+              marginLeft: 2,
+              borderRadius: 6,
+              border: '1px solid var(--border-subtle)',
+              background: 'var(--bg-panel-strong)',
+              color: 'var(--text-primary)',
+              fontFamily: 'JetBrains Mono, monospace',
+              fontSize: 10,
+              fontWeight: 700,
+              letterSpacing: '0.04em',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+            }}
+          >
+            <Minimize2 size={10} style={{ color: 'var(--accent-primary)' }} />
+            {!isPortrait && <span>{t('app.cabinetSim')}</span>}
+            <span
+              style={{
+                fontSize: 9,
+                padding: '0 4px',
+                borderRadius: 3,
+                background: 'rgba(128, 128, 128, 0.22)',
+                color: 'var(--accent-primary)',
+              }}
+            >
+              F
+            </span>
+          </button>
+        )}
       </div>
     </header>
   );

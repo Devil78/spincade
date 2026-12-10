@@ -40,6 +40,172 @@ def normalize_system_id(system: str) -> str:
     return SYSTEM_ALIASES.get(key, key)
 
 
+_HOMEBREW_METADATA_PATH = Path(__file__).resolve().parent / "homebrew_metadata.json"
+_HOMEBREW_METADATA_CACHE: Optional[Dict[str, Any]] = None
+_VERTICAL_ARCADE_PATH = Path(__file__).resolve().parent / "vertical_arcade_roms.json"
+try:
+    VERTICAL_ARCADE_ROMS: set[str] = (
+        set(json.loads(_VERTICAL_ARCADE_PATH.read_text(encoding="utf-8")))
+        if _VERTICAL_ARCADE_PATH.is_file()
+        else set()
+    )
+except Exception:
+    VERTICAL_ARCADE_ROMS = set()
+
+
+def load_homebrew_metadata() -> Dict[str, Any]:
+    """Carica e mette in cache le schede curate offline in `homebrew_metadata.json`."""
+    global _HOMEBREW_METADATA_CACHE
+    if _HOMEBREW_METADATA_CACHE is not None:
+        return _HOMEBREW_METADATA_CACHE
+    try:
+        if _HOMEBREW_METADATA_PATH.is_file():
+            raw = json.loads(_HOMEBREW_METADATA_PATH.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                _HOMEBREW_METADATA_CACHE = raw
+                return _HOMEBREW_METADATA_CACHE
+    except Exception:
+        pass
+    _HOMEBREW_METADATA_CACHE = {}
+    return _HOMEBREW_METADATA_CACHE
+
+
+def _homebrew_slug(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", str(value or "").lower()).strip("-")
+
+
+def lookup_homebrew_metadata(
+    title: str = "",
+    filename: str = "",
+    system_id: str = "",
+    lang: str = "it",
+) -> Optional[Dict[str, Any]]:
+    """
+    Cerca una corrispondenza offline in `homebrew_metadata.json` per giochi open-source/homebrew.
+    Restituisce i metadati pronti nella lingua richiesta (`it`, `en`, `es`, `de`, `fr`, fallback `it`/`en`).
+    """
+    db = load_homebrew_metadata()
+    if not db:
+        return None
+
+    norm_sys = normalize_system_id(system_id) if system_id else ""
+    norm_lang = str(lang or "it").strip().lower()
+
+    raw_sources: List[str] = []
+    if filename:
+        stem = Path(str(filename)).stem
+        raw_sources.append(stem)
+        stripped = re.sub(r"\s*[\(\[][^\)\]]*[\)\]]", "", stem).strip()
+        if stripped:
+            raw_sources.append(stripped)
+    if title:
+        raw_sources.append(str(title))
+        stripped_t = re.sub(r"\s*[\(\[][^\)\]]*[\)\]]", "", str(title)).strip()
+        if stripped_t:
+            raw_sources.append(stripped_t)
+
+    candidates: List[str] = []
+    for src in raw_sources:
+        slug = _homebrew_slug(src)
+        if slug and slug not in candidates:
+            candidates.append(slug)
+        compact = re.sub(r"-(?:ntsc|pal|demo|preview|rev-?\d+|v\d+(?:-\d+)*)$", "", slug).strip("-")
+        if compact and compact not in candidates:
+            candidates.append(compact)
+
+    matched_key: Optional[str] = None
+    matched_entry: Optional[Dict[str, Any]] = None
+
+    def _sys_ok(entry: Dict[str, Any]) -> bool:
+        systems = entry.get("systems")
+        if not norm_sys or not isinstance(systems, list) or not systems:
+            return True
+        return norm_sys in [normalize_system_id(s) for s in systems]
+
+    # 1. Match esatto
+    for cand in candidates:
+        entry = db.get(cand)
+        if isinstance(entry, dict) and _sys_ok(entry):
+            matched_key = cand
+            matched_entry = entry
+            break
+
+    # 2. Match per prefisso (es. sheepitup-ntsc -> sheepitup, celeste-classic-v1-0 -> celeste-classic)
+    if matched_entry is None:
+        for cand in candidates:
+            for key, entry in db.items():
+                if not isinstance(entry, dict) or not _sys_ok(entry):
+                    continue
+                if cand == key or cand.startswith(f"{key}-"):
+                    matched_key = key
+                    matched_entry = entry
+                    break
+            if matched_entry is not None:
+                break
+
+    if matched_entry is None:
+        return None
+
+    descriptions = matched_entry.get("descriptions")
+    desc = ""
+    if isinstance(descriptions, dict):
+        desc = (
+            str(descriptions.get(norm_lang, "")).strip()
+            or str(descriptions.get("it", "")).strip()
+            or str(descriptions.get("en", "")).strip()
+        )
+
+    return {
+        "key": matched_key,
+        "title": str(matched_entry.get("title", "")).strip(),
+        "year": int(matched_entry.get("year", 2024)),
+        "developer": str(matched_entry.get("developer", "Homebrew / Open Source")).strip(),
+        "genre": str(matched_entry.get("genre", "Homebrew")).strip(),
+        "players": str(matched_entry.get("players", "1")).strip(),
+        "rating": float(matched_entry.get("rating", 0.90)),
+        "description": desc,
+    }
+
+
+def apply_homebrew_metadata(game: Dict[str, Any], lang: str = "it", overwrite: bool = False) -> bool:
+    """Applica i metadati curati da `homebrew_metadata.json` a un dizionario gioco. Restituisce True se matchato."""
+    hb = lookup_homebrew_metadata(
+        title=str(game.get("title", "")),
+        filename=str(game.get("filename", "")),
+        system_id=str(game.get("system", "")),
+        lang=lang,
+    )
+    if not hb:
+        return False
+
+    desc_cur = str(game.get("description", "")).strip()
+    is_placeholder = (
+        not desc_cur
+        or desc_cur.startswith("ROM rilevata in ")
+        or desc_cur.startswith("ROM caricata (")
+    )
+
+    if overwrite or is_placeholder or str(game.get("developer", "")) in ("", "Homebrew / Open Source", "Local Collection", "Da identificare (Scraper)"):
+        if hb["title"]:
+            game["title"] = hb["title"]
+        if hb["year"]:
+            game["year"] = hb["year"]
+        if hb["developer"]:
+            game["developer"] = hb["developer"]
+        if hb["genre"]:
+            game["genre"] = hb["genre"]
+        if hb["players"]:
+            game["players"] = hb["players"]
+        if hb["rating"]:
+            game["rating"] = hb["rating"]
+        if hb["description"]:
+            game["description"] = hb["description"]
+        if not game.get("scrape_source"):
+            game["scrape_source"] = "Homebrew DB"
+        return True
+    return False
+
+
 SYSTEM_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     # --- ARCADE & LASERDISC ---
     "arcade": {
@@ -145,7 +311,7 @@ SYSTEM_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "id": "pcengine",
         "name": "PC Engine / TurboGrafx-16",
         "short": "PCE",
-        "default_core": "mednafen_pce_fast_libretro",
+        "default_core": "mednafen_pce_libretro",
         "extensions": [".pce", ".chd", ".cue", ".sgx", ".zip", ".7z"],
         "accent": "#f43f5e",
     },
@@ -283,459 +449,8 @@ SYSTEM_DEFINITIONS: Dict[str, Dict[str, Any]] = {
 
 
 def _build_default_catalog() -> List[Dict[str, Any]]:
-    """Crea il catalogo demo iniziale con mix di giochi verticali (TATE), orizzontali, C64 e spinner."""
-    return [
-        # ARCADE
-        {
-            "id": "arc-dodonpachi",
-            "system": "arcade",
-            "title": "DoDonPachi",
-            "filename": "ddonpach.zip",
-            "year": 1997,
-            "developer": "Cave",
-            "genre": "Shoot'em Up (Bullet Hell)",
-            "players": "1-2",
-            "detected_orientation": "vertical_90",
-            "mame_rotate": 270,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": True,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.96,
-            "description": "Capolavoro bullet-hell verticale di Cave. Rotazione automatica monitor a 90°.",
-        },
-        {
-            "id": "arc-pacman",
-            "system": "arcade",
-            "title": "Pac-Man",
-            "filename": "pacman.zip",
-            "year": 1980,
-            "developer": "Namco",
-            "genre": "Maze",
-            "players": "1-2",
-            "detected_orientation": "vertical_90",
-            "mame_rotate": 90,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": True,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.94,
-            "description": "L'icona arcade verticale per eccellenza. Perfetto con joystick 4/8 vie.",
-        },
-        {
-            "id": "arc-galaga",
-            "system": "arcade",
-            "title": "Galaga",
-            "filename": "galaga.zip",
-            "year": 1981,
-            "developer": "Namco",
-            "genre": "Shoot'em Up",
-            "players": "1-2",
-            "detected_orientation": "vertical_90",
-            "mame_rotate": 90,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": False,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.91,
-            "description": "Classico sparatutto fisso verticale in modalità TATE nativa.",
-        },
-        {
-            "id": "arc-arkanoid",
-            "system": "arcade",
-            "title": "Arkanoid",
-            "filename": "arkanoid.zip",
-            "year": 1986,
-            "developer": "Taito",
-            "genre": "Breakout / Spinner",
-            "players": "1-2",
-            "detected_orientation": "vertical_90",
-            "mame_rotate": 90,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": True,
-            "favorite": True,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.93,
-            "description": "Supporto nativo per lo Spinner Ottico RetroLab in alta precisione.",
-        },
-        {
-            "id": "arc-sf2ce",
-            "system": "arcade",
-            "title": "Street Fighter II: Champion Edition",
-            "filename": "sf2ce.zip",
-            "year": 1992,
-            "developer": "Capcom",
-            "genre": "Fighting",
-            "players": "1-2",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": True,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.95,
-            "description": "Picchiaduro 6 pulsanti perfetto per la plancia 28mm + porta DB15 Player 2.",
-        },
-        {
-            "id": "arc-outrun",
-            "system": "arcade",
-            "title": "OutRun",
-            "filename": "outrun.zip",
-            "year": 1986,
-            "developer": "Sega",
-            "genre": "Racing",
-            "players": "1",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": True,
-            "favorite": False,
-            "core_override": "",
-            "shader_override": "",
-            "scraped": False,
-            "rating": 0.90,
-            "description": "Corsa arcade leggendaria con colonna sonora Magical Sound Shower.",
-        },
-        # NEO GEO
-        {
-            "id": "neo-mslugx",
-            "system": "neogeo",
-            "title": "Metal Slug X",
-            "filename": "mslugx.zip",
-            "year": 1999,
-            "developer": "SNK",
-            "genre": "Run & Gun",
-            "players": "1-2",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": True,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.97,
-            "description": "Azione esplosiva in pixel art 2D per 1 o 2 giocatori co-op.",
-        },
-        {
-            "id": "neo-garou",
-            "system": "neogeo",
-            "title": "Garou: Mark of the Wolves",
-            "filename": "garou.zip",
-            "year": 1999,
-            "developer": "SNK",
-            "genre": "Fighting",
-            "players": "1-2",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": False,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.94,
-            "description": "Apice tecnico del sistema Neo Geo MVS.",
-        },
-        {
-            "id": "neo-wjammers",
-            "system": "neogeo",
-            "title": "Windjammers",
-            "filename": "wjammers.zip",
-            "year": 1994,
-            "developer": "Data East",
-            "genre": "Sports / Arcade",
-            "players": "1-2",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": True,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.92,
-            "description": "Sfide 1v1 adrenaliniche al frisbee arcade.",
-        },
-        # COMMODORE 64 (con flag c64_jump_button: true)
-        {
-            "id": "c64-turrican2",
-            "system": "c64",
-            "title": "Turrican II: The Final Fight",
-            "filename": "turrican2.d64",
-            "year": 1991,
-            "developer": "Factor 5",
-            "genre": "Action Platformer",
-            "players": "1",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": True,
-            "spinner_supported": False,
-            "favorite": True,
-            "core_override": "vice_x64_libretro",
-            "scraped": True,
-            "rating": 0.96,
-            "description": "Capolavoro C64 con rimappatura automatica Salto su Pulsante B (C64 Jump-on-Button).",
-        },
-        {
-            "id": "c64-giana",
-            "system": "c64",
-            "title": "The Great Giana Sisters",
-            "filename": "giana_sisters.d64",
-            "year": 1987,
-            "developer": "Time Warp Productions",
-            "genre": "Platformer",
-            "players": "1-2",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": True,
-            "spinner_supported": False,
-            "favorite": True,
-            "core_override": "vice_x64_libretro",
-            "scraped": True,
-            "rating": 0.91,
-            "description": "Platform storico su C64 con salto mappato comodamente su pulsante arcade.",
-        },
-        {
-            "id": "c64-bubble",
-            "system": "c64",
-            "title": "Bubble Bobble (C64)",
-            "filename": "bubble_bobble.d64",
-            "year": 1987,
-            "developer": "Firebird / Taito",
-            "genre": "Platformer",
-            "players": "1-2",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": True,
-            "spinner_supported": False,
-            "favorite": False,
-            "core_override": "vice_x64_libretro",
-            "scraped": False,
-            "rating": 0.89,
-            "description": "Conversione leggendaria per Commodore 64 con musica SID.",
-        },
-        # SNES
-        {
-            "id": "snes-supermetroid",
-            "system": "snes",
-            "title": "Super Metroid",
-            "filename": "super_metroid.sfc",
-            "year": 1994,
-            "developer": "Nintendo R&D1",
-            "genre": "Action Adventure",
-            "players": "1",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": True,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.98,
-            "description": "Pietra miliare 16-bit dell'esplorazione sci-fi.",
-        },
-        {
-            "id": "snes-smw",
-            "system": "snes",
-            "title": "Super Mario World",
-            "filename": "super_mario_world.sfc",
-            "year": 1990,
-            "developer": "Nintendo EAD",
-            "genre": "Platformer",
-            "players": "1-2",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": False,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.97,
-            "description": "Platform 2D senza tempo su Super Nintendo.",
-        },
-        # MEGA DRIVE
-        {
-            "id": "md-sor2",
-            "system": "megadrive",
-            "title": "Streets of Rage 2",
-            "filename": "streets_of_rage_2.md",
-            "year": 1992,
-            "developer": "Sega",
-            "genre": "Beat'em Up",
-            "players": "1-2",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": True,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.95,
-            "description": "Il re dei picchiaduro a scorrimento su Mega Drive, colonna sonora di Yuzo Koshiro.",
-        },
-        {
-            "id": "md-sonic2",
-            "system": "megadrive",
-            "title": "Sonic the Hedgehog 2",
-            "filename": "sonic2.md",
-            "year": 1992,
-            "developer": "Sonic Team",
-            "genre": "Platformer",
-            "players": "1-2",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": False,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.93,
-            "description": "Velocità pura 16-bit con Sonic e Tails.",
-        },
-        # PS1
-        {
-            "id": "psx-sotn",
-            "system": "ps1",
-            "title": "Castlevania: Symphony of the Night",
-            "filename": "castlevania_sotn.chd",
-            "year": 1997,
-            "developer": "Konami",
-            "genre": "Action RPG",
-            "players": "1",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": True,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.98,
-            "description": "Capolavoro gotico 2D su PlayStation 1.",
-        },
-        {
-            "id": "psx-tekken3",
-            "system": "ps1",
-            "title": "Tekken 3",
-            "filename": "tekken3.chd",
-            "year": 1998,
-            "developer": "Namco",
-            "genre": "Fighting 3D",
-            "players": "1-2",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": False,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.94,
-            "description": "Picchiaduro 3D a 60fps perfetto su Raspberry Pi 5.",
-        },
-        # DREAMCAST
-        {
-            "id": "dc-ikaruga",
-            "system": "dreamcast",
-            "title": "Ikaruga",
-            "filename": "ikaruga.chd",
-            "year": 2002,
-            "developer": "Treasure",
-            "genre": "Shoot'em Up",
-            "players": "1-2",
-            "detected_orientation": "vertical_90",
-            "mame_rotate": 90,
-            "orientation": "vertical_90",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": True,
-            "core_override": "flycast_libretro",
-            "scraped": True,
-            "rating": 0.98,
-            "description": "Leggendario shoot'em up a polarità bianco/nero in TATE verticale su Dreamcast.",
-        },
-        {
-            "id": "dc-crazytaxi",
-            "system": "dreamcast",
-            "title": "Crazy Taxi",
-            "filename": "crazy_taxi.chd",
-            "year": 2000,
-            "developer": "Hitmaker / Sega",
-            "genre": "Arcade Driving",
-            "players": "1",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": False,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.91,
-            "description": "Puro spirito arcade NAOMI / Dreamcast.",
-        },
-        # WONDERSWAN
-        {
-            "id": "ws-judgementsilversword",
-            "system": "wonderswan",
-            "title": "Judgement Silversword: Rebirth Edition",
-            "filename": "judgement_silversword.wsc",
-            "year": 2004,
-            "developer": "M-KAI",
-            "genre": "Shoot'em Up",
-            "players": "1",
-            "detected_orientation": "vertical_90",
-            "mame_rotate": 90,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": True,
-            "core_override": "",
-            "scraped": True,
-            "rating": 0.93,
-            "description": "Gioiello verticale per WonderSwan Color, sfrutta il monitor ruotato a 90°.",
-        },
-        {
-            "id": "ws-gunpey",
-            "system": "wonderswan",
-            "title": "Gunpey",
-            "filename": "gunpey.ws",
-            "year": 1999,
-            "developer": "Koto / Bandai",
-            "genre": "Puzzle",
-            "players": "1-2",
-            "detected_orientation": "horizontal",
-            "mame_rotate": 0,
-            "orientation": "auto",
-            "c64_jump_button": False,
-            "spinner_supported": False,
-            "favorite": False,
-            "core_override": "",
-            "shader_override": "",
-            "scraped": False,
-            "rating": 0.87,
-            "description": "Puzzle game ideato da Gunpei Yokoi.",
-        },
-    ]
+    """Catalogo iniziale vuoto: popolato esclusivamente dalle ROM reali rilevate su disco."""
+    return []
 
 
 class GamelistManager:
@@ -806,24 +521,69 @@ class GamelistManager:
         detected = game.get("detected_orientation", "horizontal")
         return "vertical" if "vertical" in str(detected) else "horizontal"
 
-    def _enrich_game(self, game: Dict[str, Any]) -> Dict[str, Any]:
+    def _build_media_index(self) -> Dict[str, set]:
+        """Indicizza in memoria i file in data/media/<sys_id>/ con un solo scandir per cartella."""
+        idx: Dict[str, set] = {}
+        media_root = self.data_dir / "media"
+        if not media_root.is_dir():
+            return idx
+        try:
+            for sys_entry in os.scandir(media_root):
+                if sys_entry.is_dir():
+                    try:
+                        idx[sys_entry.name] = {f.name for f in os.scandir(sys_entry.path) if f.is_file()}
+                    except OSError:
+                        pass
+        except OSError:
+            pass
+        return idx
+
+    def _enrich_game(self, game: Dict[str, Any], media_index: Optional[Dict[str, set]] = None) -> Dict[str, Any]:
         item = dict(game)
         item.setdefault("core_override", "")
         item.setdefault("shader_override", "")
         item.setdefault("rom_path", "")
         item.setdefault("boxart_url", "")
         item.setdefault("snap_url", "")
+        item.setdefault("wheel_url", "")
+        item.setdefault("video_path", "")
+        item.setdefault("video_url", "")
         item.setdefault("scrape_source", "")
         sys_id = normalize_system_id(item.get("system", ""))
         gid = str(item.get("id", ""))
-        if not item["boxart_url"] and sys_id and gid:
-            box_file = self.data_dir / "media" / sys_id / f"{gid}_boxart.png"
-            if box_file.is_file():
-                item["boxart_url"] = f"/media/{sys_id}/{gid}_boxart.png"
-        if not item["snap_url"] and sys_id and gid:
-            snap_file = self.data_dir / "media" / sys_id / f"{gid}_snap.png"
-            if snap_file.is_file():
-                item["snap_url"] = f"/media/{sys_id}/{gid}_snap.png"
+        if sys_id and gid:
+            if media_index is not None:
+                sys_files = media_index.get(sys_id)
+                if sys_files:
+                    if not item["boxart_url"] and f"{gid}_boxart.png" in sys_files:
+                        item["boxart_url"] = f"/media/{sys_id}/{gid}_boxart.png"
+                    if not item["snap_url"] and f"{gid}_snap.png" in sys_files:
+                        item["snap_url"] = f"/media/{sys_id}/{gid}_snap.png"
+                    if not item["wheel_url"] and f"{gid}_wheel.png" in sys_files:
+                        item["wheel_url"] = f"/media/{sys_id}/{gid}_wheel.png"
+            else:
+                if not item["boxart_url"]:
+                    box_file = self.data_dir / "media" / sys_id / f"{gid}_boxart.png"
+                    if box_file.is_file():
+                        item["boxart_url"] = f"/media/{sys_id}/{gid}_boxart.png"
+                if not item["snap_url"]:
+                    snap_file = self.data_dir / "media" / sys_id / f"{gid}_snap.png"
+                    if snap_file.is_file():
+                        item["snap_url"] = f"/media/{sys_id}/{gid}_snap.png"
+                if not item["wheel_url"]:
+                    wheel_file = self.data_dir / "media" / sys_id / f"{gid}_wheel.png"
+                    if wheel_file.is_file():
+                        item["wheel_url"] = f"/media/{sys_id}/{gid}_wheel.png"
+        vpath = str(item.get("video_path", "")).strip()
+        if vpath and gid:
+            if media_index is not None:
+                item["video_url"] = f"/api/v1/games/{gid}/video"
+            elif Path(vpath).is_file():
+                item["video_url"] = f"/api/v1/games/{gid}/video"
+            else:
+                item["video_url"] = ""
+        else:
+            item["video_url"] = ""
         if "playable" not in item:
             rp = str(item.get("rom_path", "")).strip()
             item["playable"] = bool(rp and Path(rp).is_file())
@@ -882,7 +642,182 @@ class GamelistManager:
         "desktop.ini", ".ds_store", "thumbs.db",
     }
 
+    IGNORED_SUBDIRS: set = {
+        "media", "images", "downloaded_images", "videos", "marquees",
+        "bezels", "manuals", "screenshots", "boxart", "covers", "wheels",
+        "miximages", "titlescreens", "fanart", "saves", "states", "cheats",
+    }
+
     CD_SYSTEMS: set = {"ps1", "saturn", "segacd", "pcengine", "dreamcast"}
+
+    def _load_skraper_gamelist(self, folder: Path) -> Dict[str, Dict[str, Any]]:
+        """
+        Legge un eventuale `gamelist.xml` generato da Skraper / EmulationStation / ES-DE
+        nella cartella del sistema (`folder/gamelist.xml` o `C:\\Emulation\\ES-DE\\gamelists\\<sys>\\gamelist.xml`).
+        Restituisce una mappa `{filename_lower: metadata_dict}`.
+        """
+        candidates = [
+            folder / "gamelist.xml",
+            Path(r"C:\Emulation\ES-DE\gamelists") / folder.name / "gamelist.xml",
+        ]
+        xml_path = next((p for p in candidates if p.is_file()), None)
+        if xml_path is None:
+            return {}
+
+        parsed: Dict[str, Dict[str, Any]] = {}
+        try:
+            tree = ET.parse(xml_path)
+            root = tree.getroot()
+        except Exception:
+            return {}
+
+        def resolve_media(raw: Optional[str]) -> Optional[Path]:
+            if not raw or not raw.strip():
+                return None
+            clean = raw.strip().replace("\\", "/")
+            if clean.startswith("./"):
+                clean = clean[2:]
+            p = Path(clean)
+            if p.is_absolute() and p.is_file():
+                return p
+            for base in (folder, xml_path.parent):
+                cand = (base / clean).resolve()
+                if cand.is_file():
+                    return cand
+            return None
+
+        for game_el in root.findall("game"):
+            raw_path = (game_el.findtext("path") or "").strip()
+            if not raw_path:
+                continue
+            fname = Path(raw_path.replace("\\", "/")).name.lower()
+            if not fname:
+                continue
+
+            year: Optional[int] = None
+            rdate = (game_el.findtext("releasedate") or "").strip()
+            if len(rdate) >= 4 and rdate[:4].isdigit():
+                year = int(rdate[:4])
+
+            rating: Optional[float] = None
+            raw_rating = (game_el.findtext("rating") or "").strip()
+            try:
+                if raw_rating:
+                    rating = max(0.0, min(1.0, float(raw_rating)))
+            except ValueError:
+                pass
+
+            # Ordine media Skraper: <box> (boxart reale), <image> (screenshot),
+            # <thumbnail>/<marquee> (wheel logo trasparente), <video> (MP4 preview)
+            boxart_file = (
+                resolve_media(game_el.findtext("box"))
+                or resolve_media(game_el.findtext("boxart"))
+                or resolve_media(game_el.findtext("image"))
+            )
+            snap_file = resolve_media(game_el.findtext("image"))
+            wheel_file = (
+                resolve_media(game_el.findtext("thumbnail"))
+                or resolve_media(game_el.findtext("marquee"))
+            )
+            video_file = resolve_media(game_el.findtext("video"))
+
+            parsed[fname] = {
+                "title": (game_el.findtext("name") or "").strip(),
+                "description": (game_el.findtext("desc") or "").strip(),
+                "year": year,
+                "developer": (game_el.findtext("developer") or game_el.findtext("publisher") or "").strip(),
+                "genre": (game_el.findtext("genre") or "").strip(),
+                "players": (game_el.findtext("players") or "").strip(),
+                "rating": rating,
+                "boxart_file": boxart_file,
+                "snap_file": snap_file,
+                "wheel_file": wheel_file,
+                "video_file": video_file,
+            }
+        return parsed
+
+    def _apply_skraper_entry(self, game: Dict[str, Any], sys_id: str, skr: Dict[str, Any]) -> bool:
+        """Applica i metadati e importa i media locali trovati nel gamelist.xml di Skraper."""
+        changed = False
+        if skr.get("title") and game.get("title") != skr["title"]:
+            game["title"] = skr["title"]
+            changed = True
+        if skr.get("description") and game.get("description") != skr["description"]:
+            game["description"] = skr["description"]
+            changed = True
+        if skr.get("year") and game.get("year") != skr["year"]:
+            game["year"] = skr["year"]
+            changed = True
+        if skr.get("developer") and game.get("developer") != skr["developer"]:
+            game["developer"] = skr["developer"]
+            changed = True
+        if skr.get("genre") and game.get("genre") != skr["genre"]:
+            game["genre"] = skr["genre"]
+            changed = True
+        if skr.get("players") and game.get("players") != skr["players"]:
+            game["players"] = skr["players"]
+            changed = True
+        if skr.get("rating") is not None and game.get("rating") != skr["rating"]:
+            game["rating"] = skr["rating"]
+            changed = True
+
+        media_dir = self.data_dir / "media" / sys_id
+        game_id = str(game.get("id", "rom"))
+
+        box_src: Optional[Path] = skr.get("boxart_file")
+        if box_src and box_src.is_file():
+            ext = box_src.suffix.lower() or ".png"
+            dst = media_dir / f"{game_id}_boxart{ext}"
+            media_dir.mkdir(parents=True, exist_ok=True)
+            if not dst.is_file() or dst.stat().st_size != box_src.stat().st_size:
+                dst.write_bytes(box_src.read_bytes())
+                changed = True
+            url = f"/media/{sys_id}/{dst.name}"
+            if game.get("boxart_url") != url:
+                game["boxart_url"] = url
+                changed = True
+
+        snap_src: Optional[Path] = skr.get("snap_file")
+        if snap_src and snap_src.is_file():
+            ext = snap_src.suffix.lower() or ".png"
+            dst = media_dir / f"{game_id}_snap{ext}"
+            media_dir.mkdir(parents=True, exist_ok=True)
+            if not dst.is_file() or dst.stat().st_size != snap_src.stat().st_size:
+                dst.write_bytes(snap_src.read_bytes())
+                changed = True
+            url = f"/media/{sys_id}/{dst.name}"
+            if game.get("snap_url") != url:
+                game["snap_url"] = url
+                changed = True
+
+        wheel_src: Optional[Path] = skr.get("wheel_file")
+        if wheel_src and wheel_src.is_file():
+            ext = wheel_src.suffix.lower() or ".png"
+            dst = media_dir / f"{game_id}_wheel{ext}"
+            media_dir.mkdir(parents=True, exist_ok=True)
+            if not dst.is_file() or dst.stat().st_size != wheel_src.stat().st_size:
+                dst.write_bytes(wheel_src.read_bytes())
+                changed = True
+            url = f"/media/{sys_id}/{dst.name}"
+            if game.get("wheel_url") != url:
+                game["wheel_url"] = url
+                changed = True
+
+        video_src: Optional[Path] = skr.get("video_file")
+        if video_src and video_src.is_file():
+            vpath_str = str(video_src)
+            vurl = f"/api/v1/games/{game_id}/video"
+            if game.get("video_path") != vpath_str:
+                game["video_path"] = vpath_str
+                changed = True
+            if game.get("video_url") != vurl:
+                game["video_url"] = vurl
+                changed = True
+
+        if changed:
+            game["scraped"] = True
+            game["scrape_source"] = "Skraper / ES-DE gamelist.xml"
+        return changed
 
     def _get_roms_roots(self) -> List[Path]:
         """Restituisce tutte le cartelle radice ROM (ES-DE C:\\Emulation\\roms + data/roms + Pi5 /data/roms)."""
@@ -898,14 +833,30 @@ class GamelistManager:
                 roots.append(c)
         return roots
 
-    def scan_disk_roms(self) -> Dict[str, Any]:
+    def _get_configured_language(self) -> str:
+        """Legge la lingua corrente da `data/settings.json` (fallback `'it'`)."""
+        settings_file = self.data_dir / "settings.json"
+        if settings_file.is_file():
+            try:
+                raw = json.loads(settings_file.read_text(encoding="utf-8"))
+                if isinstance(raw, dict):
+                    lang = str(raw.get("language", "it")).strip().lower()
+                    if lang in ("it", "en", "es", "de", "fr"):
+                        return lang
+            except Exception:
+                pass
+        return "it"
+
+    def scan_disk_roms(self, language: Optional[str] = None) -> Dict[str, Any]:
         """
         Scansiona tutte le cartelle ROM configurate (`C:\\Emulation\\roms\\` stile ES-DE,
-        `data/roms/`, `/data/roms`) mappando gli alias ES-DE e filtrando rigorosamente
-        solo le estensioni valide di ciascuna piattaforma.
+        `data/roms/`, `/data/roms`) mappando gli alias ES-DE, filtrando rigorosamente
+        solo le estensioni valide di ciascuna piattaforma e arricchendo subito gli
+        homebrew noti da `homebrew_metadata.json`.
         """
         self.roms_dir.mkdir(parents=True, exist_ok=True)
         roms_roots = self._get_roms_roots()
+        lang = str(language or self._get_configured_language() or "it").strip().lower()
         changed = False
         added_count = 0
         removed_count = 0
@@ -937,17 +888,13 @@ class GamelistManager:
                     g["rom_path"] = new_path
                     g["playable"] = True
                     changed = True
+                if apply_homebrew_metadata(g, lang=lang, overwrite=False):
+                    changed = True
                 kept_games.append(g)
             else:
-                if str(g.get("id", "")).startswith("disk-"):
-                    removed_count += 1
-                    changed = True
-                    continue
-                if g.get("playable") is not False or g.get("rom_path"):
-                    g["playable"] = False
-                    g["rom_path"] = ""
-                    changed = True
-                kept_games.append(g)
+                removed_count += 1
+                changed = True
+                continue
 
         self._games = kept_games
 
@@ -974,7 +921,22 @@ class GamelistManager:
                 meta = SYSTEM_DEFINITIONS[sys_id]
                 valid_exts = {ext.lower() for ext in meta.get("extensions", [])}
 
-                folder_files = [p for p in sorted(folder.iterdir(), key=lambda p: p.name.lower()) if p.is_file()]
+                # Raccoglie i file ROM nella cartella del sistema e nelle sottocartelle (es. homebrew/),
+                # escludendo rigorosamente le cartelle di media/artwork/salvataggi di Skraper/ES-DE
+                folder_files: List[Path] = []
+                for p in sorted(folder.iterdir(), key=lambda x: x.name.lower()):
+                    if p.is_file():
+                        folder_files.append(p)
+                    elif p.is_dir() and p.name.lower() not in self.IGNORED_SUBDIRS and not p.name.startswith("."):
+                        for sub in sorted(p.iterdir(), key=lambda x: x.name.lower()):
+                            if sub.is_file():
+                                folder_files.append(sub)
+                            elif sub.is_dir() and sub.name.lower() not in self.IGNORED_SUBDIRS and not sub.name.startswith("."):
+                                for sub2 in sorted(sub.iterdir(), key=lambda x: x.name.lower()):
+                                    if sub2.is_file():
+                                        folder_files.append(sub2)
+
+                skraper_map = self._load_skraper_gamelist(folder)
                 # Smart CD multi-track filter: if .cue/.chd/.gdi/.m3u exist, skip raw .bin tracks
                 has_cd_descriptor = sys_id in self.CD_SYSTEMS and any(
                     p.suffix.lower() in {".cue", ".chd", ".gdi", ".m3u"} for p in folder_files
@@ -999,11 +961,27 @@ class GamelistManager:
                     norm_path = os.path.normcase(abs_path)
                     sys_file_key = (sys_id, fname_lower)
 
+                    is_vertical = (
+                        "tate" in fname_lower
+                        or "vertical" in fname_lower
+                        or sys_id == "nds"
+                        or (sys_id == "arcade" and entry.stem.lower() in VERTICAL_ARCADE_ROMS)
+                    )
+
                     existing_game = existing_by_path.get(norm_path) or existing_by_sys_file.get(sys_file_key)
                     if existing_game is not None:
                         if existing_game.get("rom_path") != abs_path or existing_game.get("playable") is not True:
                             existing_game["rom_path"] = abs_path
                             existing_game["playable"] = True
+                            changed = True
+                        if is_vertical and existing_game.get("detected_orientation") != "vertical_90":
+                            existing_game["detected_orientation"] = "vertical_90"
+                            existing_game["mame_rotate"] = 90
+                            if existing_game.get("orientation") in (None, "", "auto", "horizontal"):
+                                existing_game["orientation"] = "vertical_90"
+                            changed = True
+                        skr_entry = skraper_map.get(fname_lower)
+                        if skr_entry and self._apply_skraper_entry(existing_game, sys_id, skr_entry):
                             changed = True
                         continue
 
@@ -1016,11 +994,6 @@ class GamelistManager:
                         game_id = f"{base_id}-{counter}"
                         counter += 1
 
-                    is_vertical = (
-                        "tate" in fname_lower
-                        or "vertical" in fname_lower
-                        or sys_id == "nds"
-                    )
                     orientation = "vertical_90" if is_vertical else "horizontal"
 
                     new_game: Dict[str, Any] = {
@@ -1046,6 +1019,10 @@ class GamelistManager:
                         "rating": 0.0,
                         "description": f"ROM rilevata in {root.name}/{folder.name} ({entry.name}).",
                     }
+                    apply_homebrew_metadata(new_game, lang=lang, overwrite=True)
+                    skr_entry = skraper_map.get(fname_lower)
+                    if skr_entry:
+                        self._apply_skraper_entry(new_game, sys_id, skr_entry)
                     self._games.insert(0, new_game)
                     existing_ids.add(game_id)
                     existing_by_path[norm_path] = new_game
@@ -1108,7 +1085,10 @@ class GamelistManager:
                 or q in g.get("developer", "").lower()
                 or q in g.get("genre", "").lower()
             ]
-        return [self._enrich_game(g) for g in games]
+        media_index = self._build_media_index()
+        enriched = [self._enrich_game(g, media_index=media_index) for g in games]
+        enriched.sort(key=lambda g: str(g.get("title", "")).lower())
+        return enriched
 
     def get_game(self, game_id: str) -> Optional[Dict[str, Any]]:
         for g in self._games:

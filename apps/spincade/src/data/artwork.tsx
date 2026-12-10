@@ -7,9 +7,14 @@ type AssetFallbackStage = 'png' | 'svg' | 'builtin';
  * Faithful SVG hardware illustrations for all 30 systems,
  * with automatic drop-in override if `/assets/systems/{systemId}.png` or `.svg` exists.
  */
-export const SystemHardwareArt: React.FC<{ system: SystemEntry; size?: number }> = ({
+export const SystemHardwareArt: React.FC<{
+  system: SystemEntry;
+  size?: number;
+  isCabinetMode?: boolean;
+}> = ({
   system,
   size = 110,
+  isCabinetMode = false,
 }) => {
   const isBuiltinOnly = system.id.startsWith('collection-');
   const [stage, setStage] = useState<AssetFallbackStage>(isBuiltinOnly ? 'builtin' : 'png');
@@ -573,8 +578,108 @@ export const SystemHardwareArt: React.FC<{ system: SystemEntry; size?: number }>
         </svg>
       );
 
-    /* 9. SpinCade Settings Platform (Pi 5 Silicon Chip + Precision Gear + TATE 90° Rotation Ring) */
+    /* 9. SpinCade Settings Platform (Pi 5 Silicon Chip on RetroLab OS, or SpinCade Orbital/Gear Emblem on Desktop/Android) */
     case 'retrolab-settings':
+      if (!isCabinetMode) {
+        return (
+          <svg width={size} height={size} viewBox="0 0 120 120" fill="none">
+            <defs>
+              <radialGradient id="hw-sc-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor={c1} stopOpacity="0.28" />
+                <stop offset="65%" stopColor={c2} stopOpacity="0.12" />
+                <stop offset="100%" stopColor="#050814" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id="hw-sc-ring" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor={c1} />
+                <stop offset="100%" stopColor={c2} />
+              </linearGradient>
+              <linearGradient id="hw-sc-gear" x1="26" y1="26" x2="94" y2="94" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#334155" />
+                <stop offset="100%" stopColor="#0f172a" />
+              </linearGradient>
+            </defs>
+
+            {/* Ambient Halo */}
+            <circle cx="60" cy="60" r="54" fill="url(#hw-sc-glow)" />
+
+            {/* Outer Orbital Rotation Arcs */}
+            <path
+              d="M 22 44 A 41 41 0 0 1 92 34"
+              stroke={c1}
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <polygon points="95,38 93,29 86,35" fill={c1} />
+
+            <path
+              d="M 98 76 A 41 41 0 0 1 28 86"
+              stroke={c2}
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <polygon points="25,82 27,91 34,85" fill={c2} />
+
+            {/* Subtle Orbital Tick Ring */}
+            <circle
+              cx="60"
+              cy="60"
+              r="46"
+              stroke="url(#hw-sc-ring)"
+              strokeOpacity="0.3"
+              strokeWidth="1.2"
+              strokeDasharray="3 5"
+            />
+
+            {/* Precision 12-Tooth Gear */}
+            <g transform="translate(60, 60)">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <rect
+                  key={`sc-tooth-${i}`}
+                  x="-3.6"
+                  y="-34.5"
+                  width="7.2"
+                  height="8"
+                  rx="1.6"
+                  fill="url(#hw-sc-gear)"
+                  stroke="#64748b"
+                  strokeWidth="1"
+                  transform={`rotate(${i * 30})`}
+                />
+              ))}
+            </g>
+            <circle cx="60" cy="60" r="29" fill="url(#hw-sc-gear)" stroke="url(#hw-sc-ring)" strokeWidth="2" />
+            <circle cx="60" cy="60" r="23" fill="#090e1a" stroke="#334155" strokeWidth="1" />
+
+            {/* Inner SpinCade Gyroscopic Screen Core */}
+            <rect
+              x="51"
+              y="44"
+              width="18"
+              height="32"
+              rx="4"
+              fill="none"
+              stroke={c2}
+              strokeOpacity="0.6"
+              strokeWidth="1.4"
+              strokeDasharray="3 2.5"
+            />
+            <rect
+              x="44"
+              y="51"
+              width="32"
+              height="18"
+              rx="4"
+              fill="#0b152e"
+              stroke={c1}
+              strokeWidth="2"
+            />
+            <circle cx="60" cy="60" r="5.5" fill="#040712" stroke="url(#hw-sc-ring)" strokeWidth="1.8" />
+            <circle cx="60" cy="60" r="2.1" fill="#ffffff" />
+          </svg>
+        );
+      }
       return (
         <svg width={size} height={size} viewBox="0 0 120 120" fill="none">
           <defs>

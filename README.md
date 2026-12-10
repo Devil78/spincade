@@ -3,14 +3,16 @@
 > **RetroLabOS & SpinCade by Davide A. Cusano — RetroLab © 2026**  
 > Embedded Linux Arcade Appliance OS & Motorized TATE Frontend for **Raspberry Pi 5 + NVMe** — with a full **Windows Cabinet Simulator**.
 
-[![Version](https://img.shields.io/badge/version-v0.2.5-00f5ff?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/version-v0.3.0-00f5ff?style=for-the-badge)](#)
 [![Raspberry Pi 5](https://img.shields.io/badge/Raspberry%20Pi%205-64--bit%20NVMe-ff00aa?style=for-the-badge)](#)
 [![Windows Sim](https://img.shields.io/badge/Windows-Dev%20%26%20Simulator-a855f7?style=for-the-badge)](#)
 [![Docs](https://img.shields.io/badge/Docs-IT%20%7C%20EN-00f5a0?style=for-the-badge)](#documentation--documentazione)
 
 ---
 
-## Platform Support & Roadmap (v0.2.5)
+## Platform Support & Roadmap (v0.3.0)
+
+> **What's New in v0.3.0:** HTML5 MP4 Video Previews with HTTP Range streaming & automatic 5% BGM audio ducking, full Skraper `gamelist.xml` media import (`box`, `snap`, `wheel`, `video`), animated SpinCade Launch Splash & anti-freeze RetroArch guard, dedicated Desktop/Android `SpinCade` branding (`RetroLab OS` exclusive to Pi 5), 100% real ROM catalog with A–Z natural sorting & auto-hide empty systems, 7× faster multi-thousand ROM backend indexing, and official 2,703-title Vertical TATE auto-detection (`vertical_arcade_roms.json`).
 
 * **Reference Target (Current Release):** **Raspberry Pi 5 (8GB) + RetroLab OS** — focuses on the **29 verified platforms** that run smoothly at full speed on Pi 5 (Arcade/MAME/FBNeo, Neo Geo, Daphne, NES, SNES, N64, Master System, Mega Drive, Mega-CD, 32X, Saturn, Dreamcast, PC Engine, PS1, PSP, GB/GBC/GBA, NDS, Game Gear, Lynx, NGP/NGPC, WonderSwan, Atari 2600, C64, Amiga, MSX, ScummVM).
 * **Multi-Platform Builds (`Windows`, `macOS`, `Linux Desktop`, `Android`):** SpinCade supports clean standalone desktop/mobile builds (`npm run build:desktop` / `npm run build:android`) with zero Raspberry Pi / RetroLabOS references, responsive full-viewport UI (up to 1080p/4K), custom collections (Favorites, Playable ROMs, TATE, Recent), and future support for higher-tier systems (GameCube, Wii, PS2, 3DS) where host hardware allows.

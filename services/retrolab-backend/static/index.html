@@ -307,8 +307,8 @@
         <div class="card scraper-card">
           <div class="scraper-top">
             <div>
-              <h2>Scraper Reale — Libretro Thumbnails &amp; ScreenScraper.fr</h2>
-              <p class="muted">Scarica copertine (<code>Boxarts</code>) e screenshot (<code>Snaps</code>) reali da Libretro (zero-account) + metadati opzionali ScreenScraper.fr, aggiornando <code>gamelist.xml</code>.</p>
+              <h2>Scraper Multilingua — Libretro, ADB Italia, Wikipedia &amp; API</h2>
+              <p class="muted">Scarica copertine (<code>Boxarts</code>) e screenshot (<code>Snaps</code>) da Libretro + metadati multilingua automatici (Homebrew DB, Arcade Database Italia, Wikipedia) e fonti opzionali ScreenScraper.fr / TheGamesDB.</p>
             </div>
             <div class="scraper-actions">
               <a id="btn-export-xml" href="/api/v1/games/all/gamelist.xml" target="_blank" class="btn btn-outline">
@@ -321,10 +321,11 @@
           </div>
 
           <div class="screenscraper-creds">
-            <span class="creds-label">ScreenScraper.fr (opzionale):</span>
+            <span class="creds-label">API Opzionali (ScreenScraper / TheGamesDB):</span>
             <input id="ss-user" type="text" class="input-text input-sm" placeholder="ScreenScraper User" autocomplete="username" />
             <input id="ss-pass" type="password" class="input-text input-sm" placeholder="ScreenScraper Password" autocomplete="current-password" />
-            <button id="btn-save-ss" class="btn btn-outline btn-sm">💾 Salva Credenziali</button>
+            <input id="tgdb-key" type="password" class="input-text input-sm" placeholder="TheGamesDB API Key" autocomplete="off" />
+            <button id="btn-save-ss" class="btn btn-outline btn-sm">💾 Salva Chiavi</button>
           </div>
 
           <div class="progress-wrap">

@@ -4,7 +4,6 @@ import {
   Gamepad2,
   Lock,
   Maximize2,
-  Minimize2,
   Music,
   Palette,
   Power,
@@ -90,14 +89,6 @@ export const CabinetSimulator: React.FC<CabinetSimulatorProps> = ({
 
     return (
       <div className="pi5-fullscreen-viewport">
-        {effectiveSimulatorEnabled && pi5Fullscreen && (
-          <div className="pi5-exit-pill">
-            <button type="button" className="sim-btn" onClick={onToggleFullscreen}>
-              <Minimize2 size={14} /> {t('app.cabinetSim')} <span className="kbd">F</span>
-            </button>
-          </div>
-        )}
-
         <div
           style={
             usePortraitPillarbox

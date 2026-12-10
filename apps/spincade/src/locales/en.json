@@ -224,9 +224,10 @@
     "name": "SpinCade Settings",
     "tagline": "System Settings, RetroArch, Themes, BIOS & Updates",
     "openHint": "RetroLab OS • Configuration",
+    "openHintDesktop": "SpinCade • Configuration",
     "badgeOs": "RetroLab OS",
     "badgeThemes": "8 THEMES",
     "badgeBios": "BIOS & CORES",
-    "badgeVersion": "v0.2.0"
+    "badgeVersion": "v0.3.0"
   }
 }

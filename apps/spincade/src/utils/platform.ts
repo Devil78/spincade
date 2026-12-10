@@ -30,6 +30,7 @@ function normalizeHostPlatform(raw?: string | null): ClientPlatform | null {
  */
 export function detectClientPlatform(hostPlatformOverride?: string | null): ClientPlatform {
   if (import.meta.env.VITE_TARGET === 'android') return 'android';
+  if (import.meta.env.VITE_TARGET === 'pi5') return 'retrolab_pi5';
 
   const fromOverride = normalizeHostPlatform(hostPlatformOverride);
   if (fromOverride) return fromOverride;

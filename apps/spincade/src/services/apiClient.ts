@@ -8,6 +8,7 @@ import {
   LaunchGameResult,
   Orientation,
   RomsetSummary,
+  ScraperCredentials,
   StoreThemeItem,
   SystemId,
   UpdateCheckResult,
@@ -411,7 +412,7 @@ export async function checkForUpdates(): Promise<{ result: UpdateCheckResult; of
         latestVersion: pkg.version,
         updateAvailable: false,
         releaseDate: '2026-04-09',
-        downloadUrl: 'https://retrolab.local/releases/spincade-v0.2.0.tar.gz',
+        downloadUrl: `https://retrolab.local/releases/spincade-v${pkg.version}.tar.gz`,
         changelog: [
           '8 temi tributo di serie con pattern animati GPU-friendly',
           'Motore BGM multitraccia polifonico (4 sezioni, 60s) con fade-out automatico in-game',
@@ -597,6 +598,8 @@ function normalizeDiskGamesResponse(raw: unknown): GameEntry[] {
 
       const boxartUrl = resolveMediaUrl(rec.boxart_url ?? rec.boxartUrl ?? rec.boxart);
       const snapUrl = resolveMediaUrl(rec.snap_url ?? rec.snapUrl ?? rec.snap);
+      const videoUrl = resolveMediaUrl(rec.video_url ?? rec.videoUrl ?? rec.video);
+      const wheelUrl = resolveMediaUrl(rec.wheel_url ?? rec.wheelUrl ?? rec.wheel);
 
       return {
         id,
@@ -615,6 +618,8 @@ function normalizeDiskGamesResponse(raw: unknown): GameEntry[] {
         romPath: rawRomPath || undefined,
         boxartUrl,
         snapUrl,
+        videoUrl,
+        wheelUrl,
         playable: true,
         demoType: inferDemoType(systemId, orientation, spinner),
         palette: [
@@ -630,7 +635,7 @@ function normalizeDiskGamesResponse(raw: unknown): GameEntry[] {
 
 export async function fetchDiskGames(): Promise<GameEntry[]> {
   try {
-    const raw = await fetchJsonWithTimeout<unknown>('/api/v1/games', undefined, 2200);
+    const raw = await fetchJsonWithTimeout<unknown>('/api/v1/games', undefined, 15000);
     return normalizeDiskGamesResponse(raw);
   } catch {
     return [];
@@ -640,16 +645,18 @@ export async function fetchDiskGames(): Promise<GameEntry[]> {
 export async function fetchAllCatalogArtwork(): Promise<Map<string, GameArtworkUrls>> {
   const map = new Map<string, GameArtworkUrls>();
   try {
-    const raw = await fetchJsonWithTimeout<unknown>('/api/v1/games', undefined, 2500);
+    const raw = await fetchJsonWithTimeout<unknown>('/api/v1/games', undefined, 15000);
     const list = extractGamesArray(raw);
     for (const entry of list) {
       const rec = asRecord(entry);
       if (!rec) continue;
       const boxartUrl = resolveMediaUrl(rec.boxart_url ?? rec.boxartUrl ?? rec.boxart);
       const snapUrl = resolveMediaUrl(rec.snap_url ?? rec.snapUrl ?? rec.snap);
-      if (!boxartUrl && !snapUrl) continue;
+      const videoUrl = resolveMediaUrl(rec.video_url ?? rec.videoUrl ?? rec.video);
+      const wheelUrl = resolveMediaUrl(rec.wheel_url ?? rec.wheelUrl ?? rec.wheel);
+      if (!boxartUrl && !snapUrl && !videoUrl && !wheelUrl) continue;
 
-      const artwork: GameArtworkUrls = { boxartUrl, snapUrl };
+      const artwork: GameArtworkUrls = { boxartUrl, snapUrl, videoUrl, wheelUrl };
 
       if (typeof rec.id === 'string' && rec.id.trim()) {
         map.set(rec.id.trim(), artwork);
@@ -766,5 +773,52 @@ export async function launchGameInRetroArch(
     };
   } finally {
     window.clearTimeout(timer);
+  }
+}
+
+export async function fetchScraperCredentials(): Promise<ScraperCredentials> {
+  const empty: ScraperCredentials = {
+    screenscraper_user: '',
+    screenscraper_pass: '',
+    thegamesdb_api_key: '',
+  };
+  try {
+    const raw = await fetchJsonWithTimeout<unknown>('/api/v1/retroarch/settings', undefined, 2200);
+    const obj = asRecord(raw);
+    if (!obj) return empty;
+    const nested = asRecord(obj.settings) ?? asRecord(obj.scraper) ?? obj;
+    return {
+      screenscraper_user:
+        typeof nested.screenscraper_user === 'string' ? nested.screenscraper_user : '',
+      screenscraper_pass:
+        typeof nested.screenscraper_pass === 'string' ? nested.screenscraper_pass : '',
+      thegamesdb_api_key:
+        typeof nested.thegamesdb_api_key === 'string' ? nested.thegamesdb_api_key : '',
+    };
+  } catch {
+    return empty;
+  }
+}
+
+export async function saveScraperCredentials(
+  creds: Partial<ScraperCredentials>
+): Promise<boolean> {
+  try {
+    await fetchJsonWithTimeout<unknown>(
+      '/api/v1/retroarch/settings',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          screenscraper_user: creds.screenscraper_user ?? '',
+          screenscraper_pass: creds.screenscraper_pass ?? '',
+          thegamesdb_api_key: creds.thegamesdb_api_key ?? '',
+        }),
+      },
+      2500
+    );
+    return true;
+  } catch {
+    return false;
   }
 }

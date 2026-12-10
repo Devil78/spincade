@@ -12,6 +12,8 @@ export type LanguageCode = 'it' | 'en' | 'es' | 'de' | 'fr';
 
 export type VideoShaderId = 'none' | 'crt-light' | 'zfast-crt' | 'lcd-grid';
 
+export type PreferredArtwork = 'boxart' | 'snap';
+
 export type Orientation = 'landscape' | 'portrait'; // 0° vs 90° TATE
 export type TargetAngle = 0 | 90;
 
@@ -84,6 +86,8 @@ export interface GameEntry {
   romPath?: string;
   boxartUrl?: string;
   snapUrl?: string;
+  videoUrl?: string;
+  wheelUrl?: string;
   demoType: DemoType;
   palette: [string, string, string]; // [primary, secondary, accent]
   description: string;
@@ -92,6 +96,8 @@ export interface GameEntry {
 export interface GameArtworkUrls {
   boxartUrl?: string;
   snapUrl?: string;
+  videoUrl?: string;
+  wheelUrl?: string;
 }
 
 export interface ScrapeProgressEvent {
@@ -171,12 +177,21 @@ export interface AppSettings {
   bgmVolume: number; // 0 to 100
   bootAnimationEnabled: boolean;
   showCustomCollections: boolean;
+  showEmptySystems: boolean;
   cabinetSimulatorEnabled: boolean;
   videoShader: VideoShaderId;
   integerScaling: boolean;
   uiScanlines: boolean;
   c64JumpUp: boolean;
   spinnerSensitivity: number; // 10 to 100
+  preferredArtwork: PreferredArtwork;
+  videoPreviewEnabled: boolean;
+}
+
+export interface ScraperCredentials {
+  screenscraper_user: string;
+  screenscraper_pass: string;
+  thegamesdb_api_key: string;
 }
 
 export type InputActionId =
