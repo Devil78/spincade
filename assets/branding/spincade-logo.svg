@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="SpinCade Logo — by RetroLab © 2026">
+  <defs>
+    <radialGradient id="scl-bg" cx="28%" cy="50%" r="80%">
+      <stop offset="0%" stop-color="#141c3a" />
+      <stop offset="55%" stop-color="#080c1c" />
+      <stop offset="100%" stop-color="#04060e" />
+    </radialGradient>
+    <linearGradient id="scl-neon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f5ff" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#ff00aa" />
+    </linearGradient>
+    <linearGradient id="scl-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7df9ff" />
+      <stop offset="100%" stop-color="#00d4ff" />
+    </linearGradient>
+    <linearGradient id="scl-magenta" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff5ae0" />
+      <stop offset="100%" stop-color="#ff008c" />
+    </linearGradient>
+    <linearGradient id="scl-white" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#d4ebff" />
+    </linearGradient>
+    <filter id="scl-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Dark Rounded Canvas -->
+  <rect x="8" y="8" width="1184" height="384" rx="36" fill="url(#scl-bg)" stroke="url(#scl-neon)" stroke-width="3" />
+
+  <!-- Left Gyroscopic Spinner Emblem -->
+  <g transform="translate(196, 200) scale(0.68)">
+    <circle cx="0" cy="0" r="196" fill="none" stroke="#00f5ff" stroke-opacity="0.22" stroke-width="2.5" />
+    <g stroke="url(#scl-cyan)" stroke-width="7" stroke-linecap="round">
+      <line x1="0" y1="-196" x2="0" y2="-174" transform="rotate(0)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(15)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(30)" />
+      <line x1="0" y1="-196" x2="0" y2="-176" transform="rotate(45)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(60)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(75)" />
+      <line x1="0" y1="-196" x2="0" y2="-174" transform="rotate(90)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(105)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(120)" />
+      <line x1="0" y1="-196" x2="0" y2="-176" transform="rotate(135)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(150)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(165)" />
+      <line x1="0" y1="-196" x2="0" y2="-174" transform="rotate(180)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(195)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(210)" />
+      <line x1="0" y1="-196" x2="0" y2="-176" transform="rotate(225)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(240)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(255)" />
+      <line x1="0" y1="-196" x2="0" y2="-174" transform="rotate(270)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(285)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(300)" />
+      <line x1="0" y1="-196" x2="0" y2="-176" transform="rotate(315)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(330)" />
+      <line x1="0" y1="-196" x2="0" y2="-182" transform="rotate(345)" />
+    </g>
+
+    <g filter="url(#scl-glow)">
+      <path d="M -26 -144 A 146 146 0 0 1 144 26" fill="none" stroke="url(#scl-cyan)" stroke-width="16" stroke-linecap="round" />
+      <polygon points="144,44 124,12 164,12" fill="#00f5ff" />
+      <path d="M 26 144 A 146 146 0 0 1 -144 -26" fill="none" stroke="url(#scl-magenta)" stroke-width="16" stroke-linecap="round" />
+      <polygon points="-144,-44 -124,-12 -164,-12" fill="#ff00aa" />
+    </g>
+
+    <circle cx="0" cy="0" r="108" fill="#070c1b" stroke="url(#scl-neon)" stroke-width="4" stroke-dasharray="14 8" />
+    <rect x="-46" y="-76" width="92" height="152" rx="14" fill="none" stroke="#ff00aa" stroke-opacity="0.5" stroke-width="4.5" stroke-dasharray="8 6" />
+    <rect x="-76" y="-46" width="152" height="92" rx="14" fill="#0b152e" stroke="url(#scl-cyan)" stroke-width="7" />
+    <circle cx="0" cy="0" r="22" fill="#040712" stroke="url(#scl-neon)" stroke-width="5.5" filter="url(#scl-glow)" />
+    <circle cx="0" cy="0" r="8" fill="#ffffff" />
+  </g>
+
+  <!-- Eyebrow Tag -->
+  <text
+    x="376"
+    y="116"
+    font-family="'JetBrains Mono', 'Consolas', monospace"
+    font-size="18"
+    font-weight="700"
+    letter-spacing="7"
+    fill="#ff4fd8"
+  >DUAL-ORIENTATION TATE FRONTEND</text>
+
+  <!-- Main Wordmark: SpinCade -->
+  <text
+    x="372"
+    y="218"
+    font-family="'Orbitron', 'Rajdhani', 'Segoe UI', sans-serif"
+    font-size="112"
+    font-weight="900"
+    letter-spacing="5"
+    fill="url(#scl-cyan)"
+    filter="url(#scl-glow)"
+  >Spin<tspan fill="url(#scl-white)">Cade</tspan></text>
+
+  <!-- Accent Divider -->
+  <line x1="376" y1="248" x2="1120" y2="248" stroke="url(#scl-neon)" stroke-width="2.5" stroke-opacity="0.55" />
+
+  <!-- Official Subtitle -->
+  <text
+    x="376"
+    y="296"
+    font-family="'Rajdhani', 'Segoe UI', sans-serif"
+    font-size="32"
+    font-weight="600"
+    letter-spacing="3"
+    fill="#c2dcf5"
+  >by RetroLab © 2026</text>
+</svg>

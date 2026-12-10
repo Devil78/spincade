@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetroLab OS — Web Companion</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">RL</div>
+        <div>
+          <h1>RETROLAB <span class="accent">OS</span></h1>
+          <p class="subtitle">Web Companion • <code>retrolab.local:8080</code></p>
+        </div>
+      </div>
+
+      <div class="topbar-status">
+        <div id="ws-badge" class="status-pill disconnected">
+          <span class="dot"></span>
+          <span id="ws-status-text">Connessione...</span>
+        </div>
+        <div id="driver-badge" class="status-pill neutral">MOCK PI 5</div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-nav" role="tablist">
+      <button class="tab-btn active" data-tab="dashboard" role="tab">
+        <span class="tab-icon">⚡</span>
+        <span>Dashboard & Rotazione</span>
+      </button>
+      <button class="tab-btn" data-tab="roms" role="tab">
+        <span class="tab-icon">🕹️</span>
+        <span>ROM & Scraper</span>
+      </button>
+      <button class="tab-btn" data-tab="hardware" role="tab">
+        <span class="tab-icon">🔧</span>
+        <span>Hardware Live Tester</span>
+      </button>
+      <button class="tab-btn" data-tab="system" role="tab">
+        <span class="tab-icon">📡</span>
+        <span>Sistema (Wi-Fi / BT / Audio)</span>
+      </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- =========================================================
+           TAB 1: DASHBOARD & ROTAZIONE
+      ========================================================= -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <!-- Telemetry KPI Row -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">CPU Raspberry Pi 5</span>
+            <strong id="kpi-temp" class="kpi-value">--.-°C</strong>
+            <span id="kpi-cpu" class="kpi-sub">Carico: --%</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Orientamento Live</span>
+            <strong id="kpi-orientation" class="kpi-value accent">ORIZZONTALE</strong>
+            <span id="kpi-angle" class="kpi-sub">Angolo: 0.0°</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Porta DB15 Player 2</span>
+            <strong id="kpi-p2" class="kpi-value">SCOLLEGATO</strong>
+            <span class="kpi-sub">MCP23017 #2 (0x21)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Tema SpinCade</span>
+            <strong id="kpi-theme" class="kpi-value">cyber-neon</strong>
+            <span id="kpi-clients" class="kpi-sub">Client WS: 1</span>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Motor Rotation Card -->
+          <div class="card rotation-card">
+            <div class="card-header">
+              <div>
+                <h2>Controllo Rotazione Monitor</h2>
+                <p class="muted">Motore Stepper NEMA 17 + TMC2209 (curva S-curve 1.6s sincronizzata con SpinCade)</p>
+              </div>
+              <span id="motor-state-badge" class="badge idle">FERMO</span>
+            </div>
+
+            <div class="monitor-stage">
+              <div class="monitor-bezel" id="monitor-preview">
+                <div class="monitor-screen">
+                  <span class="monitor-label" id="monitor-screen-text">16:9 HORIZ</span>
+                  <span class="monitor-deg" id="monitor-deg-text">0.0°</span>
+                </div>
+              </div>
+              <div class="endstop-strip">
+                <div class="led-pill" id="dash-hall-horiz">
+                  <span class="led"></span> HALL_HORIZ (0°)
+                </div>
+                <div class="led-pill" id="dash-hall-vert">
+                  <span class="led"></span> HALL_VERT (90°)
+                </div>
+              </div>
+            </div>
+
+            <div class="rotate-actions">
+              <button id="btn-rotate-horiz" class="btn btn-primary btn-xl">
+                <span class="btn-emoji">🖥️</span>
+                <span>Ruota Orizzontale (0°)</span>
+              </button>
+              <button id="btn-rotate-vert" class="btn btn-magenta btn-xl">
+                <span class="btn-emoji">📱</span>
+                <span>Ruota Verticale (90°)</span>
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Smart Stay</strong>
+                <p class="muted">Mantiene lo schermo nell'ultimo orientamento fino al lancio di un gioco con orientamento diverso.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-smart-stay" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- SpinCade Theme Selector Card (8 Temi Integrati + Community) -->
+          <div class="card theme-card">
+            <div class="card-header">
+              <div>
+                <h2>Selettore Tema SpinCade (8 Temi)</h2>
+                <p class="muted">Cambia in tempo reale l'estetica del frontend SpinCade sul cabinato.</p>
+              </div>
+              <span class="badge horiz">v0.2.0</span>
+            </div>
+
+            <div id="theme-grid" class="theme-grid theme-grid-2col">
+              <button class="theme-option active" data-theme="cyber-neon">
+                <div class="theme-swatch swatch-cyber"></div>
+                <div class="theme-meta">
+                  <strong>Cyber Neon</strong>
+                  <span>Cyan &amp; Magenta OLED</span>
+                </div>
+              </button>
+              <button class="theme-option" data-theme="classic-crt">
+                <div class="theme-swatch swatch-crt"></div>
+                <div class="theme-meta">
+                  <strong>Classic CRT</strong>
+                  <span>Fosfori Ambra 80s</span>
+                </div>
+              </button>
+              <button class="theme-option" data-theme="taito-white">
+                <div class="theme-swatch swatch-taito"></div>
+                <div class="theme-meta">
+                  <strong>Taito White</strong>
+                  <span>Candy Cab Clean</span>
+                </div>
+              </button>
+              <button class="theme-option" data-theme="kingdom-8bit">
+                <div class="theme-swatch swatch-kingdom"></div>
+                <div class="theme-meta">
+                  <strong>Kingdom 8-Bit</strong>
+                  <span>NES &amp; Pixel Castle</span>
+                </div>
+              </button>
+              <button class="theme-option" data-theme="green-speed">
+                <div class="theme-swatch swatch-green"></div>
+                <div class="theme-meta">
+                  <strong>Green Speed</strong>
+                  <span>16-Bit Emerald Blur</span>
+                </div>
+              </button>
+              <button class="theme-option" data-theme="heavy-slugger">
+                <div class="theme-swatch swatch-slugger"></div>
+                <div class="theme-meta">
+                  <strong>Heavy Slugger</strong>
+                  <span>Neo Geo Metal Gold</span>
+                </div>
+              </button>
+              <button class="theme-option" data-theme="maze-1980">
+                <div class="theme-swatch swatch-maze"></div>
+                <div class="theme-meta">
+                  <strong>Maze 1980</strong>
+                  <span>Labirinto Blu Neon</span>
+                </div>
+              </button>
+              <button class="theme-option" data-theme="bubble-arcade">
+                <div class="theme-swatch swatch-bubble"></div>
+                <div class="theme-meta">
+                  <strong>Bubble Arcade</strong>
+                  <span>Pastel Pop Sala Giochi</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sezione Rapida v0.2.0: RetroArch Shader & Lingua | Diagnostica BIOS/ROMset | Aggiornamenti -->
+        <div class="quick-v02-grid">
+          <!-- RetroArch Shader & Lingua -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Shader Video &amp; Lingua</h2>
+                <p class="muted">Sincronizzato in tempo reale con RetroArch e SpinCade</p>
+              </div>
+              <span class="badge ok">LIVE SYNC</span>
+            </div>
+
+            <div class="form-stack">
+              <label class="field-label">
+                <span>Shader Video RetroArch</span>
+                <select id="select-shader" class="input-select">
+                  <option value="none">Nessuno (Pixel Sharp)</option>
+                  <option value="scanlines">Scanlines Classiche</option>
+                  <option value="zfast-crt" selected>zFast CRT (Consigliato Pi 5)</option>
+                  <option value="crt-geom">CRT-Geom (Curvatura Tubo)</option>
+                  <option value="lcd-grid">LCD Grid (Portatili)</option>
+                </select>
+              </label>
+
+              <label class="field-label">
+                <span>Lingua Interfaccia</span>
+                <select id="select-language" class="input-select">
+                  <option value="it">Italiano (IT)</option>
+                  <option value="en">English (EN)</option>
+                  <option value="es">Español (ES)</option>
+                  <option value="de">Deutsch (DE)</option>
+                  <option value="fr">Français (FR)</option>
+                </select>
+              </label>
+
+              <div class="setting-row compact">
+                <div>
+                  <strong>Integer Scaling</strong>
+                  <p class="muted">Pixel perfetti senza distorsioni</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="toggle-integer-scaling" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diagnostica BIOS & ROMset -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Verifica BIOS &amp; ROMset</h2>
+                <p class="muted">Controllo MD5 reale in <code>data/bios/</code> e integrità ROM</p>
+              </div>
+              <span id="diag-status-badge" class="badge idle">PRONTO</span>
+            </div>
+
+            <div class="diag-actions">
+              <button id="btn-check-bios" class="btn btn-primary btn-sm">🔍 Verifica BIOS</button>
+              <button id="btn-check-romset" class="btn btn-outline btn-sm">📦 Verifica ROMset</button>
+            </div>
+
+            <div id="diag-output" class="diag-output">
+              <p class="muted">Premi un pulsante per avviare la verifica BIOS (MD5) o la scansione del ROMset.</p>
+            </div>
+          </div>
+
+          <!-- Verifica Aggiornamenti GitHub Releases -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Aggiornamenti RetroLab OS</h2>
+                <p class="muted">Versione installata: <strong class="accent">v0.2.0</strong></p>
+              </div>
+              <span id="update-status-badge" class="badge ok">v0.2.0</span>
+            </div>
+
+            <div class="diag-actions">
+              <button id="btn-check-updates" class="btn btn-primary btn-sm">🔄 Verifica Aggiornamenti</button>
+              <button id="btn-download-update" class="btn btn-outline btn-sm">⬇️ Scarica Release</button>
+            </div>
+
+            <div id="update-info" class="diag-output">
+              <p class="muted">Pronto a verificare GitHub Releases (supporta modalità locale/offline).</p>
+            </div>
+
+            <div id="update-progress-wrap" class="progress-wrap" style="display: none; margin-top: 10px;">
+              <div class="progress-meta">
+                <span id="update-stage">Download...</span>
+                <strong id="update-percent">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div id="update-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 2: ROM & SCRAPER
+      ========================================================= -->
+      <section id="tab-roms" class="tab-panel">
+        <!-- Scraper Banner -->
+        <div class="card scraper-card">
+          <div class="scraper-top">
+            <div>
+              <h2>Scraper Reale — Libretro Thumbnails &amp; ScreenScraper.fr</h2>
+              <p class="muted">Scarica copertine (<code>Boxarts</code>) e screenshot (<code>Snaps</code>) reali da Libretro (zero-account) + metadati opzionali ScreenScraper.fr, aggiornando <code>gamelist.xml</code>.</p>
+            </div>
+            <div class="scraper-actions">
+              <a id="btn-export-xml" href="/api/v1/games/all/gamelist.xml" target="_blank" class="btn btn-outline">
+                Esporta gamelist.xml
+              </a>
+              <button id="btn-start-scrape" class="btn btn-primary">
+                ⚡ Avvia Scraping Reale
+              </button>
+            </div>
+          </div>
+
+          <div class="screenscraper-creds">
+            <span class="creds-label">ScreenScraper.fr (opzionale):</span>
+            <input id="ss-user" type="text" class="input-text input-sm" placeholder="ScreenScraper User" autocomplete="username" />
+            <input id="ss-pass" type="password" class="input-text input-sm" placeholder="ScreenScraper Password" autocomplete="current-password" />
+            <button id="btn-save-ss" class="btn btn-outline btn-sm">💾 Salva Credenziali</button>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="scrape-current">Pronto per lo scraping (Libretro Thumbnails attivo)</span>
+              <strong id="scrape-percent">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="scrape-bar" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload + Filters -->
+        <div class="card rom-controls-card">
+          <div class="rom-toolbar">
+            <div id="system-pills" class="pill-group"></div>
+            <div class="filter-right">
+              <select id="filter-orientation" class="input-select">
+                <option value="all">Tutti gli orientamenti</option>
+                <option value="vertical">Solo Verticali (TATE)</option>
+                <option value="horizontal">Solo Orizzontali</option>
+              </select>
+              <input id="filter-search" type="search" class="input-text" placeholder="Cerca gioco, dev..." />
+            </div>
+          </div>
+
+          <div id="dropzone" class="dropzone">
+            <input type="file" id="rom-file-input" hidden />
+            <span>📂 Trascina qui una ROM oppure <strong>clicca per caricare</strong> nel sistema selezionato</span>
+          </div>
+        </div>
+
+        <!-- Games Table -->
+        <div class="card games-card">
+          <div class="card-header">
+            <h2>Catalogo ROM (<span id="games-count">0</span>)</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="games-table">
+              <thead>
+                <tr>
+                  <th>Fav</th>
+                  <th>Gioco</th>
+                  <th>Sistema</th>
+                  <th>Orientamento</th>
+                  <th>C64 Salto = UP</th>
+                  <th>Stato</th>
+                </tr>
+              </thead>
+              <tbody id="games-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 3: HARDWARE LIVE TESTER
+      ========================================================= -->
+      <section id="tab-hardware" class="tab-panel">
+        <div class="hw-grid">
+          <!-- P1 Controls MCP23017 #1 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Plancia Player 1 (MCP23017 #1 • 0x20)</h2>
+                <p class="muted">Clicca o tieni premuto sui microswitch (o usa Frecce + Z/X/C/A/S/D) per testare in tempo reale.</p>
+              </div>
+              <span class="badge ok">16 PIN OK</span>
+            </div>
+
+            <div class="arcade-deck">
+              <div class="joystick-pad">
+                <button class="joy-btn joy-up" data-p="1" data-ctrl="up">▲</button>
+                <button class="joy-btn joy-left" data-p="1" data-ctrl="left">◀</button>
+                <div class="joy-center">P1</div>
+                <button class="joy-btn joy-right" data-p="1" data-ctrl="right">▶</button>
+                <button class="joy-btn joy-down" data-p="1" data-ctrl="down">▼</button>
+              </div>
+
+              <div class="buttons-6">
+                <button class="arc-btn" data-p="1" data-ctrl="btn1">1</button>
+                <button class="arc-btn" data-p="1" data-ctrl="btn2">2</button>
+                <button class="arc-btn" data-p="1" data-ctrl="btn3">3</button>
+                <button class="arc-btn" data-p="1" data-ctrl="btn4">4</button>
+                <button class="arc-btn" data-p="1" data-ctrl="btn5">5</button>
+                <button class="arc-btn" data-p="1" data-ctrl="btn6">6</button>
+              </div>
+            </div>
+
+            <div class="service-buttons">
+              <button class="srv-btn" data-p="1" data-ctrl="start">START</button>
+              <button class="srv-btn" data-p="1" data-ctrl="select">SELECT</button>
+              <button class="srv-btn" data-p="1" data-ctrl="coin">COIN</button>
+              <button class="srv-btn" data-p="1" data-ctrl="hotkey">HOTKEY</button>
+            </div>
+          </div>
+
+          <!-- DB15 P2 + Spinner + Hall -->
+          <div class="hw-side-col">
+            <!-- DB15 Player 2 -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Porta DB15 Player 2 (MCP23017 #2)</h2>
+                  <p class="muted">Rilevamento hot-plug <code>P2_DETECT</code> sincronizzato con SpinCade.</p>
+                </div>
+                <span id="hw-p2-badge" class="badge idle">SCOLLEGATO</span>
+              </div>
+
+              <button id="btn-toggle-p2" class="btn btn-magenta btn-block">
+                🔌 Simula Plug / Unplug DB15 P2
+              </button>
+
+              <div id="p2-mini-controls" class="p2-mini disabled">
+                <button class="srv-btn" data-p="2" data-ctrl="up">P2 ▲</button>
+                <button class="srv-btn" data-p="2" data-ctrl="down">P2 ▼</button>
+                <button class="srv-btn" data-p="2" data-ctrl="left">P2 ◀</button>
+                <button class="srv-btn" data-p="2" data-ctrl="right">P2 ▶</button>
+                <button class="srv-btn" data-p="2" data-ctrl="btn1">P2 B1</button>
+                <button class="srv-btn" data-p="2" data-ctrl="btn2">P2 B2</button>
+                <button class="srv-btn" data-p="2" data-ctrl="start">P2 START</button>
+              </div>
+            </div>
+
+            <!-- Optical Spinner -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Spinner Ottico (Quadratura)</h2>
+                  <p class="muted">Usa i pulsanti o la rotella del mouse sul quadrante.</p>
+                </div>
+                <strong id="spinner-rpm" class="accent">0.0 RPM</strong>
+              </div>
+
+              <div class="spinner-box">
+                <div id="spinner-dial" class="spinner-dial" title="Usa la rotella del mouse qui">
+                  <div class="spinner-notch"></div>
+                  <span id="spinner-deg">0.0°</span>
+                </div>
+                <div class="spinner-controls">
+                  <button id="btn-spin-ccw" class="btn btn-outline">↺ -45°</button>
+                  <button id="btn-spin-cw" class="btn btn-outline">↻ +45°</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hall Effect Endstops -->
+            <div class="card">
+              <div class="card-header">
+                <h2>Sensori Finecorsa Hall</h2>
+              </div>
+              <div class="hall-grid">
+                <div class="hall-tile" id="hw-hall-horiz">
+                  <span class="led"></span>
+                  <div>
+                    <strong>HALL_HORIZ (GPIO 17)</strong>
+                    <span class="muted">Posizione 0° Orizzontale</span>
+                  </div>
+                </div>
+                <div class="hall-tile" id="hw-hall-vert">
+                  <span class="led"></span>
+                  <div>
+                    <strong>HALL_VERT (GPIO 27)</strong>
+                    <span class="muted">Posizione 90° Verticale</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 4: SISTEMA (WI-FI / BT / AUDIO)
+      ========================================================= -->
+      <section id="tab-system" class="tab-panel">
+        <div class="system-grid">
+          <!-- Wi-Fi (nmcli) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Rete Wi-Fi (<code>nmcli</code>)</h2>
+                <p id="wifi-meta" class="muted">retrolab.local • 192.168.1.42</p>
+              </div>
+              <button id="btn-refresh-wifi" class="btn btn-outline btn-sm">Scansiona</button>
+            </div>
+            <div id="wifi-list" class="list-stack"></div>
+          </div>
+
+          <!-- Bluetooth (bluetoothctl) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Bluetooth (<code>bluetoothctl</code>)</h2>
+                <p class="muted">Gamepad wireless &amp; cuffie audio A2DP</p>
+              </div>
+              <button id="btn-refresh-bt" class="btn btn-outline btn-sm">Aggiorna</button>
+            </div>
+            <div id="bt-list" class="list-stack"></div>
+          </div>
+
+          <!-- Audio (PipeWire) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Audio Mixer (<code>PipeWire</code>)</h2>
+                <p class="muted">Volume master e selezione uscita audio Pi 5</p>
+              </div>
+              <strong id="audio-vol-label" class="accent">72%</strong>
+            </div>
+
+            <div class="audio-controls">
+              <input type="range" id="audio-volume" min="0" max="100" value="72" class="range-slider" />
+              <div class="audio-row">
+                <button id="btn-audio-mute" class="btn btn-outline">🔊 Attivo</button>
+                <select id="audio-sink" class="input-select"></select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>RetroLabOS v0.2.0 • SpinCade — by Davide A. Cusano — RetroLab © 2026</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

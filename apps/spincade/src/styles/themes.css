@@ -1,0 +1,379 @@
+/* ==========================================================================
+   SpinCade v0.2.0 — 8 Plug & Play Tribute Themes
+   1. cyber-neon    — Obsidian Glass • Cyan / Magenta
+   2. classic-crt   — Walnut 80s Wood & Warm Amber Phosphor
+   3. taito-white   — Japanese Candy Cab (Egret II) White / Red / Cobalt
+   4. kingdom-8bit  — 8-Bit Kingdom (Mario Tribute: Sky Blue, Coin Gold, Bricks)
+   5. green-speed   — Green Hill Speed (Sonic Tribute: Speed Blue, Emerald, Rings)
+   6. heavy-slugger — Heavy Slugger (Metal Slug Tribute: Olive Steel, Tactical HUD)
+   7. maze-1980     — Maze Neon 1980 (Pac-Man Tribute: Pure Black, Maze Blue, Dots)
+   8. bubble-arcade — Bubble Arcade (Bubble Bobble Tribute: Midnight Blue & Rising Bubbles)
+   ========================================================================== */
+
+:root,
+[data-theme='cyber-neon'] {
+  --bg-desk: radial-gradient(circle at 50% 35%, #12182b 0%, #070a12 65%, #03050a 100%);
+  --bg-screen: linear-gradient(155deg, #070b15 0%, #0d1326 55%, #060912 100%);
+  --bg-panel: rgba(13, 20, 38, 0.72);
+  --bg-panel-strong: rgba(10, 15, 30, 0.92);
+  --bg-card: linear-gradient(145deg, rgba(18, 28, 52, 0.85), rgba(8, 12, 24, 0.92));
+  --bg-item-hover: rgba(0, 245, 255, 0.14);
+
+  --accent-primary: #00f5ff;
+  --accent-secondary: #ff00aa;
+  --accent-tertiary: #a855f7;
+  --accent-gold: #ffd166;
+  --accent-success: #00f5a0;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-on-accent: #04070f;
+
+  --border-subtle: rgba(0, 245, 255, 0.18);
+  --border-strong: rgba(0, 245, 255, 0.65);
+  --glow-primary: 0 0 18px rgba(0, 245, 255, 0.45), 0 0 40px rgba(0, 245, 255, 0.15);
+  --glow-secondary: 0 0 18px rgba(255, 0, 170, 0.45);
+
+  --scanline-opacity: 0.18;
+  --crt-grille-opacity: 0.04;
+  --cabinet-ring-1: #00f5ff;
+  --cabinet-ring-2: #ff00aa;
+  --cabinet-chassis: linear-gradient(160deg, #1b2130 0%, #0f131d 55%, #090c12 100%);
+  --cabinet-bezel: radial-gradient(circle at 30% 25%, #232a3b 0%, #10141e 65%, #080a0f 100%);
+}
+
+[data-theme='classic-crt'] {
+  --bg-desk: radial-gradient(circle at 50% 35%, #23170e 0%, #120b06 65%, #090503 100%);
+  --bg-screen: linear-gradient(155deg, #140d07 0%, #1d1208 55%, #0f0904 100%);
+  --bg-panel: rgba(34, 21, 10, 0.78);
+  --bg-panel-strong: rgba(24, 15, 7, 0.94);
+  --bg-card: linear-gradient(145deg, rgba(48, 29, 13, 0.86), rgba(22, 13, 6, 0.94));
+  --bg-item-hover: rgba(255, 176, 0, 0.16);
+
+  --accent-primary: #ffb000;
+  --accent-secondary: #ff5e00;
+  --accent-tertiary: #ffd56b;
+  --accent-gold: #ffe066;
+  --accent-success: #7ae582;
+
+  --text-primary: #fff4df;
+  --text-secondary: #d4b083;
+  --text-muted: #937049;
+  --text-on-accent: #1a0f04;
+
+  --border-subtle: rgba(255, 176, 0, 0.24);
+  --border-strong: rgba(255, 176, 0, 0.78);
+  --glow-primary: 0 0 18px rgba(255, 176, 0, 0.45), 0 0 38px rgba(255, 94, 0, 0.18);
+  --glow-secondary: 0 0 18px rgba(255, 94, 0, 0.48);
+
+  --scanline-opacity: 0.34;
+  --crt-grille-opacity: 0.14;
+  --cabinet-ring-1: #ffb000;
+  --cabinet-ring-2: #ff5e00;
+  --cabinet-chassis: linear-gradient(160deg, #3c2414 0%, #24140a 55%, #140b05 100%);
+  --cabinet-bezel: radial-gradient(circle at 30% 25%, #3d2717 0%, #1d120a 65%, #0e0804 100%);
+}
+
+[data-theme='taito-white'] {
+  --bg-desk: radial-gradient(circle at 50% 35%, #d9e2ec 0%, #bcc8d8 65%, #9aa8bc 100%);
+  --bg-screen: linear-gradient(155deg, #f6f8fc 0%, #e9eef6 55%, #dfe7f2 100%);
+  --bg-panel: rgba(255, 255, 255, 0.84);
+  --bg-panel-strong: rgba(255, 255, 255, 0.96);
+  --bg-card: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(235, 241, 249, 0.96));
+  --bg-item-hover: rgba(230, 0, 35, 0.1);
+
+  --accent-primary: #e60023;
+  --accent-secondary: #0066ff;
+  --accent-tertiary: #ff8800;
+  --accent-gold: #d97706;
+  --accent-success: #059669;
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-on-accent: #ffffff;
+
+  --border-subtle: rgba(15, 23, 42, 0.14);
+  --border-strong: rgba(230, 0, 35, 0.72);
+  --glow-primary: 0 6px 20px rgba(230, 0, 35, 0.25);
+  --glow-secondary: 0 6px 20px rgba(0, 102, 255, 0.24);
+
+  --scanline-opacity: 0.05;
+  --crt-grille-opacity: 0.02;
+  --cabinet-ring-1: #e60023;
+  --cabinet-ring-2: #0066ff;
+  --cabinet-chassis: linear-gradient(160deg, #f8fafc 0%, #e2e8f0 55%, #cbd5e1 100%);
+  --cabinet-bezel: radial-gradient(circle at 30% 25%, #ffffff 0%, #e2e8f0 65%, #cbd5e1 100%);
+}
+
+/* ==========================================================================
+   4. 8-Bit Kingdom (Super Mario Tribute)
+   Vibrant Sky Blue • Coin Gold • Brick Red • Joyful Badges
+   ========================================================================== */
+[data-theme='kingdom-8bit'] {
+  --bg-desk: radial-gradient(circle at 50% 25%, #2b9cff 0%, #1558b0 55%, #0c2754 100%);
+  --bg-screen: linear-gradient(180deg, #278eff 0%, #1d6ee0 58%, #183d82 88%, #5e2c14 100%);
+  --bg-panel: rgba(14, 30, 74, 0.8);
+  --bg-panel-strong: rgba(10, 22, 56, 0.94);
+  --bg-card: linear-gradient(145deg, rgba(20, 44, 104, 0.9), rgba(14, 26, 66, 0.95));
+  --bg-item-hover: rgba(255, 215, 0, 0.18);
+
+  --accent-primary: #ffd700;
+  --accent-secondary: #ff2e2e;
+  --accent-tertiary: #43d93b;
+  --accent-gold: #ffe44d;
+  --accent-success: #4ade80;
+
+  --text-primary: #ffffff;
+  --text-secondary: #dbeafe;
+  --text-muted: #93c5fd;
+  --text-on-accent: #1b1100;
+
+  --border-subtle: rgba(255, 215, 0, 0.28);
+  --border-strong: rgba(255, 215, 0, 0.85);
+  --glow-primary: 0 0 18px rgba(255, 215, 0, 0.55), 0 0 36px rgba(255, 46, 46, 0.22);
+  --glow-secondary: 0 0 18px rgba(255, 46, 46, 0.5);
+
+  --scanline-opacity: 0.12;
+  --crt-grille-opacity: 0.03;
+  --cabinet-ring-1: #ffd700;
+  --cabinet-ring-2: #ff2e2e;
+  --cabinet-chassis: linear-gradient(160deg, #c92020 0%, #7d1212 55%, #3f0808 100%);
+  --cabinet-bezel: radial-gradient(circle at 30% 25%, #234ca8 0%, #132c68 65%, #09173a 100%);
+}
+
+/* ==========================================================================
+   5. Green Hill Speed (Sonic Tribute)
+   Electric Speed Blue • Emerald Checkerboard • Golden Ring Gleam
+   ========================================================================== */
+[data-theme='green-speed'] {
+  --bg-desk: radial-gradient(circle at 50% 30%, #0a49d6 0%, #051c5c 60%, #041226 100%);
+  --bg-screen: linear-gradient(160deg, #072268 0%, #09359c 48%, #072c3c 80%, #0a331d 100%);
+  --bg-panel: rgba(6, 22, 62, 0.8);
+  --bg-panel-strong: rgba(4, 15, 44, 0.94);
+  --bg-card: linear-gradient(145deg, rgba(10, 38, 102, 0.88), rgba(6, 22, 54, 0.94));
+  --bg-item-hover: rgba(255, 214, 10, 0.18);
+
+  --accent-primary: #00e5ff;
+  --accent-secondary: #ffd60a;
+  --accent-tertiary: #16e074;
+  --accent-gold: #ffd60a;
+  --accent-success: #22e58b;
+
+  --text-primary: #f0f9ff;
+  --text-secondary: #bae6fd;
+  --text-muted: #7dd3fc;
+  --text-on-accent: #04132e;
+
+  --border-subtle: rgba(0, 229, 255, 0.26);
+  --border-strong: rgba(255, 214, 10, 0.82);
+  --glow-primary: 0 0 18px rgba(0, 229, 255, 0.5), 0 0 36px rgba(255, 214, 10, 0.25);
+  --glow-secondary: 0 0 18px rgba(255, 214, 10, 0.55);
+
+  --scanline-opacity: 0.14;
+  --crt-grille-opacity: 0.04;
+  --cabinet-ring-1: #0088ff;
+  --cabinet-ring-2: #ffd60a;
+  --cabinet-chassis: linear-gradient(160deg, #0b46c4 0%, #062573 55%, #03123b 100%);
+  --cabinet-bezel: radial-gradient(circle at 30% 25%, #0e3b94 0%, #071e52 65%, #04102b 100%);
+}
+
+/* ==========================================================================
+   6. Heavy Slugger (Metal Slug Tribute)
+   Military Olive Steel • Explosive Amber/Orange • Tactical HUD Grid
+   ========================================================================== */
+[data-theme='heavy-slugger'] {
+  --bg-desk: radial-gradient(circle at 50% 35%, #272f22 0%, #141911 65%, #090b08 100%);
+  --bg-screen: linear-gradient(155deg, #171c14 0%, #20281c 55%, #11150f 100%);
+  --bg-panel: rgba(24, 30, 21, 0.84);
+  --bg-panel-strong: rgba(16, 21, 14, 0.95);
+  --bg-card: linear-gradient(145deg, rgba(38, 46, 33, 0.9), rgba(20, 25, 18, 0.96));
+  --bg-item-hover: rgba(255, 158, 0, 0.18);
+
+  --accent-primary: #ff9e00;
+  --accent-secondary: #ff4500;
+  --accent-tertiary: #a3e635;
+  --accent-gold: #facc15;
+  --accent-success: #84cc16;
+
+  --text-primary: #f4f6ee;
+  --text-secondary: #c5cfb8;
+  --text-muted: #849276;
+  --text-on-accent: #181304;
+
+  --border-subtle: rgba(255, 158, 0, 0.25);
+  --border-strong: rgba(255, 158, 0, 0.82);
+  --glow-primary: 0 0 18px rgba(255, 158, 0, 0.45), 0 0 36px rgba(255, 69, 0, 0.22);
+  --glow-secondary: 0 0 18px rgba(255, 69, 0, 0.48);
+
+  --scanline-opacity: 0.24;
+  --crt-grille-opacity: 0.08;
+  --cabinet-ring-1: #ff9e00;
+  --cabinet-ring-2: #84cc16;
+  --cabinet-chassis: linear-gradient(160deg, #353e2e 0%, #1f251b 55%, #10140e 100%);
+  --cabinet-bezel: radial-gradient(circle at 30% 25%, #374030 0%, #1c2219 65%, #0e110c 100%);
+}
+
+/* ==========================================================================
+   7. Maze Neon 1980 (Pac-Man Tribute)
+   Pure Arcade Black • Electric Maze Blue • Vivid Pellet Yellow
+   ========================================================================== */
+[data-theme='maze-1980'] {
+  --bg-desk: radial-gradient(circle at 50% 35%, #0a1447 0%, #030512 65%, #000000 100%);
+  --bg-screen: linear-gradient(180deg, #000000 0%, #020410 55%, #000000 100%);
+  --bg-panel: rgba(6, 10, 34, 0.86);
+  --bg-panel-strong: rgba(3, 6, 22, 0.96);
+  --bg-card: linear-gradient(145deg, rgba(10, 18, 56, 0.9), rgba(2, 4, 18, 0.96));
+  --bg-item-hover: rgba(255, 255, 0, 0.16);
+
+  --accent-primary: #ffff00;
+  --accent-secondary: #2563ff;
+  --accent-tertiary: #ff69b4;
+  --accent-gold: #ffe600;
+  --accent-success: #00ffcc;
+
+  --text-primary: #ffffff;
+  --text-secondary: #a5b4fc;
+  --text-muted: #6366f1;
+  --text-on-accent: #050505;
+
+  --border-subtle: rgba(37, 99, 255, 0.45);
+  --border-strong: rgba(255, 255, 0, 0.85);
+  --glow-primary: 0 0 18px rgba(255, 255, 0, 0.48), 0 0 36px rgba(37, 99, 255, 0.35);
+  --glow-secondary: 0 0 18px rgba(37, 99, 255, 0.65);
+
+  --scanline-opacity: 0.22;
+  --crt-grille-opacity: 0.05;
+  --cabinet-ring-1: #2563ff;
+  --cabinet-ring-2: #ffff00;
+  --cabinet-chassis: linear-gradient(160deg, #161d42 0%, #090d22 55%, #020308 100%);
+  --cabinet-bezel: radial-gradient(circle at 30% 25%, #162468 0%, #090f2e 65%, #02030a 100%);
+}
+
+/* ==========================================================================
+   8. Bubble Arcade (Bubble Bobble Tribute)
+   Bright Midnight Blue • Dragon Green • Pastel Cyan/Pink • Rising Bubbles
+   ========================================================================== */
+[data-theme='bubble-arcade'] {
+  --bg-desk: radial-gradient(circle at 50% 35%, #18327a 0%, #0b1640 65%, #050a20 100%);
+  --bg-screen: linear-gradient(165deg, #0d1d52 0%, #152b73 52%, #0a143c 100%);
+  --bg-panel: rgba(14, 28, 76, 0.78);
+  --bg-panel-strong: rgba(10, 20, 58, 0.94);
+  --bg-card: linear-gradient(145deg, rgba(22, 46, 118, 0.86), rgba(11, 22, 62, 0.94));
+  --bg-item-hover: rgba(34, 229, 139, 0.16);
+
+  --accent-primary: #22e58b;
+  --accent-secondary: #ff70c8;
+  --accent-tertiary: #38e8ff;
+  --accent-gold: #fde047;
+  --accent-success: #4ade80;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5f5;
+  --text-muted: #8fa6e0;
+  --text-on-accent: #052014;
+
+  --border-subtle: rgba(56, 232, 255, 0.26);
+  --border-strong: rgba(34, 229, 139, 0.78);
+  --glow-primary: 0 0 18px rgba(34, 229, 139, 0.48), 0 0 36px rgba(56, 232, 255, 0.25);
+  --glow-secondary: 0 0 18px rgba(255, 112, 200, 0.5);
+
+  --scanline-opacity: 0.12;
+  --crt-grille-opacity: 0.03;
+  --cabinet-ring-1: #22e58b;
+  --cabinet-ring-2: #ff70c8;
+  --cabinet-chassis: linear-gradient(160deg, #1d3580 0%, #101f52 55%, #070e29 100%);
+  --cabinet-bezel: radial-gradient(circle at 30% 25%, #203b8c 0%, #112054 65%, #070e29 100%);
+}
+
+/* ==========================================================================
+   Theme-Specific Animated GPU Background Layers (.spincade-grid-floor & .spincade-theme-fx)
+   ========================================================================== */
+
+/* 8-Bit Kingdom: Subtle classic brick texture + golden coin glints */
+[data-theme='kingdom-8bit'] .spincade-grid-floor {
+  background-image:
+    linear-gradient(90deg, rgba(255, 215, 0, 0.08) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    repeating-linear-gradient(
+      0deg,
+      rgba(165, 58, 22, 0.09) 0px,
+      rgba(165, 58, 22, 0.09) 14px,
+      rgba(0, 0, 0, 0.08) 14px,
+      rgba(0, 0, 0, 0.08) 16px
+    );
+  background-size: 32px 16px, 32px 16px, 100% 32px;
+}
+
+/* Green Hill Speed: Emerald/earth diagonal checkerboard + golden speed shimmer */
+[data-theme='green-speed'] .spincade-grid-floor {
+  background-image:
+    conic-gradient(
+      rgba(22, 224, 116, 0.07) 90deg,
+      rgba(255, 214, 10, 0.04) 90deg 180deg,
+      rgba(22, 224, 116, 0.07) 180deg 270deg,
+      rgba(0, 229, 255, 0.04) 270deg
+    );
+  background-size: 36px 36px;
+  animation: theme-scroll-diag 18s linear infinite;
+}
+
+/* Heavy Slugger: Tactical military HUD grid + radar crosshair */
+[data-theme='heavy-slugger'] .spincade-grid-floor {
+  background-image:
+    linear-gradient(rgba(163, 230, 53, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(163, 230, 53, 0.07) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, rgba(255, 158, 0, 0.06) 0%, transparent 62%);
+  background-size: 24px 24px, 24px 24px, 100% 100%;
+}
+
+/* Maze Neon 1980: Electric maze lines + animated scrolling pellet dots */
+[data-theme='maze-1980'] .spincade-grid-floor {
+  background-image:
+    linear-gradient(rgba(37, 99, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 255, 0.18) 1px, transparent 1px),
+    radial-gradient(circle, rgba(255, 255, 0, 0.32) 1.5px, transparent 2px);
+  background-size: 40px 40px, 40px 40px, 20px 40px;
+  background-position: 0 0, 0 0, 10px 20px;
+  animation: theme-pellet-scroll 6s linear infinite;
+}
+
+/* Bubble Arcade: Soft floating luminous bubbles rising gently */
+[data-theme='bubble-arcade'] .spincade-grid-floor {
+  background-image:
+    radial-gradient(circle at 18% 82%, rgba(56, 232, 255, 0.22) 0px, rgba(56, 232, 255, 0.05) 14px, transparent 16px),
+    radial-gradient(circle at 72% 64%, rgba(255, 112, 200, 0.22) 0px, rgba(255, 112, 200, 0.04) 18px, transparent 20px),
+    radial-gradient(circle at 42% 35%, rgba(34, 229, 139, 0.2) 0px, rgba(34, 229, 139, 0.04) 12px, transparent 14px),
+    radial-gradient(circle at 86% 24%, rgba(253, 224, 71, 0.18) 0px, rgba(253, 224, 71, 0.03) 10px, transparent 12px),
+    radial-gradient(circle at 26% 18%, rgba(56, 232, 255, 0.18) 0px, rgba(56, 232, 255, 0.03) 9px, transparent 11px);
+  background-size: 220px 220px;
+  animation: theme-bubbles-rise 14s linear infinite;
+}
+
+@keyframes theme-scroll-diag {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 72px 72px;
+  }
+}
+
+@keyframes theme-pellet-scroll {
+  from {
+    background-position: 0 0, 0 0, 10px 20px;
+  }
+  to {
+    background-position: 0 0, 0 0, 50px 20px;
+  }
+}
+
+@keyframes theme-bubbles-rise {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 -220px;
+  }
+}

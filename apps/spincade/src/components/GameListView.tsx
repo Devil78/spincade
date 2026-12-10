@@ -1,0 +1,779 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  ArrowLeft,
+  Cpu,
+  Disc,
+  Gamepad2,
+  Monitor,
+  Play,
+  RotateCw,
+  Smartphone,
+  Star,
+  Users,
+} from 'lucide-react';
+import { C64_BUTTON_MAP, SYSTEMS } from '../data/catalog';
+import { GameCoverArt, SystemHardwareArt } from '../data/artwork';
+import { useI18n } from '../i18n/useI18n';
+import { GameEntry, Orientation, SystemEntry } from '../types';
+
+interface GameListViewProps {
+  system: SystemEntry;
+  selectedIndex: number;
+  orientation: Orientation;
+  desktopFluid?: boolean;
+  spinnerHudLetter: string | null;
+  gameCoreOverrides: Record<string, string>;
+  favoriteIds: Set<string>;
+  onSelectIndex: (idx: number) => void;
+  onCycleCore: (game: GameEntry) => void;
+  onToggleFavorite: (game: GameEntry) => void;
+  onLaunchGame: (game: GameEntry) => void;
+  onBack?: () => void;
+}
+
+export const GameListView: React.FC<GameListViewProps> = ({
+  system,
+  selectedIndex,
+  orientation,
+  desktopFluid = false,
+  spinnerHudLetter,
+  gameCoreOverrides,
+  favoriteIds,
+  onSelectIndex,
+  onCycleCore,
+  onToggleFavorite,
+  onLaunchGame,
+  onBack,
+}) => {
+  const { t } = useI18n();
+  const isPortrait = orientation === 'portrait';
+  const games = system.games;
+  const activeGame = games[selectedIndex] ?? games[0];
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [failedUrls, setFailedUrls] = useState<Record<string, true>>({});
+
+  const markUrlFailed = (url: string) => {
+    setFailedUrls((prev) => (prev[url] ? prev : { ...prev, [url]: true }));
+  };
+
+  useEffect(() => {
+    const el = itemRefs.current[selectedIndex];
+    if (el) {
+      el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, [selectedIndex]);
+
+  // Graceful Empty State (e.g. empty Favorites / Last Played / Playable collection)
+  if (!activeGame) {
+    return (
+      <div
+        style={{
+          flex: 1,
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: desktopFluid ? 'clamp(20px, 4vw, 48px)' : '20px 24px',
+          zIndex: 5,
+          textAlign: 'center',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: desktopFluid ? 560 : 420,
+            padding: desktopFluid ? '28px 32px' : '20px 22px',
+            borderRadius: 18,
+            background: 'var(--bg-panel)',
+            border: `1.5px solid ${system.accentColor}66`,
+            boxShadow: `0 18px 46px rgba(0,0,0,0.5), 0 0 28px ${system.accentColor}28`,
+            backdropFilter: 'blur(14px)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 12,
+          }}
+        >
+          <div style={{ filter: `drop-shadow(0 0 18px ${system.accentColor}77)` }}>
+            <SystemHardwareArt system={system} size={desktopFluid ? 116 : 86} />
+          </div>
+          <div
+            className="font-display"
+            style={{
+              fontSize: desktopFluid ? 'clamp(18px, 2vw, 26px)' : 18,
+              fontWeight: 900,
+              letterSpacing: '0.08em',
+              color: system.accentColor,
+            }}
+          >
+            {system.name.toUpperCase()}
+          </div>
+          <p
+            style={{
+              fontSize: desktopFluid ? 'clamp(13px, 1.1vw, 16px)' : 13,
+              lineHeight: 1.5,
+              color: 'var(--text-secondary)',
+              margin: 0,
+            }}
+          >
+            {system.emptyHint ?? system.tagline}
+          </p>
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              style={{
+                marginTop: 6,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 7,
+                padding: '8px 16px',
+                borderRadius: 10,
+                border: `1px solid ${system.accentColor}`,
+                background: `${system.accentColor}22`,
+                color: 'var(--text-primary)',
+                fontFamily: 'Orbitron, sans-serif',
+                fontSize: 11,
+                fontWeight: 800,
+                letterSpacing: '0.06em',
+                cursor: 'pointer',
+              }}
+            >
+              <ArrowLeft size={13} />
+              {t('game.emptyBack')} <span className="hint-key">ESC</span>
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const activeArtworkUrl =
+    (activeGame.boxartUrl && !failedUrls[activeGame.boxartUrl] ? activeGame.boxartUrl : undefined) ||
+    (activeGame.snapUrl && !failedUrls[activeGame.snapUrl] ? activeGame.snapUrl : undefined);
+
+  const needsRotation = activeGame.orientation !== orientation;
+  const effectiveCore = gameCoreOverrides[activeGame.id] ?? activeGame.core;
+  const isCustomCore = effectiveCore !== activeGame.core;
+  const gameSystem = SYSTEMS.find((s) => s.id === activeGame.systemId) ?? system;
+  const canSwitchCore = gameSystem.availableCores.length > 1;
+  const isFavorite = favoriteIds.has(activeGame.id);
+
+  return (
+    <div
+      style={{
+        flex: 1,
+        position: 'relative',
+        display: 'flex',
+        flexDirection: isPortrait ? 'column' : 'row',
+        gap: desktopFluid ? 'clamp(10px, 1.4vw, 22px)' : isPortrait ? 10 : 12,
+        padding: desktopFluid
+          ? isPortrait
+            ? 'clamp(9px, 1.4vh, 18px) clamp(12px, 1.8vw, 20px)'
+            : 'clamp(9px, 1.4vh, 20px) clamp(14px, 1.8vw, 28px)'
+          : isPortrait
+            ? '9px 12px'
+            : '9px 14px',
+        zIndex: 5,
+        minHeight: 0,
+        overflow: 'hidden',
+      }}
+    >
+      {/* Optical Spinner A-Z Clickwheel HUD Overlay */}
+      <AnimatePresence>
+        {spinnerHudLetter && (
+          <motion.div
+            key={spinnerHudLetter}
+            initial={{ opacity: 0, scale: 0.72 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.15 }}
+            transition={{ duration: 0.14 }}
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: isPortrait ? '50%' : '24%',
+              transform: 'translate(-50%, -50%)',
+              zIndex: 35,
+              width: 78,
+              height: 78,
+              borderRadius: '50%',
+              background: 'var(--bg-panel-strong)',
+              border: `2px solid ${system.accentColor}`,
+              boxShadow: `0 0 32px ${system.accentColor}88`,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              pointerEvents: 'none',
+            }}
+          >
+            <span
+              className="font-display"
+              style={{ fontSize: 32, fontWeight: 900, color: system.accentColor, lineHeight: 1 }}
+            >
+              {spinnerHudLetter}
+            </span>
+            <span className="font-mono" style={{ fontSize: 8.5, color: 'var(--text-secondary)' }}>
+              {t('game.spinnerHud')}
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* GAME DETAIL STAGE (Top in Portrait TATE, Right in Landscape) */}
+      <div
+        style={{
+          order: isPortrait ? 1 : 2,
+          flex: isPortrait ? '0 0 auto' : '1 1 54%',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: desktopFluid ? 'clamp(7px, 1.1vh, 14px)' : 7,
+          minWidth: 0,
+          minHeight: 0,
+          background: 'var(--bg-panel)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: desktopFluid ? 18 : 14,
+          padding: desktopFluid ? 'clamp(10px, 1.4vw, 20px)' : 10,
+          backdropFilter: 'blur(12px)',
+          overflow: 'hidden',
+        }}
+      >
+        {/* Artwork Preview Stage */}
+        <motion.div
+          key={`${activeGame.id}-${activeArtworkUrl ?? 'svg'}`}
+          initial={{ opacity: 0.25, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.2 }}
+          style={{
+            position: 'relative',
+            width: '100%',
+            height: desktopFluid
+              ? isPortrait
+                ? 'clamp(185px, 30vh, 360px)'
+                : 'clamp(160px, 44vh, 480px)'
+              : isPortrait
+                ? 185
+                : 152,
+            borderRadius: desktopFluid ? 14 : 10,
+            overflow: 'hidden',
+            border: `1.5px solid ${activeGame.palette[0]}88`,
+            boxShadow: `0 8px 26px rgba(0,0,0,0.45), 0 0 20px ${activeGame.palette[0]}33`,
+            flexShrink: 0,
+            background: '#050812',
+          }}
+        >
+          {activeArtworkUrl ? (
+            <div
+              style={{
+                position: 'relative',
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                overflow: 'hidden',
+                padding: '6px 10px',
+              }}
+            >
+              {/* Blurred Ambient Backdrop */}
+              <img
+                src={activeArtworkUrl}
+                alt=""
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  filter: 'blur(18px) saturate(1.45) brightness(0.42)',
+                  transform: 'scale(1.16)',
+                  pointerEvents: 'none',
+                }}
+              />
+              {/* Crisp High-Res Boxart PNG */}
+              <img
+                src={activeArtworkUrl}
+                alt={activeGame.title}
+                onError={() => markUrlFailed(activeArtworkUrl)}
+                style={{
+                  position: 'relative',
+                  zIndex: 1,
+                  maxWidth: '100%',
+                  maxHeight: '100%',
+                  objectFit: 'contain',
+                  borderRadius: 6,
+                  border: `1px solid ${activeGame.palette[0]}99`,
+                  boxShadow: `0 8px 28px rgba(0,0,0,0.72), 0 0 20px ${activeGame.palette[0]}55`,
+                }}
+              />
+              {/* Bottom Scrim Title Overlay */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  zIndex: 2,
+                  padding: '14px 10px 6px',
+                  background:
+                    'linear-gradient(180deg, rgba(4,7,16,0) 0%, rgba(4,7,16,0.78) 65%, rgba(4,7,16,0.92) 100%)',
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  pointerEvents: 'none',
+                }}
+              >
+                <span
+                  className="font-display"
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: 900,
+                    color: '#ffffff',
+                    letterSpacing: '0.05em',
+                    textShadow: `0 1px 10px ${activeGame.palette[0]}aa`,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {activeGame.title}
+                </span>
+                <span
+                  className="font-mono"
+                  style={{
+                    fontSize: 9.5,
+                    fontWeight: 700,
+                    color: 'rgba(255,255,255,0.78)',
+                    flexShrink: 0,
+                  }}
+                >
+                  {activeGame.year}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <GameCoverArt game={activeGame} />
+          )}
+
+          {activeGame.playable && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 8,
+                left: 8,
+                zIndex: 3,
+                display: 'flex',
+                gap: 5,
+              }}
+            >
+              <span className="badge-pill rom-ready">
+                ● READY • ROM
+              </span>
+            </div>
+          )}
+
+          <div
+            style={{
+              position: 'absolute',
+              top: 8,
+              right: 8,
+              zIndex: 3,
+              display: 'flex',
+              gap: 5,
+            }}
+          >
+            <span className={`badge-pill ${activeGame.orientation === 'portrait' ? 'tate' : 'landscape'}`}>
+              {activeGame.orientation === 'portrait' ? (
+                <>
+                  <Smartphone size={10} /> TATE 90°
+                </>
+              ) : (
+                <>
+                  <Monitor size={10} /> LAND 0°
+                </>
+              )}
+            </span>
+            {activeGame.spinner && (
+              <span className="badge-pill spinner">
+                <Disc size={10} /> SPINNER
+              </span>
+            )}
+            {activeGame.c64JumpUp && (
+              <span className="badge-pill c64">
+                <Gamepad2 size={10} /> B2 = JUMP (UP)
+              </span>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Metadata & Stars + Quick Favorite Button */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            flexWrap: 'wrap',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              fontSize: desktopFluid ? 'clamp(12px, 1vw, 15px)' : 12,
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <span className="font-mono" style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+              {activeGame.genre}
+            </span>
+            <span>•</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+              <Users size={11} /> {activeGame.players}
+            </span>
+          </div>
+
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <button
+              type="button"
+              onClick={() => onToggleFavorite(activeGame)}
+              title={t('game.favoriteHint')}
+              className="badge-pill"
+              style={{
+                cursor: 'pointer',
+                padding: desktopFluid ? '3px 9px' : '2px 7px',
+                borderColor: isFavorite ? '#ffd700' : 'var(--border-strong)',
+                background: isFavorite ? 'rgba(255, 215, 0, 0.2)' : 'rgba(255,255,255,0.04)',
+                color: isFavorite ? '#ffd700' : 'var(--text-secondary)',
+                boxShadow: isFavorite ? '0 0 12px rgba(255, 215, 0, 0.32)' : undefined,
+                transition: 'all 0.16s ease',
+              }}
+            >
+              <Star size={11} fill={isFavorite ? '#ffd700' : 'none'} />
+              <span>{isFavorite ? t('game.favoriteSaved') : t('game.favoriteAdd')}</span>
+              <span className="hint-key" style={{ fontSize: 8.5, padding: '0px 4px', marginLeft: 1 }}>
+                V
+              </span>
+            </button>
+
+            <div style={{ display: 'inline-flex', gap: 2, color: 'var(--accent-gold)' }}>
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star
+                  key={i}
+                  size={desktopFluid ? 14 : 12}
+                  fill={i < activeGame.rating ? 'currentColor' : 'none'}
+                  opacity={i < activeGame.rating ? 1 : 0.3}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Description */}
+        <p
+          style={{
+            fontSize: desktopFluid ? 'clamp(12px, 1.05vw, 15.5px)' : 12,
+            lineHeight: 1.4,
+            color: 'var(--text-secondary)',
+            margin: 0,
+            display: '-webkit-box',
+            WebkitLineClamp: activeGame.c64JumpUp ? 2 : desktopFluid ? 4 : 3,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+          }}
+        >
+          {activeGame.description}
+        </p>
+
+        {/* Special C64 Zero-Keyboard 6-Button Legend */}
+        {activeGame.c64JumpUp && (
+          <div
+            style={{
+              padding: '5px 8px',
+              borderRadius: 8,
+              background: 'rgba(255, 123, 0, 0.1)',
+              border: '1px solid rgba(255, 176, 0, 0.45)',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+              gap: '3px 6px',
+            }}
+          >
+            {C64_BUTTON_MAP.map((item) => (
+              <div
+                key={item.btn}
+                className="font-mono"
+                style={{
+                  fontSize: 9,
+                  color: item.highlight ? '#ffb800' : 'var(--text-secondary)',
+                  fontWeight: item.highlight ? 800 : 600,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                <strong style={{ color: item.highlight ? '#ffb800' : 'var(--text-primary)' }}>
+                  {item.btn}:
+                </strong>{' '}
+                {item.label}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Per-Game Core Selector + Launch CTA Row */}
+        <div
+          style={{
+            marginTop: 'auto',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            paddingTop: 4,
+          }}
+        >
+          <button
+            type="button"
+            disabled={!canSwitchCore}
+            onClick={() => onCycleCore(activeGame)}
+            title={canSwitchCore ? t('game.coreHint') : effectiveCore}
+            className="badge-pill"
+            style={{
+              cursor: canSwitchCore ? 'pointer' : 'default',
+              borderColor: isCustomCore ? 'var(--accent-gold)' : 'var(--border-strong)',
+              color: isCustomCore ? 'var(--accent-gold)' : 'var(--text-primary)',
+              padding: '4px 8px',
+              maxWidth: '52%',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <Cpu size={10} style={{ color: 'var(--accent-primary)', flexShrink: 0 }} />
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {effectiveCore.replace('_libretro', '')}
+            </span>
+            {canSwitchCore && (
+              <span
+                className="hint-key"
+                style={{ fontSize: 8.5, padding: '0px 4px', marginLeft: 2, flexShrink: 0 }}
+              >
+                C
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onLaunchGame(activeGame)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 7,
+              padding: desktopFluid ? 'clamp(7px, 1vh, 12px) clamp(13px, 1.5vw, 22px)' : '7px 13px',
+              borderRadius: desktopFluid ? 12 : 10,
+              border: 'none',
+              cursor: 'pointer',
+              background: needsRotation
+                ? 'linear-gradient(90deg, var(--accent-secondary), var(--accent-primary))'
+                : 'var(--accent-primary)',
+              color: 'var(--text-on-accent)',
+              fontFamily: 'Orbitron, sans-serif',
+              fontSize: desktopFluid ? 'clamp(10.5px, 0.9vw, 13.5px)' : 10.5,
+              fontWeight: 900,
+              letterSpacing: '0.07em',
+              boxShadow: 'var(--glow-primary)',
+              flexShrink: 0,
+            }}
+          >
+            {needsRotation ? <RotateCw size={12} /> : <Play size={12} fill="currentColor" />}
+            {needsRotation
+              ? t('game.rotateAndLaunch', {
+                  angle: activeGame.orientation === 'portrait' ? '90° TATE' : '0° LAND',
+                })
+              : t('game.launch')}
+          </button>
+        </div>
+      </div>
+
+      {/* CLICKWHEEL GAME LIST */}
+      <div
+        style={{
+          order: isPortrait ? 2 : 1,
+          flex: isPortrait
+            ? '1 1 auto'
+            : desktopFluid
+              ? '0 0 clamp(320px, 39%, 560px)'
+              : '0 0 44%',
+          display: 'flex',
+          flexDirection: 'column',
+          minWidth: 0,
+          minHeight: 0,
+          background: 'var(--bg-panel)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: desktopFluid ? 18 : 14,
+          overflow: 'hidden',
+          backdropFilter: 'blur(12px)',
+        }}
+      >
+        <div
+          style={{
+            padding: desktopFluid ? 'clamp(8px, 1.1vh, 14px) clamp(12px, 1.2vw, 18px)' : '8px 12px',
+            borderBottom: '1px solid var(--border-subtle)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <span
+            className="font-display"
+            style={{
+              fontSize: desktopFluid ? 'clamp(12px, 1.05vw, 16px)' : 12,
+              fontWeight: 800,
+              color: system.accentColor,
+              letterSpacing: '0.08em',
+            }}
+          >
+            {system.name.toUpperCase()}
+          </span>
+          <span
+            className="font-mono"
+            style={{
+              fontSize: desktopFluid ? 'clamp(10px, 0.85vw, 13px)' : 10,
+              color: 'var(--text-secondary)',
+            }}
+          >
+            {selectedIndex + 1}/{games.length}
+          </span>
+        </div>
+
+        <div
+          className="arcade-scroll"
+          style={{
+            flex: 1,
+            overflowY: 'auto',
+            padding: desktopFluid ? '8px' : '6px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: desktopFluid ? 6 : 4,
+          }}
+        >
+          {games.map((game, idx) => {
+            const isSelected = idx === selectedIndex;
+            const isItemFav = favoriteIds.has(game.id);
+            const thumbUrl =
+              (game.boxartUrl && !failedUrls[game.boxartUrl] ? game.boxartUrl : undefined) ||
+              (game.snapUrl && !failedUrls[game.snapUrl] ? game.snapUrl : undefined);
+            return (
+              <button
+                key={`${system.id}-${game.id}`}
+                ref={(el) => {
+                  itemRefs.current[idx] = el;
+                }}
+                type="button"
+                onClick={() => {
+                  if (isSelected) onLaunchGame(game);
+                  else onSelectIndex(idx);
+                }}
+                style={{
+                  width: '100%',
+                  textAlign: 'left',
+                  padding: desktopFluid ? 'clamp(8px, 1vh, 12px) clamp(10px, 1vw, 14px)' : '8px 10px',
+                  borderRadius: desktopFluid ? 12 : 10,
+                  border: isSelected
+                    ? `1.5px solid ${system.accentColor}`
+                    : '1px solid transparent',
+                  background: isSelected ? 'var(--bg-item-hover)' : 'transparent',
+                  color: 'var(--text-primary)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: desktopFluid ? 10 : 8,
+                  transition: 'all 0.14s ease',
+                  boxShadow: isSelected ? `0 0 16px ${system.accentColor}33` : undefined,
+                }}
+              >
+                {thumbUrl && (
+                  <img
+                    src={thumbUrl}
+                    alt=""
+                    loading="lazy"
+                    onError={() => markUrlFailed(thumbUrl)}
+                    style={{
+                      width: desktopFluid ? 'clamp(26px, 2.4vw, 38px)' : 26,
+                      height: desktopFluid ? 'clamp(26px, 2.4vw, 38px)' : 26,
+                      borderRadius: 6,
+                      objectFit: 'cover',
+                      flexShrink: 0,
+                      border: isSelected
+                        ? `1px solid ${system.accentColor}`
+                        : '1px solid var(--border-subtle)',
+                      boxShadow: isSelected ? `0 0 8px ${system.accentColor}55` : undefined,
+                    }}
+                  />
+                )}
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div
+                    style={{
+                      fontSize: desktopFluid ? 'clamp(13.5px, 1.1vw, 16.5px)' : 13.5,
+                      fontWeight: isSelected ? 800 : 600,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    {isItemFav && (
+                      <span style={{ color: '#ffd700', marginRight: 5 }} aria-label="Favorite">
+                        ★
+                      </span>
+                    )}
+                    {game.title}
+                  </div>
+                  <div
+                    className="font-mono"
+                    style={{
+                      fontSize: desktopFluid ? 'clamp(9.5px, 0.8vw, 12px)' : 9.5,
+                      color: 'var(--text-muted)',
+                      marginTop: 1,
+                    }}
+                  >
+                    {game.year} • {game.developer}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                  {game.playable && (
+                    <span className="badge-pill rom-ready" style={{ padding: '1px 6px', fontSize: 8.5 }}>
+                      READY • ROM
+                    </span>
+                  )}
+                  {game.spinner && (
+                    <span className="badge-pill spinner" style={{ padding: '1px 5px', fontSize: 8.5 }}>
+                      SPIN
+                    </span>
+                  )}
+                  {game.c64JumpUp && (
+                    <span className="badge-pill c64" style={{ padding: '1px 5px', fontSize: 8.5 }}>
+                      B2=UP
+                    </span>
+                  )}
+                  <span
+                    className={`badge-pill ${game.orientation === 'portrait' ? 'tate' : 'landscape'}`}
+                    style={{ padding: '1px 5px', fontSize: 8.5 }}
+                  >
+                    {game.orientation === 'portrait' ? '90°' : '0°'}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
