@@ -65,7 +65,7 @@
     "c64Active": "C64: B2 = JUMP (UP) ATTIVO",
     "moveShip": "FRECCE = MUOVI NAVICELLA",
     "smartStayKeep": "SMART STAY: RESTA 90° ALL'USCITA",
-    "backToSpincade": "ESC / B — TORNA A SPINCADE",
+    "backToSpincade": "TORNA A SPINCADE",
     "shaderLabel": "SHADER"
   },
   "rotation": {
@@ -93,10 +93,10 @@
   "settings": {
     "title": "IMPOSTAZIONI SPINCADE",
     "close": "Chiudi",
-    "navHint": "▲▼ Categoria • ► / ENTER Entra • ESC Chiudi",
-    "navHintSidebar": "▲▼ Categoria • ► / ENTER Entra nel Pannello • ESC / B Chiudi Menu",
-    "navHintContent": "▲▼ Voce • ◄► Regola / Torna a Categorie • ENTER / A Conferma • ESC / B Categorie",
-    "navHintWizard": "Premi un Tasto o Bottone Gamepad per Mappare • ESC Salta Step • Tieni ESC Annulla",
+    "navHint": "JOYSTICK Categoria • A Entra • B Chiudi",
+    "navHintSidebar": "JOYSTICK Categoria • A Entra nel Pannello • B Chiudi Menu",
+    "navHintContent": "JOYSTICK Voce / Regola • A Conferma • B Categorie",
+    "navHintWizard": "Premi un Pulsante per Mappare • B Salta Step • Tieni B Annulla",
     "tabs": {
       "general": "Lingua & Generali",
       "hardware": "Hardware & Cabinato",
@@ -228,6 +228,6 @@
     "badgeOs": "RetroLab OS",
     "badgeThemes": "8 TEMI",
     "badgeBios": "BIOS & CORE",
-    "badgeVersion": "v0.3.0"
+    "badgeVersion": "v0.3.5"
   }
 }

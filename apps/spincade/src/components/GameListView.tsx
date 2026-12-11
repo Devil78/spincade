@@ -9,9 +9,11 @@ import {
   Monitor,
   Play,
   RotateCw,
+  Search,
   Smartphone,
   Star,
   Users,
+  X,
 } from 'lucide-react';
 import { soundEngine } from '../audio/soundEngine';
 import { C64_BUTTON_MAP, SYSTEMS } from '../data/catalog';
@@ -21,6 +23,9 @@ import { GameEntry, Orientation, PreferredArtwork, SystemEntry } from '../types'
 
 interface GameListViewProps {
   system: SystemEntry;
+  games?: GameEntry[];
+  totalGamesCount?: number;
+  searchQuery?: string;
   selectedIndex: number;
   orientation: Orientation;
   desktopFluid?: boolean;
@@ -35,11 +40,16 @@ interface GameListViewProps {
   onCycleCore: (game: GameEntry) => void;
   onToggleFavorite: (game: GameEntry) => void;
   onLaunchGame: (game: GameEntry) => void;
+  onOpenSearch?: () => void;
+  onClearSearch?: () => void;
   onBack?: () => void;
 }
 
 export const GameListView: React.FC<GameListViewProps> = ({
   system,
+  games: filteredGamesProp,
+  totalGamesCount,
+  searchQuery = '',
   selectedIndex,
   orientation,
   desktopFluid = false,
@@ -54,11 +64,15 @@ export const GameListView: React.FC<GameListViewProps> = ({
   onCycleCore,
   onToggleFavorite,
   onLaunchGame,
+  onOpenSearch,
+  onClearSearch,
   onBack,
 }) => {
   const { t } = useI18n();
   const isPortrait = orientation === 'portrait';
-  const games = system.games;
+  const games = filteredGamesProp ?? system.games;
+  const totalCount = totalGamesCount ?? system.games.length;
+  const hasSearchFilter = searchQuery.trim().length > 0;
   const activeGame = games[selectedIndex] ?? games[0];
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -178,33 +192,85 @@ export const GameListView: React.FC<GameListViewProps> = ({
               margin: 0,
             }}
           >
-            {system.emptyHint ?? system.tagline}
+            {hasSearchFilter
+              ? `Nessun gioco trovato per "${searchQuery.trim()}" su ${totalCount} titoli.`
+              : (system.emptyHint ?? system.tagline)}
           </p>
-          {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              style={{
-                marginTop: 6,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 7,
-                padding: '8px 16px',
-                borderRadius: 10,
-                border: `1px solid ${system.accentColor}`,
-                background: `${system.accentColor}22`,
-                color: 'var(--text-primary)',
-                fontFamily: 'Orbitron, sans-serif',
-                fontSize: 11,
-                fontWeight: 800,
-                letterSpacing: '0.06em',
-                cursor: 'pointer',
-              }}
-            >
-              <ArrowLeft size={13} />
-              {t('game.emptyBack')} <span className="hint-key">ESC</span>
-            </button>
-          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center', marginTop: 6 }}>
+            {hasSearchFilter && onOpenSearch && (
+              <button
+                type="button"
+                onClick={onOpenSearch}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 7,
+                  padding: '8px 14px',
+                  borderRadius: 10,
+                  border: '1px solid var(--accent-primary)',
+                  background: 'var(--bg-elevated)',
+                  color: 'var(--accent-primary)',
+                  fontFamily: 'Orbitron, sans-serif',
+                  fontSize: 10.5,
+                  fontWeight: 800,
+                  letterSpacing: '0.06em',
+                  cursor: 'pointer',
+                }}
+              >
+                <Search size={12} />
+                Modifica Ricerca <span className="hint-key">HOTKEY</span>
+              </button>
+            )}
+            {hasSearchFilter && onClearSearch ? (
+              <button
+                type="button"
+                onClick={onClearSearch}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 7,
+                  padding: '8px 16px',
+                  borderRadius: 10,
+                  border: '1px solid var(--accent-primary)',
+                  background: 'var(--accent-primary)',
+                  color: 'var(--text-on-accent)',
+                  fontFamily: 'Orbitron, sans-serif',
+                  fontSize: 10.5,
+                  fontWeight: 900,
+                  letterSpacing: '0.06em',
+                  cursor: 'pointer',
+                }}
+              >
+                <X size={13} />
+                Pulisci Ricerca <span className="hint-key">B</span>
+              </button>
+            ) : (
+              onBack && (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 7,
+                    padding: '8px 16px',
+                    borderRadius: 10,
+                    border: `1px solid ${system.accentColor}`,
+                    background: `${system.accentColor}22`,
+                    color: 'var(--text-primary)',
+                    fontFamily: 'Orbitron, sans-serif',
+                    fontSize: 11,
+                    fontWeight: 800,
+                    letterSpacing: '0.06em',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <ArrowLeft size={13} />
+                  {t('game.emptyBack')} <span className="hint-key">B</span>
+                </button>
+              )
+            )}
+          </div>
         </div>
       </div>
     );
@@ -646,7 +712,7 @@ export const GameListView: React.FC<GameListViewProps> = ({
               <Star size={11} fill={isFavorite ? '#ffd700' : 'none'} />
               <span>{isFavorite ? t('game.favoriteSaved') : t('game.favoriteAdd')}</span>
               <span className="hint-key" style={{ fontSize: 8.5, padding: '0px 4px', marginLeft: 1 }}>
-                V
+                Y
               </span>
             </button>
 
@@ -751,7 +817,7 @@ export const GameListView: React.FC<GameListViewProps> = ({
                 className="hint-key"
                 style={{ fontSize: 8.5, padding: '0px 4px', marginLeft: 2, flexShrink: 0 }}
               >
-                C
+                X
               </span>
             )}
           </button>
@@ -839,6 +905,103 @@ export const GameListView: React.FC<GameListViewProps> = ({
             {selectedIndex + 1}/{games.length}
           </span>
         </div>
+
+        {/* Compact Themed Quick-Search Bar */}
+        {onOpenSearch && (
+          <div
+            style={{
+              padding: desktopFluid ? '6px 8px 4px' : '5px 6px 3px',
+              borderBottom: '1px solid var(--border-subtle)',
+              flexShrink: 0,
+            }}
+          >
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={onOpenSearch}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onOpenSearch();
+                }
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+                padding: desktopFluid ? '6px 10px' : '5px 8px',
+                borderRadius: 9,
+                border: hasSearchFilter
+                  ? '1px solid var(--accent-primary)'
+                  : '1px solid var(--border-subtle)',
+                background: hasSearchFilter ? 'var(--bg-item-hover)' : 'var(--bg-elevated)',
+                boxShadow: hasSearchFilter ? 'var(--glow-primary)' : undefined,
+                cursor: 'pointer',
+              }}
+            >
+              <div
+                className="font-mono"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  minWidth: 0,
+                  flex: 1,
+                  fontSize: desktopFluid ? 'clamp(10px, 0.85vw, 12px)' : 10,
+                  color: hasSearchFilter ? 'var(--text-primary)' : 'var(--text-secondary)',
+                  fontWeight: hasSearchFilter ? 800 : 600,
+                }}
+              >
+                <Search size={12} style={{ color: 'var(--accent-primary)', flexShrink: 0 }} />
+                <span
+                  style={{
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {hasSearchFilter
+                    ? `"${searchQuery.trim()}" • ${games.length} trovati`
+                    : `Cerca (${totalCount} giochi)`}
+                </span>
+              </div>
+
+              {hasSearchFilter && onClearSearch ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onClearSearch();
+                  }}
+                  title="Pulisci ricerca (B)"
+                  className="font-mono"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    padding: '2px 6px',
+                    borderRadius: 6,
+                    border: '1px solid var(--border-subtle)',
+                    background: 'var(--bg-panel-strong)',
+                    color: 'var(--text-primary)',
+                    fontSize: 9,
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                  }}
+                >
+                  <X size={10} />
+                  <span>B</span>
+                </button>
+              ) : (
+                <span className="hint-key" style={{ fontSize: 8.5, padding: '1px 5px', flexShrink: 0 }}>
+                  HOTKEY
+                </span>
+              )}
+            </div>
+          </div>
+        )}
 
         <div
           className="arcade-scroll"

@@ -751,7 +751,9 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
             }}
           >
             <ArrowLeft size={12} style={{ color: 'var(--accent-primary)' }} />
-            ESC / B — {t('ingame.backToSpincade').toUpperCase()}
+            <span className="hint-key">HOTKEY + START</span>
+            <span>/</span>
+            <span className="hint-key">B</span> {t('ingame.backToSpincade').toUpperCase()}
           </button>
         </div>
       )}

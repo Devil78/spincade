@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Disc3, Lock, Minimize2, Music, RotateCw, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react';
+import { Disc3, Lock, Minimize2, Music, Power, RotateCw, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react';
 import { useI18n } from '../i18n/useI18n';
 import { HardwareState, Orientation } from '../types';
 import { ClientPlatform } from '../utils/platform';
@@ -14,6 +14,7 @@ interface TopStatusBarProps {
   breadcrumb?: string;
   showCabinetSimToggle?: boolean;
   onToggleCabinetSim?: () => void;
+  onOpenPowerMenu?: () => void;
 }
 
 export const TopStatusBar: React.FC<TopStatusBarProps> = ({
@@ -26,6 +27,7 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
   breadcrumb,
   showCabinetSimToggle = false,
   onToggleCabinetSim,
+  onOpenPowerMenu,
 }) => {
   const { t } = useI18n();
   const [clock, setClock] = useState(() =>
@@ -178,6 +180,31 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
             >
               F
             </span>
+          </button>
+        )}
+
+        {onOpenPowerMenu && (
+          <button
+            type="button"
+            onClick={onOpenPowerMenu}
+            title="Menu Alimentazione (Tieni P o START 3s)"
+            aria-label="Menu Alimentazione"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 22,
+              height: 22,
+              marginLeft: 2,
+              borderRadius: 6,
+              border: '1px solid var(--border-subtle)',
+              background: 'var(--bg-panel-strong)',
+              color: 'var(--accent-primary)',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            <Power size={11} />
           </button>
         )}
       </div>

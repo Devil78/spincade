@@ -45,7 +45,7 @@ export const DEFAULT_INPUT_MAPPING: InputMappingProfile = {
   },
   select: {
     key: 't',
-    gamepad: { type: 'button', index: 8, label: 'BTN 8 (SELECT)' },
+    gamepad: { type: 'button', index: 8, label: 'BTN 8 (SELECT / HOTKEY)' },
   },
 };
 
@@ -85,7 +85,7 @@ export function formatGamepadButtonLabel(index: number): string {
     5: 'RB',
     6: 'LT',
     7: 'RT',
-    8: 'SELECT',
+    8: 'SELECT / HOTKEY',
     9: 'START',
     10: 'L3',
     11: 'R3',
@@ -199,6 +199,10 @@ export interface ArcadeInputHandlers {
   onCycleCore?: () => void;
   onToggleFavorite?: () => void;
   onReplayBoot?: () => void;
+  onSearch?: () => void;
+  powerHoldEnabled?: boolean;
+  onPowerHoldProgress?: (progress: number | null) => void;
+  onPowerHoldTrigger?: () => void;
   onSpinnerStep?: (delta: 1 | -1, velocity: number) => void;
   disabled?: boolean;
 }
@@ -215,6 +219,8 @@ export function useArcadeInput(handlers: ArcadeInputHandlers) {
 
   const mappingRef = useRef<InputMappingProfile>(loadInputMapping());
   const spinnerSensitivityRef = useRef<number>(loadSpinnerSensitivity());
+  const keyPowerHoldStartRef = useRef<number | null>(null);
+  const keyPowerHoldTriggeredRef = useRef<boolean>(false);
 
   // Sync mapping & spinner sensitivity live
   useEffect(() => {
@@ -245,6 +251,25 @@ export function useArcadeInput(handlers: ArcadeInputHandlers) {
       const h = ref.current;
       if (h.disabled) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === 'p' || e.key === 'P') {
+        if (h.powerHoldEnabled) {
+          e.preventDefault();
+          if (!e.repeat && keyPowerHoldStartRef.current === null) {
+            keyPowerHoldStartRef.current = performance.now();
+            keyPowerHoldTriggeredRef.current = false;
+          }
+        }
+        return;
+      }
+
+      if (e.key === '/') {
+        if (h.onSearch) {
+          e.preventDefault();
+          h.onSearch();
+          return;
+        }
+      }
 
       const map = mappingRef.current;
 
@@ -362,8 +387,26 @@ export function useArcadeInput(handlers: ArcadeInputHandlers) {
       }
     };
 
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === 'p' || e.key === 'P') {
+        keyPowerHoldStartRef.current = null;
+        keyPowerHoldTriggeredRef.current = false;
+      }
+    };
+
+    const onBlur = () => {
+      keyPowerHoldStartRef.current = null;
+      keyPowerHoldTriggeredRef.current = false;
+    };
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+    };
   }, []);
 
   // Mouse Wheel -> Optical Spinner (LPD3806) Simulation with inertial accumulator
@@ -398,15 +441,44 @@ export function useArcadeInput(handlers: ArcadeInputHandlers) {
     return () => window.removeEventListener('wheel', onWheel);
   }, []);
 
-  // Gamepad API 60fps polling loop (multi-gamepad + custom profile)
+  // Gamepad API 60fps polling loop (multi-gamepad + custom profile + 3s Power Hold)
   useEffect(() => {
     let rafId = 0;
     let lastMoveTime = 0;
     const prevActionState: Record<string, boolean> = {};
 
+    let padPowerHoldStart: number | null = null;
+    let padPowerHoldHadSelect = false;
+    let padPowerHoldTriggered = false;
+    let selectTapStart: number | null = null;
+    let selectTapUsedWithStart = false;
+    let lastReportedProgress: number | null = null;
+
+    const reportPowerProgress = (h: ArcadeInputHandlers, next: number | null) => {
+      if (next !== lastReportedProgress) {
+        lastReportedProgress = next;
+        h.onPowerHoldProgress?.(next);
+      }
+    };
+
     const poll = () => {
       const h = ref.current;
-      if (!h.disabled && navigator.getGamepads) {
+      const now = performance.now();
+
+      if (h.disabled) {
+        padPowerHoldStart = null;
+        padPowerHoldHadSelect = false;
+        padPowerHoldTriggered = false;
+        selectTapStart = null;
+        selectTapUsedWithStart = false;
+        keyPowerHoldStartRef.current = null;
+        keyPowerHoldTriggeredRef.current = false;
+        reportPowerProgress(h, null);
+        rafId = window.requestAnimationFrame(poll);
+        return;
+      }
+
+      if (navigator.getGamepads) {
         const pads = navigator.getGamepads();
         const map = mappingRef.current;
 
@@ -420,7 +492,8 @@ export function useArcadeInput(handlers: ArcadeInputHandlers) {
         let rotate = false;
         let start = false;
         let select = false;
-        let btnYFallback = false;
+        let btnY = false;
+        let btnL1 = false;
 
         for (let i = 0; i < pads.length; i++) {
           const pad = pads[i];
@@ -440,10 +513,10 @@ export function useArcadeInput(handlers: ArcadeInputHandlers) {
           if (isGamepadBindingActive(pad, map.rotate.gamepad)) rotate = true;
           if (isGamepadBindingActive(pad, map.start.gamepad)) start = true;
           if (isGamepadBindingActive(pad, map.select.gamepad)) select = true;
-          if (Boolean(pad.buttons[3]?.pressed)) btnYFallback = true;
+          if (Boolean(pad.buttons[3]?.pressed)) btnY = true;
+          if (Boolean(pad.buttons[4]?.pressed)) btnL1 = true;
         }
 
-        const now = performance.now();
         if (now - lastMoveTime > 160) {
           if (dUp) {
             h.onUp?.();
@@ -465,13 +538,89 @@ export function useArcadeInput(handlers: ArcadeInputHandlers) {
           prevActionState[key] = pressed;
         };
 
+        // Standalone SELECT / HOTKEY short tap -> Search (fires on release if START wasn't pressed)
+        if (select) {
+          if (selectTapStart === null) {
+            selectTapStart = now;
+            selectTapUsedWithStart = start;
+          } else if (start) {
+            selectTapUsedWithStart = true;
+          }
+        } else if (selectTapStart !== null) {
+          if (!selectTapUsedWithStart && now - selectTapStart < 600) {
+            h.onSearch?.();
+          }
+          selectTapStart = null;
+          selectTapUsedWithStart = false;
+        }
+
+        if (h.powerHoldEnabled) {
+          // START or HOTKEY+START held for 3.0s -> Power Menu; short tap (< 0.5s) -> Settings / Back
+          if (start) {
+            if (padPowerHoldStart === null) {
+              padPowerHoldStart = now;
+              padPowerHoldHadSelect = select;
+              padPowerHoldTriggered = false;
+            } else if (select) {
+              padPowerHoldHadSelect = true;
+            }
+          } else if (padPowerHoldStart !== null) {
+            const elapsed = now - padPowerHoldStart;
+            if (!padPowerHoldTriggered && elapsed < 500) {
+              if (padPowerHoldHadSelect) h.onBack?.();
+              else h.onOpenSettings?.();
+            }
+            padPowerHoldStart = null;
+            padPowerHoldHadSelect = false;
+            padPowerHoldTriggered = false;
+          }
+          prevActionState['hotkeyExit'] = select && start;
+          prevActionState['start'] = start && !select;
+        } else {
+          padPowerHoldStart = null;
+          padPowerHoldHadSelect = false;
+          padPowerHoldTriggered = false;
+          const hotkeyExit = select && start;
+          fireEdge('hotkeyExit', hotkeyExit, h.onBack);
+          fireEdge('start', start && !select, h.onOpenSettings);
+        }
+
         fireEdge('confirm', confirm, h.onConfirm);
         fireEdge('back', back, h.onBack);
         fireEdge('core', core, h.onCycleCore);
+        fireEdge('favorite', btnY, h.onToggleFavorite);
         fireEdge('rotate', rotate, h.onRotate);
-        fireEdge('start', start, h.onOpenSettings);
-        fireEdge('select', select || btnYFallback, h.onCycleTheme);
+        fireEdge('select', btnL1, h.onCycleTheme);
       }
+
+      // Unified 3.0s Power Hold tracker (Gamepad START/HOTKEY+START or Keyboard P)
+      if (h.powerHoldEnabled) {
+        const keyStart = !keyPowerHoldTriggeredRef.current ? keyPowerHoldStartRef.current : null;
+        const padStart = !padPowerHoldTriggered ? padPowerHoldStart : null;
+        const activeStart = padStart ?? keyStart;
+
+        if (activeStart !== null) {
+          const elapsed = now - activeStart;
+          if (elapsed >= 3000) {
+            if (padStart !== null) padPowerHoldTriggered = true;
+            if (keyStart !== null) keyPowerHoldTriggeredRef.current = true;
+            reportPowerProgress(h, null);
+            h.onPowerHoldTrigger?.();
+          } else if (elapsed >= 500) {
+            const pct = Math.round(Math.min(1, (elapsed - 500) / 2500) * 100) / 100;
+            reportPowerProgress(h, pct);
+          } else {
+            reportPowerProgress(h, null);
+          }
+        } else {
+          reportPowerProgress(h, null);
+        }
+      } else {
+        keyPowerHoldStartRef.current = null;
+        keyPowerHoldTriggeredRef.current = false;
+        reportPowerProgress(h, null);
+      }
+
       rafId = window.requestAnimationFrame(poll);
     };
 

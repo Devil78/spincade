@@ -6,12 +6,14 @@ interface BottomControlHintsProps {
   view: ScreenView;
   orientation: Orientation;
   themeName: string;
+  isCabinetMode?: boolean;
 }
 
 export const BottomControlHints: React.FC<BottomControlHintsProps> = ({
   view,
   orientation,
   themeName,
+  isCabinetMode = false,
 }) => {
   const { t } = useI18n();
   const isPortrait = orientation === 'portrait';
@@ -22,43 +24,61 @@ export const BottomControlHints: React.FC<BottomControlHintsProps> = ({
         {view === 'systems' && (
           <>
             <span className="hint-chip">
-              <span className="hint-key">{isPortrait ? '▲▼' : '◄►'}</span>
+              <span className="hint-key">JOYSTICK</span>
               <span>{t('hints.system')}</span>
             </span>
             {!isPortrait && (
               <span className="hint-chip">
-                <span className="hint-key">WHEEL</span>
+                <span className="hint-key">SPINNER</span>
                 <span>{t('hints.spinner')}</span>
               </span>
             )}
             <span className="hint-chip">
-              <span className="hint-key">ENTER</span>
+              <span className="hint-key">A</span>
               <span>{t('hints.open')}</span>
             </span>
+            {!isPortrait && (
+              <span className="hint-chip">
+                <span className="hint-key">START</span>
+                <span>Menu</span>
+              </span>
+            )}
           </>
         )}
 
         {view === 'games' && (
           <>
             <span className="hint-chip">
-              <span className="hint-key">▲▼</span>
+              <span className="hint-key">JOYSTICK</span>
               <span>{t('hints.clickwheel')}</span>
             </span>
             <span className="hint-chip">
-              <span className="hint-key">ENTER</span>
+              <span className="hint-key">◄►</span>
+              <span>A–Z</span>
+            </span>
+            <span className="hint-chip">
+              <span className="hint-key">SELECT</span>
+              <span>Cerca</span>
+            </span>
+            <span className="hint-chip">
+              <span className="hint-key">A</span>
               <span>{t('hints.launchRom')}</span>
-            </span>
-            <span className="hint-chip">
-              <span className="hint-key">C</span>
-              <span>{t('hints.cycleCore')}</span>
-            </span>
-            <span className="hint-chip">
-              <span className="hint-key">V</span>
-              <span>{t('hints.favorite')}</span>
             </span>
             {!isPortrait && (
               <span className="hint-chip">
-                <span className="hint-key">ESC</span>
+                <span className="hint-key">X</span>
+                <span>{t('hints.cycleCore')}</span>
+              </span>
+            )}
+            {!isPortrait && (
+              <span className="hint-chip">
+                <span className="hint-key">Y</span>
+                <span>{t('hints.favorite')}</span>
+              </span>
+            )}
+            {!isPortrait && (
+              <span className="hint-chip">
+                <span className="hint-key">B</span>
                 <span>{t('hints.systems')}</span>
               </span>
             )}
@@ -67,12 +87,14 @@ export const BottomControlHints: React.FC<BottomControlHintsProps> = ({
       </div>
 
       <div className="hint-group">
+        {isCabinetMode && (
+          <span className="hint-chip">
+            <span className="hint-key">R1</span>
+            <span>{isPortrait ? '0°' : 'TATE'}</span>
+          </span>
+        )}
         <span className="hint-chip">
-          <span className="hint-key">R</span>
-          <span>{isPortrait ? '0°' : 'TATE'}</span>
-        </span>
-        <span className="hint-chip">
-          <span className="hint-key">T</span>
+          <span className="hint-key">L1</span>
           <span>{isPortrait ? t('hints.theme') : themeName}</span>
         </span>
       </div>

@@ -662,13 +662,11 @@ export const OnScreenKeyboard: React.FC<OnScreenKeyboardProps> = ({
                 flexShrink: 0,
               }}
             >
-              <span>↑↓←→ / JOYSTICK: Muovi</span>
+              <span>JOYSTICK: Muovi</span>
               <span>•</span>
-              <span>INVIO / A: Inserisci</span>
+              <span>A: Inserisci</span>
               <span>•</span>
-              <span>ESC / B: Annulla</span>
-              <span>•</span>
-              <span>TASTIERA FISICA: Digita diretto</span>
+              <span>B: Annulla</span>
             </div>
           </motion.div>
         </motion.div>

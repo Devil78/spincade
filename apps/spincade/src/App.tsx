@@ -7,6 +7,8 @@ import { BrandFooter } from './components/BrandFooter';
 import { CabinetSimulator } from './components/CabinetSimulator';
 import { GameListView } from './components/GameListView';
 import { InGameOverlay } from './components/InGameOverlay';
+import { OnScreenKeyboard } from './components/OnScreenKeyboard';
+import { PowerMenuModal, ScreensaverVideoItem, StandbyOverlay } from './components/PowerMenuModal';
 import { RotationInterstitial } from './components/RotationInterstitial';
 import { SettingsModal } from './components/SettingsModal';
 import { SystemCarousel } from './components/SystemCarousel';
@@ -122,6 +124,11 @@ export const App: React.FC = () => {
   const [pi5Fullscreen, setPi5Fullscreen] = useState(false);
   const [muted, setMuted] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [powerMenuOpen, setPowerMenuOpen] = useState(false);
+  const [standbyActive, setStandbyActive] = useState(false);
+  const [powerHoldProgress, setPowerHoldProgress] = useState<number | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchOskOpen, setSearchOskOpen] = useState(false);
   const [booting, setBooting] = useState(() => loadSettings().bootAnimationEnabled);
   const [bootRunId, setBootRunId] = useState(0);
 
@@ -234,6 +241,19 @@ export const App: React.FC = () => {
     });
   }, [diskGames]);
 
+  const screensaverVideos = useMemo<ScreensaverVideoItem[]>(() => {
+    const list: ScreensaverVideoItem[] = [];
+    for (const sys of mergedSystems) {
+      if (sys.isSettingsPlatform) continue;
+      for (const g of sys.games) {
+        if (g.videoUrl) {
+          list.push({ game: g, systemName: sys.name });
+        }
+      }
+    }
+    return list;
+  }, [mergedSystems]);
+
   const favoriteIdSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
 
   // Dynamic ES-DE-style Custom Collections prepended before populated systems
@@ -334,6 +354,17 @@ export const App: React.FC = () => {
   const activeSystem: SystemEntry = carouselSystems[systemIdx] ?? carouselSystems[0];
   const currentThemeMeta = THEMES.find((tMeta) => tMeta.id === hardware.theme) ?? THEMES[0];
 
+  const filteredGames = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return activeSystem.games;
+    return activeSystem.games.filter(
+      (g) =>
+        g.title.toLowerCase().includes(q) ||
+        g.developer.toLowerCase().includes(q) ||
+        g.genre.toLowerCase().includes(q)
+    );
+  }, [activeSystem.games, searchQuery]);
+
   const clientPlatform = useMemo(
     () => detectClientPlatform(hardware.hostPlatform),
     [hardware.hostPlatform]
@@ -345,7 +376,7 @@ export const App: React.FC = () => {
     clientPlatform !== 'retrolab_pi5';
   const isDesktopFluid = !simulatorBezelEnabled || pi5Fullscreen;
 
-  // Keep systemIdx & gameIdx within bounds when collections or disk games change
+  // Keep systemIdx & gameIdx within bounds when collections, filters, or disk games change
   useEffect(() => {
     if (carouselSystems.length > 0 && systemIdx >= carouselSystems.length) {
       setSystemIdx(0);
@@ -353,10 +384,10 @@ export const App: React.FC = () => {
   }, [carouselSystems.length, systemIdx]);
 
   useEffect(() => {
-    if (activeSystem.games.length > 0 && gameIdx >= activeSystem.games.length) {
+    if (filteredGames.length > 0 && gameIdx >= filteredGames.length) {
       setGameIdx(0);
     }
-  }, [activeSystem.games.length, gameIdx]);
+  }, [filteredGames.length, gameIdx]);
 
   const handleToggleFavorite = useCallback((game: GameEntry) => {
     soundEngine.playThemeSwitch();
@@ -390,9 +421,14 @@ export const App: React.FC = () => {
     window.setTimeout(() => setCrtFlash(false), 460);
   }, []);
 
-  const flashSpinnerHud = useCallback((title: string) => {
-    const ch = title.trim().charAt(0).toUpperCase();
-    setSpinnerHudLetter(/[A-Z0-9]/.test(ch) ? ch : '#');
+  const flashSpinnerHud = useCallback((titleOrLetter: string, rawLetter = false) => {
+    const letter = rawLetter
+      ? titleOrLetter
+      : (() => {
+          const ch = titleOrLetter.trim().charAt(0).toUpperCase();
+          return /[A-Z]/.test(ch) ? ch : '#';
+        })();
+    setSpinnerHudLetter(letter);
     if (spinnerHudTimer.current !== null) {
       window.clearTimeout(spinnerHudTimer.current);
     }
@@ -559,9 +595,33 @@ export const App: React.FC = () => {
     setSettingsOpen(true);
   }, [rotationOverlay, booting, view]);
 
+  const handleOpenPowerMenu = useCallback(() => {
+    if (rotationOverlay || booting || view === 'ingame') return;
+    soundEngine.playSelect();
+    setPowerHoldProgress(null);
+    setPowerMenuOpen(true);
+  }, [rotationOverlay, booting, view]);
+
+  const handleEnterStandby = useCallback(() => {
+    setPowerMenuOpen(false);
+    setPowerHoldProgress(null);
+    soundEngine.fadeOutBgm(350);
+    setStandbyActive(true);
+  }, []);
+
+  const handleClearSearch = useCallback(() => {
+    soundEngine.playBack();
+    setSearchQuery('');
+    setGameIdx(0);
+  }, []);
+
   const handleReplayBoot = useCallback(() => {
     if (rotationOverlay) return;
     setSettingsOpen(false);
+    setPowerMenuOpen(false);
+    setStandbyActive(false);
+    setSearchOskOpen(false);
+    setSearchQuery('');
     setActiveGame(null);
     setView('systems');
     setBootRunId((id) => id + 1);
@@ -587,18 +647,59 @@ export const App: React.FC = () => {
 
   const moveGame = useCallback(
     (delta: number, velocity = 1, fromSpinner = false) => {
-      const len = activeSystem.games.length;
+      const len = filteredGames.length;
       if (len === 0) return;
+
+      let effectiveDelta = delta;
+      if (fromSpinner && len > 80) {
+        const step = velocity >= 2.6 ? 25 : velocity >= 1.2 ? 5 : 1;
+        effectiveDelta = Math.sign(delta) * step;
+      }
+
       soundEngine.playSpinnerTick(velocity);
       setGameIdx((prev) => {
-        const next = (prev + delta + len) % len;
+        const next = ((prev + effectiveDelta) % len + len) % len;
         if (fromSpinner) {
-          flashSpinnerHud(activeSystem.games[next].title);
+          flashSpinnerHud(filteredGames[next].title);
         }
         return next;
       });
     },
-    [activeSystem.games, flashSpinnerHud]
+    [filteredGames, flashSpinnerHud]
+  );
+
+  const jumpGameByLetter = useCallback(
+    (dir: -1 | 1) => {
+      const len = filteredGames.length;
+      if (len === 0) return;
+
+      const getBucket = (title: string): string => {
+        const ch = title.trim().charAt(0).toUpperCase();
+        return /[A-Z]/.test(ch) ? ch : '#';
+      };
+
+      const buckets: { letter: string; firstIndex: number }[] = [];
+      for (let i = 0; i < len; i++) {
+        const letter = getBucket(filteredGames[i].title);
+        if (buckets.length === 0 || buckets[buckets.length - 1].letter !== letter) {
+          buckets.push({ letter, firstIndex: i });
+        }
+      }
+      if (buckets.length === 0) return;
+
+      const currGame = filteredGames[gameIdx] ?? filteredGames[0];
+      const currLetter = getBucket(currGame.title);
+      const currBucketIdx = Math.max(
+        0,
+        buckets.findIndex((b) => b.letter === currLetter)
+      );
+      const nextBucket = buckets[(currBucketIdx + dir + buckets.length) % buckets.length];
+
+      soundEngine.playSpinnerTick(1.4);
+      setGameIdx(nextBucket.firstIndex);
+      flashSpinnerHud(nextBucket.letter, true);
+    },
+    [filteredGames, gameIdx, flashSpinnerHud]
   );
 
   const openSelectedSystem = useCallback(
@@ -610,20 +711,42 @@ export const App: React.FC = () => {
         setSettingsOpen(true);
         return;
       }
+      setSearchQuery('');
+      setSearchOskOpen(false);
       setGameIdx(0);
       setView('games');
     },
     [carouselSystems]
   );
 
+  const powerHoldAllowed =
+    (view === 'systems' || view === 'games') &&
+    !rotationOverlay &&
+    !booting &&
+    !settingsOpen &&
+    !powerMenuOpen &&
+    !standbyActive &&
+    !searchOskOpen;
+
   // Unified Keyboard + Gamepad + Optical Spinner Input
   useArcadeInput({
-    disabled: rotationOverlay || booting || settingsOpen,
+    disabled:
+      rotationOverlay ||
+      booting ||
+      settingsOpen ||
+      powerMenuOpen ||
+      standbyActive ||
+      searchOskOpen,
+    powerHoldEnabled: powerHoldAllowed,
+    onPowerHoldProgress: setPowerHoldProgress,
+    onPowerHoldTrigger: handleOpenPowerMenu,
     onLeft: () => {
       if (view === 'systems') moveSystem(-1);
+      else if (view === 'games') jumpGameByLetter(-1);
     },
     onRight: () => {
       if (view === 'systems') moveSystem(1);
+      else if (view === 'games') jumpGameByLetter(1);
     },
     onUp: () => {
       if (view === 'systems' && orientation === 'portrait') moveSystem(-1);
@@ -640,15 +763,25 @@ export const App: React.FC = () => {
     onConfirm: () => {
       if (view === 'systems') openSelectedSystem(activeSystem);
       else if (view === 'games') {
-        const g = activeSystem.games[gameIdx];
+        const g = filteredGames[gameIdx];
         if (g) handleLaunchGame(g);
       }
     },
     onBack: () => {
       if (view === 'ingame') handleExitGame();
       else if (view === 'games') {
-        soundEngine.playBack();
-        setView('systems');
+        if (searchQuery.trim().length > 0) {
+          handleClearSearch();
+        } else {
+          soundEngine.playBack();
+          setView('systems');
+        }
+      }
+    },
+    onSearch: () => {
+      if (view === 'games') {
+        soundEngine.playSelect();
+        setSearchOskOpen(true);
       }
     },
     onRotate: handleRotateToggle,
@@ -660,13 +793,13 @@ export const App: React.FC = () => {
     onOpenSettings: handleOpenSettings,
     onCycleCore: () => {
       if (view === 'games') {
-        const g = activeSystem.games[gameIdx];
+        const g = filteredGames[gameIdx];
         if (g) handleCycleGameCore(g);
       }
     },
     onToggleFavorite: () => {
       if (view === 'games') {
-        const g = activeSystem.games[gameIdx];
+        const g = filteredGames[gameIdx];
         if (g) handleToggleFavorite(g);
       }
     },
@@ -711,6 +844,7 @@ export const App: React.FC = () => {
             breadcrumb={view === 'games' ? activeSystem.name.toUpperCase() : t('app.systemCarousel')}
             showCabinetSimToggle={simulatorBezelEnabled && pi5Fullscreen}
             onToggleCabinetSim={() => setPi5Fullscreen((f) => !f)}
+            onOpenPowerMenu={handleOpenPowerMenu}
           />
         )}
 
@@ -750,12 +884,22 @@ export const App: React.FC = () => {
             >
               <GameListView
                 system={activeSystem}
+                games={filteredGames}
+                totalGamesCount={activeSystem.games.length}
+                searchQuery={searchQuery}
                 selectedIndex={gameIdx}
                 orientation={orientation}
                 desktopFluid={isDesktopFluid}
                 preferredArtwork={settings.preferredArtwork}
                 videoPreviewEnabled={settings.videoPreviewEnabled}
-                videoSuspended={settingsOpen || rotationOverlay || booting}
+                videoSuspended={
+                  settingsOpen ||
+                  rotationOverlay ||
+                  booting ||
+                  powerMenuOpen ||
+                  standbyActive ||
+                  searchOskOpen
+                }
                 muted={muted}
                 spinnerHudLetter={spinnerHudLetter}
                 gameCoreOverrides={gameCoreOverrides}
@@ -767,9 +911,18 @@ export const App: React.FC = () => {
                 onCycleCore={handleCycleGameCore}
                 onToggleFavorite={handleToggleFavorite}
                 onLaunchGame={handleLaunchGame}
+                onOpenSearch={() => {
+                  soundEngine.playSelect();
+                  setSearchOskOpen(true);
+                }}
+                onClearSearch={handleClearSearch}
                 onBack={() => {
-                  soundEngine.playBack();
-                  setView('systems');
+                  if (searchQuery.trim().length > 0) {
+                    handleClearSearch();
+                  } else {
+                    soundEngine.playBack();
+                    setView('systems');
+                  }
                 }}
               />
             </motion.div>
@@ -781,6 +934,7 @@ export const App: React.FC = () => {
             view={view}
             orientation={orientation}
             themeName={currentThemeMeta.name}
+            isCabinetMode={isCabinetMode}
           />
         )}
 
@@ -817,6 +971,110 @@ export const App: React.FC = () => {
           onRotateToggle={handleRotateToggle}
           onUpdateSettings={updateSettings}
           onCatalogRefresh={refreshDiskGames}
+          onOpenPowerMenu={handleOpenPowerMenu}
+        />
+
+        {/* 3.0s Hold Progress Pill for Quick Power Menu */}
+        <AnimatePresence>
+          {powerHoldProgress !== null && (
+            <motion.div
+              key="power-hold-pill"
+              initial={{ opacity: 0, y: 12, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.94 }}
+              transition={{ duration: 0.14 }}
+              style={{
+                position: 'absolute',
+                left: '50%',
+                bottom: 54,
+                transform: 'translateX(-50%)',
+                zIndex: 70,
+                minWidth: 260,
+                maxWidth: '90%',
+                padding: '9px 14px',
+                borderRadius: 999,
+                background: 'var(--bg-panel-strong)',
+                border: '1.5px solid var(--accent-primary)',
+                boxShadow: '0 14px 36px rgba(0, 0, 0, 0.72), var(--glow-primary)',
+                backdropFilter: 'blur(12px)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+                pointerEvents: 'none',
+              }}
+            >
+              <div
+                className="font-mono"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  fontSize: 9.5,
+                  fontWeight: 900,
+                  letterSpacing: '0.09em',
+                  color: 'var(--text-primary)',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <span>TIENI PREMUTO • MENU ALIMENTAZIONE</span>
+                <span style={{ color: 'var(--accent-primary)' }}>
+                  {Math.round(powerHoldProgress * 100)}%
+                </span>
+              </div>
+              <div
+                style={{
+                  width: '100%',
+                  height: 4,
+                  borderRadius: 999,
+                  background: 'var(--border-subtle)',
+                  overflow: 'hidden',
+                }}
+              >
+                <div
+                  style={{
+                    width: `${Math.round(powerHoldProgress * 100)}%`,
+                    height: '100%',
+                    borderRadius: 999,
+                    background: 'var(--accent-primary)',
+                    boxShadow: 'var(--glow-primary)',
+                    transition: 'width 0.04s linear',
+                  }}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Quick Game Search On-Screen Keyboard */}
+        <OnScreenKeyboard
+          open={searchOskOpen}
+          title={`Cerca in ${activeSystem.name}`}
+          initialValue={searchQuery}
+          onConfirm={(val) => {
+            setSearchQuery(val.trim());
+            setGameIdx(0);
+            setSearchOskOpen(false);
+          }}
+          onCancel={() => setSearchOskOpen(false)}
+        />
+
+        {/* Quick Power Menu Modal */}
+        <PowerMenuModal
+          open={powerMenuOpen}
+          clientPlatform={clientPlatform}
+          orientation={orientation}
+          onClose={() => setPowerMenuOpen(false)}
+          onEnterStandby={handleEnterStandby}
+        />
+
+        {/* Standby / Attract-Mode Video Screensaver Overlay */}
+        <StandbyOverlay
+          active={standbyActive}
+          clientPlatform={clientPlatform}
+          videoGames={screensaverVideos}
+          muted={muted}
+          onWake={() => setStandbyActive(false)}
         />
 
         <RotationInterstitial

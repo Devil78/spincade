@@ -40,9 +40,12 @@ def normalize_system_id(system: str) -> str:
     return SYSTEM_ALIASES.get(key, key)
 
 
-_HOMEBREW_METADATA_PATH = Path(__file__).resolve().parent / "homebrew_metadata.json"
+import sys
+
+_BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+_HOMEBREW_METADATA_PATH = _BUNDLE_DIR / "homebrew_metadata.json"
 _HOMEBREW_METADATA_CACHE: Optional[Dict[str, Any]] = None
-_VERTICAL_ARCADE_PATH = Path(__file__).resolve().parent / "vertical_arcade_roms.json"
+_VERTICAL_ARCADE_PATH = _BUNDLE_DIR / "vertical_arcade_roms.json"
 try:
     VERTICAL_ARCADE_ROMS: set[str] = (
         set(json.loads(_VERTICAL_ARCADE_PATH.read_text(encoding="utf-8")))
@@ -736,6 +739,43 @@ class GamelistManager:
             }
         return parsed
 
+    @staticmethod
+    def _load_skraper_media_dir(folder: Path) -> Dict[str, Dict[str, Path]]:
+        """
+        Indicizza direttamente la cartella `media/` generata da Skraper
+        (boxes/images/wheels/videos) rimuovendo l'hash MD5 finale dal nome file,
+        così i media vengono agganciati anche se `gamelist.xml` è incompleto o assente.
+        """
+        media_root = folder / "media"
+        if not media_root.is_dir():
+            return {}
+        md5_suffix = re.compile(r"\s+[0-9a-fA-F]{32}$")
+        subdir_roles = [
+            (("boxes", "box2dfront", "covers"), "boxart_file"),
+            (("images", "screenshots"), "snap_file"),
+            (("wheels", "wheel", "marquees"), "wheel_file"),
+            (("videos",), "video_file"),
+        ]
+        result: Dict[str, Dict[str, Path]] = {}
+        for sub_names, role_key in subdir_roles:
+            for sub in sub_names:
+                sub_dir = media_root / sub
+                if not sub_dir.is_dir():
+                    continue
+                try:
+                    for item in os.scandir(sub_dir):
+                        if not item.is_file():
+                            continue
+                        p = Path(item.path)
+                        stem_clean = md5_suffix.sub("", p.stem).strip().lower()
+                        if not stem_clean:
+                            continue
+                        slot = result.setdefault(stem_clean, {})
+                        slot.setdefault(role_key, p.resolve())
+                except OSError:
+                    continue
+        return result
+
     def _apply_skraper_entry(self, game: Dict[str, Any], sys_id: str, skr: Dict[str, Any]) -> bool:
         """Applica i metadati e importa i media locali trovati nel gamelist.xml di Skraper."""
         changed = False
@@ -937,6 +977,7 @@ class GamelistManager:
                                         folder_files.append(sub2)
 
                 skraper_map = self._load_skraper_gamelist(folder)
+                skraper_media_map = self._load_skraper_media_dir(folder)
                 # Smart CD multi-track filter: if .cue/.chd/.gdi/.m3u exist, skip raw .bin tracks
                 has_cd_descriptor = sys_id in self.CD_SYSTEMS and any(
                     p.suffix.lower() in {".cue", ".chd", ".gdi", ".m3u"} for p in folder_files
@@ -968,6 +1009,18 @@ class GamelistManager:
                         or (sys_id == "arcade" and entry.stem.lower() in VERTICAL_ARCADE_ROMS)
                     )
 
+                    def _merged_skraper(fname_key: str, stem_key: str) -> Optional[Dict[str, Any]]:
+                        xml_e = skraper_map.get(fname_key)
+                        dir_e = skraper_media_map.get(stem_key)
+                        if not xml_e and not dir_e:
+                            return None
+                        merged: Dict[str, Any] = dict(xml_e) if xml_e else {}
+                        if dir_e:
+                            for rk in ("boxart_file", "snap_file", "wheel_file", "video_file"):
+                                if not merged.get(rk) and dir_e.get(rk):
+                                    merged[rk] = dir_e[rk]
+                        return merged
+
                     existing_game = existing_by_path.get(norm_path) or existing_by_sys_file.get(sys_file_key)
                     if existing_game is not None:
                         if existing_game.get("rom_path") != abs_path or existing_game.get("playable") is not True:
@@ -980,7 +1033,7 @@ class GamelistManager:
                             if existing_game.get("orientation") in (None, "", "auto", "horizontal"):
                                 existing_game["orientation"] = "vertical_90"
                             changed = True
-                        skr_entry = skraper_map.get(fname_lower)
+                        skr_entry = _merged_skraper(fname_lower, entry.stem.lower())
                         if skr_entry and self._apply_skraper_entry(existing_game, sys_id, skr_entry):
                             changed = True
                         continue
@@ -1020,7 +1073,7 @@ class GamelistManager:
                         "description": f"ROM rilevata in {root.name}/{folder.name} ({entry.name}).",
                     }
                     apply_homebrew_metadata(new_game, lang=lang, overwrite=True)
-                    skr_entry = skraper_map.get(fname_lower)
+                    skr_entry = _merged_skraper(fname_lower, entry.stem.lower())
                     if skr_entry:
                         self._apply_skraper_entry(new_game, sys_id, skr_entry)
                     self._games.insert(0, new_game)

@@ -12,8 +12,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
+import shutil
+import subprocess
+import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Callable, Dict, List, Optional, Set
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -28,10 +32,16 @@ from retroarch_manager import RetroArchManager, VALID_LANGUAGES, VALID_SHADERS
 from scraper import RealScraperEngine
 from updater import APP_VERSION, BUILTIN_THEME_IDS, UpdaterAndThemeStore
 
-BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
+BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+if os.environ.get("SPINCADE_DATA_DIR"):
+    DATA_DIR = Path(os.environ["SPINCADE_DATA_DIR"])
+elif getattr(sys, "frozen", False):
+    DATA_DIR = Path(sys.executable).resolve().parent / "data"
+else:
+    DATA_DIR = Path(__file__).resolve().parent / "data"
 MEDIA_DIR = DATA_DIR / "media"
 STATIC_DIR = BASE_DIR / "static"
+SPINCADE_DIST_DIR = Path(os.environ.get("SPINCADE_DIST_DIR", str(BASE_DIR / "spincade_dist")))
 
 VALID_THEMES = set(BUILTIN_THEME_IDS)
 
@@ -111,6 +121,20 @@ class AudioUpdateRequest(BaseModel):
     volume: Optional[int] = Field(None, ge=0, le=100)
     muted: Optional[bool] = None
     output_sink: Optional[str] = None
+
+
+VALID_POWER_ACTIONS = {"shutdown", "reboot", "standby", "wake", "exit_app", "restart_ui"}
+
+
+class PowerActionRequest(BaseModel):
+    action: str = Field(
+        ...,
+        description="Azione di alimentazione: shutdown | reboot | standby | wake | exit_app | restart_ui",
+    )
+    confirm: bool = Field(
+        False,
+        description="Conferma esplicita richiesta su Windows per shutdown/reboot",
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -200,6 +224,7 @@ class RetroLabState:
         }
 
         self._active_tasks: Set[asyncio.Task[Any]] = set()
+        self.desktop_exit_hook: Optional[Callable[[], None]] = None
 
     def track_task(self, coro: Any) -> asyncio.Task[Any]:
         task = asyncio.create_task(coro)
@@ -805,6 +830,118 @@ async def api_update_audio(req: AudioUpdateRequest) -> Dict[str, Any]:
     return state.audio
 
 
+def _spawn_detached_cmd(cmd: List[str]) -> None:
+    """Avvia un comando di sistema in modo non bloccante ignorando eventuali errori."""
+    try:
+        subprocess.Popen(
+            cmd,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except Exception:
+        pass
+
+
+@app.post("/api/v1/system/power")
+async def api_system_power(req: PowerActionRequest) -> Dict[str, Any]:
+    action = req.action.strip().lower()
+    if action not in VALID_POWER_ACTIONS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Azione power non valida: '{req.action}'. Valide: {sorted(VALID_POWER_ACTIONS)}",
+        )
+
+    host_info = state.detect_host_platform()
+    is_linux = sys.platform.startswith("linux")
+    is_windows = sys.platform == "win32"
+    is_pi5 = bool(host_info.get("is_pi5_cabinet"))
+
+    if action == "standby":
+        if is_pi5 and shutil.which("wlr-randr"):
+            _spawn_detached_cmd(["wlr-randr", "--output", "DSI-1", "--off"])
+        await state.ws_hub.broadcast({"type": "power_event", "action": "standby"})
+        return {"ok": True, "action": "standby", "message": "Standby attivo"}
+
+    if action == "wake":
+        if is_pi5 and shutil.which("wlr-randr"):
+            _spawn_detached_cmd(["wlr-randr", "--output", "DSI-1", "--on"])
+        await state.ws_hub.broadcast({"type": "power_event", "action": "wake"})
+        return {"ok": True, "action": "wake", "message": "Schermo riattivato"}
+
+    if action == "restart_ui":
+        await state.ws_hub.broadcast({"type": "power_event", "action": "restart_ui"})
+        return {"ok": True, "action": "restart_ui"}
+
+    if action == "exit_app":
+        await state.ws_hub.broadcast({"type": "power_event", "action": "exit_app"})
+        if getattr(sys, "frozen", False):
+            async def _delayed_exit() -> None:
+                await asyncio.sleep(0.35)
+                if state.desktop_exit_hook is not None:
+                    try:
+                        state.desktop_exit_hook()
+                    except Exception:
+                        pass
+                os._exit(0)
+
+            state.track_task(_delayed_exit())
+        return {"ok": True, "action": "exit_app"}
+
+    # Azioni "shutdown" e "reboot"
+    if is_linux:
+        if state.driver.angle > 5:
+            await state.driver.rotate_to(
+                0,
+                on_progress=state.ws_hub.broadcast,
+                on_complete=state.ws_hub.broadcast,
+            )
+        cmd = ["sudo", "-n", "shutdown", "-h", "now"] if action == "shutdown" else ["sudo", "-n", "reboot"]
+
+        async def _delayed_linux_power() -> None:
+            await asyncio.sleep(0.5)
+            _spawn_detached_cmd(cmd)
+
+        state.track_task(_delayed_linux_power())
+        await state.ws_hub.broadcast({"type": "power_event", "action": action})
+        return {
+            "ok": True,
+            "action": action,
+            "executed": True,
+            "message": "Spegnimento del sistema avviato" if action == "shutdown" else "Riavvio del sistema avviato",
+        }
+
+    if is_windows:
+        if not req.confirm:
+            return {
+                "ok": False,
+                "action": action,
+                "executed": False,
+                "requires_confirm": True,
+                "message": "Conferma esplicita richiesta (confirm=true) per eseguire l'azione su Windows",
+            }
+        cmd = ["shutdown", "/s", "/t", "3"] if action == "shutdown" else ["shutdown", "/r", "/t", "3"]
+
+        async def _delayed_windows_power() -> None:
+            await asyncio.sleep(0.5)
+            _spawn_detached_cmd(cmd)
+
+        state.track_task(_delayed_windows_power())
+        await state.ws_hub.broadcast({"type": "power_event", "action": action})
+        return {
+            "ok": True,
+            "action": action,
+            "executed": True,
+            "message": "Spegnimento Windows programmato (3s)" if action == "shutdown" else "Riavvio Windows programmato (3s)",
+        }
+
+    return {
+        "ok": True,
+        "action": action,
+        "executed": False,
+        "message": f"Azione '{action}' non eseguita su piattaforma '{host_info.get('host_platform')}'",
+    }
+
+
 # ---------------------------------------------------------------------------
 # Static Web Companion SPA
 # ---------------------------------------------------------------------------
@@ -814,9 +951,28 @@ MEDIA_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/media", StaticFiles(directory=str(MEDIA_DIR)), name="media")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
+# Se è presente il bundle Desktop di SpinCade (es. dentro SpinCade.exe), serviamo
+# direttamente la UI SpinCade su `/` e spostiamo la Web Companion su `/companion`.
+_HAS_SPINCADE_SPA = (SPINCADE_DIST_DIR / "index.html").is_file()
+if _HAS_SPINCADE_SPA:
+    for _sub in ("assets", "music", "branding"):
+        _sub_dir = SPINCADE_DIST_DIR / _sub
+        if _sub_dir.is_dir():
+            app.mount(f"/{_sub}", StaticFiles(directory=str(_sub_dir)), name=f"spincade_{_sub}")
+
+
+@app.get("/companion", include_in_schema=False)
+async def serve_companion_page() -> FileResponse:
+    index_file = STATIC_DIR / "index.html"
+    if not index_file.exists():
+        raise HTTPException(status_code=404, detail="Companion UI non trovata")
+    return FileResponse(str(index_file))
+
 
 @app.get("/", include_in_schema=False)
-async def serve_companion_spa() -> FileResponse:
+async def serve_root_spa() -> FileResponse:
+    if _HAS_SPINCADE_SPA:
+        return FileResponse(str(SPINCADE_DIST_DIR / "index.html"))
     index_file = STATIC_DIR / "index.html"
     if not index_file.exists():
         raise HTTPException(status_code=404, detail="Companion UI non trovata")

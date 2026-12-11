@@ -17,6 +17,7 @@ import {
   Monitor,
   Music,
   Palette,
+  Power,
   RefreshCw,
   RotateCcw,
   RotateCw,
@@ -197,9 +198,9 @@ const WIZARD_STEPS: { id: InputActionId; label: string; symbol: string }[] = [
   { id: 'confirm', label: 'CONFIRM (A)', symbol: 'A' },
   { id: 'back', label: 'BACK (B)', symbol: 'B' },
   { id: 'core', label: 'CORE (X)', symbol: 'X' },
-  { id: 'rotate', label: 'ROTATE', symbol: '↻' },
+  { id: 'rotate', label: 'ROTATE (R1)', symbol: 'R1' },
   { id: 'start', label: 'START', symbol: 'ST' },
-  { id: 'select', label: 'SELECT', symbol: 'SL' },
+  { id: 'select', label: 'SELECT / HOTKEY (COIN)', symbol: 'HK' },
 ];
 
 interface LiveGamepadInfo {
@@ -232,6 +233,7 @@ interface SettingsModalProps {
   onRotateToggle: () => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onCatalogRefresh?: () => void;
+  onOpenPowerMenu?: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -251,6 +253,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onRotateToggle,
   onUpdateSettings,
   onCatalogRefresh,
+  onOpenPowerMenu,
 }) => {
   const { lang, setLang, t } = useI18n();
   const isPortrait = orientation === 'portrait';
@@ -869,7 +872,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const getSectionItemCount = useCallback((): number => {
     switch (activeTab) {
       case 'general':
-        return 4; // lang, bootAnim, customCollections, showEmptySystems
+        return 5; // lang, bootAnim, customCollections, showEmptySystems, powerMenu
       case 'hardware':
         return hasSimToggle ? 3 : 2; // (simToggle), smartStay, rotateNow
       case 'controller':
@@ -1077,6 +1080,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       } else if (itemIdx === 3) {
         soundEngine.playSpinnerTick(1.2);
         onUpdateSettings({ showEmptySystems: !settings.showEmptySystems });
+      } else if (itemIdx === 4) {
+        soundEngine.playSelect();
+        onClose();
+        onOpenPowerMenu?.();
       }
     } else if (activeTab === 'hardware') {
       if (itemIdx === hwSimIdx) {
@@ -1196,6 +1203,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     handleStartScraper,
     runUpdateCheck,
     handleDownloadUpdate,
+    onClose,
+    onOpenPowerMenu,
   ]);
 
   // 100% Zero-Mouse 2-Zone Arcade Navigation
@@ -1680,6 +1689,51 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           {isContentFocused(3) && focusBadge('arrows')}
                           <button type="button" style={togglePill(settings.showEmptySystems)}>
                             {settings.showEmptySystems ? 'ON' : 'OFF'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* 4. Alimentazione / Esci */}
+                      <div
+                        ref={registerItemRef(4)}
+                        onClick={() => {
+                          setFocusZone('content');
+                          setItemIdx(4);
+                          soundEngine.playSelect();
+                          onClose();
+                          onOpenPowerMenu?.();
+                        }}
+                        style={{ ...rowStyle(isContentFocused(4)), cursor: 'pointer' }}
+                      >
+                        <div>
+                          <div style={{ fontSize: 13, fontWeight: 800 }}>
+                            Alimentazione / Esci
+                          </div>
+                          <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+                            Standby, riavvio o spegnimento sicuro ({clientPlatform === 'retrolab_pi5' ? 'RetroLab OS' : 'SpinCade'}).
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
+                          {isContentFocused(4) && focusBadge('enter')}
+                          <button
+                            type="button"
+                            className="font-mono"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 5,
+                              padding: '5px 10px',
+                              borderRadius: 8,
+                              border: '1px solid var(--accent-primary)',
+                              background: 'var(--bg-panel-strong)',
+                              color: 'var(--accent-primary)',
+                              fontSize: 10.5,
+                              fontWeight: 800,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <Power size={12} />
+                            <span>Apri</span>
                           </button>
                         </div>
                       </div>

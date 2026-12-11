@@ -2184,7 +2184,7 @@ export const SYSTEMS: SystemEntry[] = [
     tagline: 'Impostazioni Sistema, RetroArch, Temi, BIOS & Aggiornamenti',
     accentColor: '#00f0ff',
     secondaryColor: '#ff2a85',
-    coreDefault: 'RetroLab OS v0.3.0',
+    coreDefault: 'RetroLab OS v0.3.5',
     availableCores: [],
     isSettingsPlatform: true,
     games: [],

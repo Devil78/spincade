@@ -1,7 +1,13 @@
 import { HardwareState, ScrapeProgressEvent, TargetAngle, ThemeId } from '../types';
 import { soundEngine } from '../audio/soundEngine';
 
-const WS_URL = 'ws://127.0.0.1:8080/ws';
+const WS_URL =
+  typeof window !== 'undefined' &&
+  window.location.protocol.startsWith('http') &&
+  window.location.port !== '5173' &&
+  window.location.port !== '4173'
+    ? `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws`
+    : 'ws://127.0.0.1:8080/ws';
 const ROTATION_DURATION_MS = 1800;
 
 type Listener = (state: HardwareState) => void;

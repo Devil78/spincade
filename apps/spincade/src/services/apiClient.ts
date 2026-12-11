@@ -14,7 +14,13 @@ import {
   UpdateCheckResult,
 } from '../types';
 
-const API_BASE = 'http://127.0.0.1:8080';
+const API_BASE =
+  typeof window !== 'undefined' &&
+  window.location.protocol.startsWith('http') &&
+  window.location.port !== '5173' &&
+  window.location.port !== '4173'
+    ? window.location.origin
+    : 'http://127.0.0.1:8080';
 
 async function fetchJsonWithTimeout<T>(path: string, init?: RequestInit, timeoutMs = 1800): Promise<T> {
   const controller = new AbortController();
@@ -820,5 +826,36 @@ export async function saveScraperCredentials(
     return true;
   } catch {
     return false;
+  }
+}
+
+export type PowerAction = 'standby' | 'wake' | 'restart_ui' | 'exit_app' | 'shutdown' | 'reboot';
+
+export async function triggerPowerAction(
+  action: PowerAction,
+  confirm = false
+): Promise<{ ok: boolean; message?: string }> {
+  try {
+    const raw = await fetchJsonWithTimeout<unknown>(
+      '/api/v1/system/power',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, confirm }),
+      },
+      2500
+    );
+    const obj = asRecord(raw);
+    const ok = typeof obj?.ok === 'boolean' ? obj.ok : true;
+    const message =
+      (typeof obj?.message === 'string' && obj.message) ||
+      (typeof obj?.detail === 'string' && obj.detail) ||
+      undefined;
+    return { ok, message };
+  } catch {
+    return {
+      ok: false,
+      message: 'Backend RetroLab OS non raggiungibile.',
+    };
   }
 }
