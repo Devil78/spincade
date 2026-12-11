@@ -17,8 +17,8 @@ Componenti già in laboratorio da integrare nel cabinet e negli schemi di cablag
 | **Storage HAT** | **Pimoroni NVMe Base** | PCB `85×56 mm`, fori M2.5 `58×49 mm`, distanziali `7 mm`, cavo FFC PCIe incluso *(verificare se già in possesso di SSD NVMe M.2 2230/2242/2280; altrimenti aggiungere ~25–35 €)* | 1 |
 | **Cooling CPU** | **Raspberry Pi 5 Active Cooler** | Collegato al connettore PWM dedicato sulla scheda Pi 5 (non occupa GPIO sull'header 40-pin) | 1 |
 | **Display** | **Display 7" IPS DSI `800×480`** | Driver-free (compatibile Raspberry Pi OS), ingombro `~165×102×12.3 mm`, ingresso MIPI DSI 15-pin passo 1.0mm | 1 |
-| **Controlli P1** | **Joystick Bat-Top + Pulsanti Americani Concavi 28mm** | Acquistati da **OmiRetro**. **Nota critica cablaggio:** i microswitch standard americani/Happ montano linguette **Faston 4.8 mm** (non 2.8 mm come i Sanwa) | 1 set |
-| **Fabbricazione** | **Stampanti 3D + Laser 40W** | Per staffe motore, pulegge/supporto cuscinetto, staffa display 7", scocca cabinet e pannelli | — |
+| **Controlli P1** | **Joystick Eurojoystick + Pulsanti Concavi 28mm — Industrias Lorenzo (IL, serie PSL-L)** | Prodotti in Spagna da **Industrias Lorenzo** (acquistati da OmiRetro), qualità arcade professionale. **Nota cablaggio:** i microswitch montano linguette **Faston 4.8 mm** (non 2.8 mm). | 1 set |
+| **Fabbricazione** | **Bambu Lab H2D + Bambu Lab P1S Combo AMS** | Stampa 3D 100% modulare del case curvo Astro City (H2D) + meccanica rotante e logo SpinCade multicolore AMS (P1S Combo) | — |
 
 ---
 
@@ -105,6 +105,7 @@ Componenti già in laboratorio da integrare nel cabinet e negli schemi di cablag
 | 7.4 | **Morsetti a Leva `WAGO 221-415` (5 vie)** | Perfetti per realizzare il nodo **Star-GND** (massa a stella) e la distribuzione pulita `12V` e `5.1V` senza giunzioni volanti. | 6 – 10 pz | 6 – 9 € | `WAGO 221-415 morsetti 5 vie` |
 | 7.5 | **Basetta Millefori Doppia Faccia (5×7 cm / 7×9 cm) + Connettore Header 40-pin Femmina** | Per montare in modo ordinato i 2× MCP23017, la rete ESD della DB15, i pull-up e i condensatori di filtro. | 1 kit | 5 – 8 € | `PCB millefori doppia faccia 5x7 7x9` + `pin header 2.54mm` |
 | 7.6 | **Cavo USB-C Maschio con Fili Sciolti 18 AWG (per alimentare il Pi 5 dal Buck)** | **Consigliato** per alimentare il Pi 5 dalla porta USB-C (mantenendo la protezione interna dell'ingresso USB-C) con cavi corti e spessi 18 AWG dal Buck 5.1V. | 1 | 4 – 6 € | `cavo pigtail USB-C maschio 5A 18AWG 2 pin` |
+| 7.7 | **Kit Inserti Filettati Ottone a Caldo (M2.5 / M3 / M4) + Bulloneria Inox** | **Per case 100% 3D senza colla:** servono `4× M2.5`, `26× M3` (sede `Ø 4.2 mm`) e `12× M4` (sede `Ø 5.6 mm`) + viti testa cilindrica/svasata M2.5, M3 (8–12 mm), M4 (12–16 mm). | 1 kit | 10 – 15 € | `ruthex heat set threaded inserts M2.5 M3 M4` / `kit inserti ottone a caldo stampa 3D` |
 
 ---
 

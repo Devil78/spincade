@@ -1,0 +1,306 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620">
+  <defs>
+    <pattern id="grid-minor" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.5"/>
+    </pattern>
+    <pattern id="grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#grid-minor)"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>
+    </pattern>
+    <pattern id="hatch-section" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#1d4ed8" stroke-width="1.0" opacity="0.35"/>
+    </pattern>
+    <pattern id="hatch-bearing" width="5" height="5" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="#475569" stroke-width="1.2" opacity="0.55"/>
+    </pattern>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 700; fill: #1e293b; font-size: 12px; }
+      .label { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 600; fill: #0f172a; font-size: 10px; }
+      .label-sm { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 500; fill: #334155; font-size: 9px; }
+      .dim { font-family: 'Consolas', 'Courier New', monospace; font-weight: 700; fill: #dc2626; font-size: 10px; }
+      .dim-blue { font-family: 'Consolas', 'Courier New', monospace; font-weight: 700; fill: #1d4ed8; font-size: 10px; }
+      .dim-mag { font-family: 'Consolas', 'Courier New', monospace; font-weight: 700; fill: #db2777; font-size: 10px; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; fill: #0f172a; font-size: 9.5px; }
+      .cut { fill: none; stroke: #0f172a; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+      .cut-thin { fill: none; stroke: #0f172a; stroke-width: 0.9; stroke-linejoin: round; }
+      .part3d { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 1.4; stroke-linejoin: round; }
+      .part3d-line { fill: none; stroke: #1d4ed8; stroke-width: 1.2; stroke-linejoin: round; }
+      .axis { fill: none; stroke: #dc2626; stroke-width: 0.8; stroke-dasharray: 8,3,2,3; }
+      .dim-line { fill: none; stroke: #dc2626; stroke-width: 0.9; }
+      .ext-line { fill: none; stroke: #dc2626; stroke-width: 0.6; opacity: 0.75; }
+      .dashed-blue { fill: none; stroke: #1d4ed8; stroke-width: 1.0; stroke-dasharray: 4,3; }
+      .callout-line { fill: none; stroke: #334155; stroke-width: 0.85; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="620" fill="#ffffff"/>
+  <rect x="12" y="12" width="1076" height="596" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+  <rect x="16" y="16" width="1068" height="588" fill="none" stroke="#0f172a" stroke-width="0.6"/>
+  <rect x="16" y="16" width="1068" height="32" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="28" y="37" class="title" font-size="14">TAVOLA 02 — COMPONENTI 3D (PETG / ASA — BAMBU LAB P1S/H2D)</text>
+<g transform="translate(665,25)">
+  <line x1="0" y1="6" x2="16" y2="6" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="20" y="9.5" class="label-sm">Contorno 3D</text>
+  <line x1="91.2" y1="6" x2="107.2" y2="6" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,2"/>
+  <text x="111.2" y="9.5" class="label-sm">Quote / Assi</text>
+  <line x1="187.60000000000002" y1="6" x2="203.60000000000002" y2="6" stroke="#0f172a" stroke-width="2" stroke-dasharray="4,2"/>
+  <text x="207.60000000000002" y="9.5" class="label-sm">Ingombro PCB/Motore</text>
+</g>
+  <rect x="24" y="54" width="520" height="240" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="24" y="54" width="520" height="240" fill="url(#grid-major)" opacity="0.35"/>
+  <text x="34" y="72" class="subtitle">(P01) display_cradle — Culla Rotante Display 7&quot; (PETG / PETG-CF)</text>
+  <line x1="104.4" y1="182.0" x2="295.6" y2="182.0" class="axis"/>
+  <line x1="200.0" y1="90.4" x2="200.0" y2="273.6" class="axis"/>
+  <circle cx="200.0" cy="182.0" r="81.6" class="part3d"/>
+  <rect x="121.4" y="179.6" width="157.2" height="4.8" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="0.6"/>
+  <rect x="197.6" y="103.4" width="4.8" height="157.2" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="0.6"/>
+  <rect x="130.6" y="137.8" width="138.8" height="88.4" rx="4" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.3"/>
+  <rect x="133.8" y="141.0" width="132.4" height="82.0" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.1"/>
+  <rect x="145.6" y="162.8" width="20.8" height="38.4" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="0.9"/>
+  <rect x="233.6" y="162.8" width="20.8" height="38.4" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="0.9"/>
+  <rect x="175.2" y="168.4" width="49.6" height="27.2" rx="2" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <circle cx="200.0" cy="182.0" r="10.4" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>
+  <circle cx="137.6" cy="145.2" r="2.2" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+  <circle cx="137.6" cy="218.8" r="2.2" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+  <circle cx="262.4" cy="145.2" r="2.2" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+  <circle cx="262.4" cy="218.8" r="2.2" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+  <circle cx="216.4" cy="198.4" r="2.0" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>
+  <circle cx="183.6" cy="198.4" r="2.0" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>
+  <circle cx="183.6" cy="165.6" r="2.0" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>
+  <circle cx="216.4" cy="165.6" r="2.0" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="133.8" y1="141.0" x2="133.8" y2="82.4" class="ext-line"/>
+<line x1="266.2" y1="141.0" x2="266.2" y2="82.4" class="ext-line"/>
+<line x1="133.8" y1="86.4" x2="266.2" y2="86.4" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="141.2" y="73.9" width="117.6" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="200.0" y="83.4" text-anchor="middle" class="dim">165.5 (Display 7")</text>
+<line x1="133.8" y1="141.0" x2="88.4" y2="141.0" class="ext-line"/>
+<line x1="133.8" y1="223.0" x2="88.4" y2="223.0" class="ext-line"/>
+<line x1="92.4" y1="141.0" x2="92.4" y2="223.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<g transform="translate(84.4,182.0) rotate(-90)">
+  <rect x="-18.5" y="-9.5" width="37.0" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+  <text x="0" y="0" text-anchor="middle" class="dim">102.5</text>
+</g>
+<line x1="200.0" y1="100.4" x2="60.4" y2="100.4" class="ext-line"/>
+<line x1="200.0" y1="263.6" x2="60.4" y2="263.6" class="ext-line"/>
+<line x1="64.4" y1="100.4" x2="64.4" y2="263.6" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<g transform="translate(56.4,182.0) rotate(-90)">
+  <rect x="-24.7" y="-9.5" width="49.4" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+  <text x="0" y="0" text-anchor="middle" class="dim">Ø 204.0</text>
+</g>
+  <text x="390.0" y="95" text-anchor="middle" class="label-sm" font-weight="700">SEZ. A-A</text>
+  <rect x="365.0" y="100.4" width="11.0" height="163.2" fill="url(#hatch-section)" stroke="#1d4ed8" stroke-width="1.2"/>
+  <rect x="376.0" y="137.8" width="29.3" height="3.2" fill="url(#hatch-section)" stroke="#1d4ed8" stroke-width="1.2"/>
+  <rect x="376.0" y="223.0" width="29.3" height="3.2" fill="url(#hatch-section)" stroke="#1d4ed8" stroke-width="1.2"/>
+  <rect x="364.5" y="171.6" width="12.0" height="20.8" fill="#ffffff" stroke="#1d4ed8" stroke-width="0.9"/>
+<line x1="365.0" y1="227.0" x2="365.0" y2="279.6" class="ext-line"/>
+<line x1="405.3" y1="227.0" x2="405.3" y2="279.6" class="ext-line"/>
+<line x1="365.0" y1="275.6" x2="405.3" y2="275.6" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="369.7" y="277.1" width="30.8" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="385.1" y="286.6" text-anchor="middle" class="dim">18.3</text>
+  <text x="428" y="130" class="label" font-size="9">Specifiche P01:</text>
+  <text x="428" y="145" class="label-sm">• Ø est.: 204.0 mm</text>
+  <text x="428" y="159" class="label-sm">• Sede: 165.5×102.5</text>
+  <text x="428" y="173" class="label-sm">• Scarico DSI: 62×34</text>
+  <text x="428" y="187" class="label-sm">• Passacavo: Ø 26</text>
+  <text x="428" y="201" class="label-sm">• 4× M3 PCB: 156×92</text>
+  <text x="428" y="215" class="label-sm">• 4× M3 Mozzo: Ø 58</text>
+  <text x="428" y="229" class="label-sm">• Fondo 5mm + 13.3mm</text>
+  <text x="428" y="243" class="label-sm">• 0.20mm | 25% gyroid</text>
+  <rect x="556" y="54" width="520" height="240" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="556" y="54" width="520" height="240" fill="url(#grid-major)" opacity="0.35"/>
+  <text x="566" y="72" class="subtitle">(P02) hollow_shaft_hub — Mozzo Cavo + GT2 80T + 2× 6806-2RS (ASA / PETG-CF)</text>
+  <line x1="588.2" y1="182.0" x2="741.8" y2="182.0" class="axis"/>
+  <line x1="665.0" y1="107.2" x2="665.0" y2="256.8" class="axis"/>
+  <circle cx="665.0" cy="182.0" r="64.8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.1" stroke-dasharray="4,2"/>
+  <circle cx="665.0" cy="182.0" r="51.2" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+  <polygon points="711.6,182.0 709.9,183.8 711.5,185.7 709.6,187.3 711.0,189.3 709.1,190.8 710.3,192.9 708.2,194.2 709.3,196.4 707.1,197.5 708.1,199.8 705.8,200.8 706.5,203.2 704.2,203.9 704.8,206.4 702.3,207.0 702.7,209.4 700.3,209.8 700.5,212.3 698.0,212.5 698.0,215.0 695.5,215.0 695.3,217.5 692.8,217.3 692.4,219.7 690.0,219.3 689.4,221.8 686.9,221.2 686.2,223.5 683.8,222.8 682.8,225.1 680.5,224.1 679.4,226.3 677.2,225.2 675.9,227.3 673.8,226.1 672.3,228.0 670.3,226.6 668.7,228.5 666.8,226.9 665.0,228.6 663.2,226.9 661.3,228.5 659.7,226.6 657.7,228.0 656.2,226.1 654.1,227.3 652.8,225.2 650.6,226.3 649.5,224.1 647.2,225.1 646.2,222.8 643.8,223.5 643.1,221.2 640.6,221.8 640.0,219.3 637.6,219.7 637.2,217.3 634.7,217.5 634.5,215.0 632.0,215.0 632.0,212.5 629.5,212.3 629.7,209.8 627.3,209.4 627.7,207.0 625.2,206.4 625.8,203.9 623.5,203.2 624.2,200.8 621.9,199.8 622.9,197.5 620.7,196.4 621.8,194.2 619.7,192.9 620.9,190.8 619.0,189.3 620.4,187.3 618.5,185.7 620.1,183.8 618.4,182.0 620.1,180.2 618.5,178.3 620.4,176.7 619.0,174.7 620.9,173.2 619.7,171.1 621.8,169.8 620.7,167.6 622.9,166.5 621.9,164.2 624.2,163.2 623.5,160.8 625.8,160.1 625.2,157.6 627.7,157.0 627.3,154.6 629.7,154.2 629.5,151.7 632.0,151.5 632.0,149.0 634.5,149.0 634.7,146.5 637.2,146.7 637.6,144.3 640.0,144.7 640.6,142.2 643.1,142.8 643.8,140.5 646.2,141.2 647.2,138.9 649.5,139.9 650.6,137.7 652.8,138.8 654.1,136.7 656.2,137.9 657.7,136.0 659.7,137.4 661.3,135.5 663.2,137.1 665.0,135.4 666.8,137.1 668.7,135.5 670.3,137.4 672.3,136.0 673.8,137.9 675.9,136.7 677.2,138.8 679.4,137.7 680.5,139.9 682.8,138.9 683.8,141.2 686.2,140.5 686.9,142.8 689.4,142.2 690.0,144.7 692.4,144.3 692.8,146.7 695.3,146.5 695.5,149.0 698.0,149.0 698.0,151.5 700.5,151.7 700.3,154.2 702.7,154.6 702.3,157.0 704.8,157.6 704.2,160.1 706.5,160.8 705.8,163.2 708.1,164.2 707.1,166.5 709.3,167.6 708.2,169.8 710.3,171.1 709.1,173.2 711.0,174.7 709.6,176.7 711.5,178.3 709.9,180.2" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="0.9"/>
+  <circle cx="665.0" cy="182.0" r="20.4" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="702.9" cy="219.9" r="3.7" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>
+  <circle cx="627.1" cy="219.9" r="3.7" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>
+  <circle cx="627.1" cy="144.1" r="3.7" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>
+  <circle cx="702.9" cy="144.1" r="3.7" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>
+  <circle cx="713.5" cy="182.0" r="5.7" fill="#fecdd3" stroke="#dc2626" stroke-width="1.2"/>
+<line x1="644.6" y1="182.0" x2="644.6" y2="266.8" class="ext-line"/>
+<line x1="685.4" y1="182.0" x2="685.4" y2="266.8" class="ext-line"/>
+<line x1="644.6" y1="262.8" x2="685.4" y2="262.8" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="643.4" y="264.2" width="43.2" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="665.0" y="273.8" text-anchor="middle" class="dim">Ø 22.0</text>
+<line x1="665.0" y1="117.2" x2="576.2" y2="117.2" class="ext-line"/>
+<line x1="665.0" y1="246.8" x2="576.2" y2="246.8" class="ext-line"/>
+<line x1="580.2" y1="117.2" x2="580.2" y2="246.8" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<g transform="translate(572.2,182.0) rotate(-90)">
+  <rect x="-52.6" y="-9.5" width="105.2" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+  <text x="0" y="0" text-anchor="middle" class="dim">Ø 70.0 (Flangia)</text>
+</g>
+  <text x="665.0" y="105.2" text-anchor="middle" class="dim-blue" font-size="9.5">GT2 80T (Ø prim. 50.93)</text>
+  <line x1="811.0" y1="182.0" x2="972.4" y2="182.0" class="axis"/>
+  <text x="891.3" y="94" text-anchor="middle" class="label-sm" font-weight="700">SEZIONE ASSIALE + 2× 6806-2RS (30×42×7)</text>
+  <rect x="825.0" y="117.2" width="12.8" height="44.4" fill="url(#hatch-section)" stroke="#1d4ed8" stroke-width="1.1"/>
+  <rect x="837.8" y="154.3" width="91.8" height="7.3" fill="url(#hatch-section)" stroke="#1d4ed8" stroke-width="1.1"/>
+  <rect x="845.4" y="143.2" width="17.8" height="11.2" fill="url(#hatch-bearing)" stroke="#475569" stroke-width="1.1"/>
+  <rect x="904.0" y="143.2" width="17.8" height="11.2" fill="url(#hatch-bearing)" stroke="#475569" stroke-width="1.1"/>
+  <rect x="929.5" y="130.8" width="4.6" height="30.9" fill="url(#hatch-section)" stroke="#1d4ed8" stroke-width="1.1"/>
+  <rect x="934.1" y="135.4" width="16.6" height="26.3" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.1"/>
+  <rect x="950.7" y="127.1" width="7.6" height="34.6" fill="url(#hatch-section)" stroke="#1d4ed8" stroke-width="1.1"/>
+  <rect x="825.0" y="202.3" width="12.8" height="44.4" fill="url(#hatch-section)" stroke="#1d4ed8" stroke-width="1.1"/>
+  <rect x="837.8" y="202.3" width="91.8" height="7.3" fill="url(#hatch-section)" stroke="#1d4ed8" stroke-width="1.1"/>
+  <rect x="845.4" y="209.7" width="17.8" height="11.2" fill="url(#hatch-bearing)" stroke="#475569" stroke-width="1.1"/>
+  <rect x="904.0" y="209.7" width="17.8" height="11.2" fill="url(#hatch-bearing)" stroke="#475569" stroke-width="1.1"/>
+  <rect x="929.5" y="202.3" width="4.6" height="30.9" fill="url(#hatch-section)" stroke="#1d4ed8" stroke-width="1.1"/>
+  <rect x="934.1" y="202.3" width="16.6" height="26.3" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.1"/>
+  <rect x="950.7" y="202.3" width="7.6" height="34.6" fill="url(#hatch-section)" stroke="#1d4ed8" stroke-width="1.1"/>
+  <rect x="952.5" y="129.3" width="5.9" height="9.2" fill="#fecdd3" stroke="#dc2626" stroke-width="1.0"/>
+  <text x="964.4" y="135.8" class="dim" font-size="8.5">Hall Ø6×2</text>
+<line x1="863.2" y1="143.2" x2="863.2" y2="111.4" class="ext-line"/>
+<line x1="904.0" y1="143.2" x2="904.0" y2="111.4" class="ext-line"/>
+<line x1="863.2" y1="115.4" x2="904.0" y2="115.4" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="843.4" y="101.9" width="80.4" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="883.6" y="111.4" text-anchor="middle" class="dim">16.0 (Spaz.)</text>
+<line x1="825.0" y1="246.8" x2="825.0" y2="258.1" class="ext-line"/>
+<line x1="958.4" y1="236.9" x2="958.4" y2="258.1" class="ext-line"/>
+<line x1="825.0" y1="254.2" x2="958.4" y2="254.2" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="798.8" y="255.6" width="185.8" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="891.7" y="265.1" text-anchor="middle" class="dim">L = 52.3 mm (Albero 36 + GT2)</text>
+<line x1="921.9" y1="143.2" x2="992.4" y2="143.2" class="ext-line"/>
+<line x1="921.9" y1="220.8" x2="992.4" y2="220.8" class="ext-line"/>
+<line x1="988.4" y1="143.2" x2="988.4" y2="220.8" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<g transform="translate(1000.4,182.0) rotate(-90)">
+  <rect x="-30.9" y="-9.5" width="61.8" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+  <text x="0" y="0" text-anchor="middle" class="dim">Ø42 / Ø30</text>
+</g>
+  <rect x="24" y="304" width="520" height="240" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="24" y="304" width="520" height="240" fill="url(#grid-major)" opacity="0.35"/>
+  <text x="34" y="322" class="subtitle">(P03) nema17_bracket — Staffa L Nervata NEMA 17 Tensionabile (ASA / PETG-CF)</text>
+  <rect x="138.0" y="360.4" width="151.1" height="127.6" class="part3d"/>
+  <rect x="138.0" y="369.8" width="11.8" height="106.5" fill="#93c5fd" stroke="#1d4ed8" stroke-width="0.9"/>
+  <rect x="277.4" y="369.8" width="11.8" height="106.5" fill="#93c5fd" stroke="#1d4ed8" stroke-width="0.9"/>
+  <rect x="138.0" y="476.2" width="151.1" height="11.8" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.0"/>
+  <rect x="163.9" y="369.8" width="99.4" height="99.4" fill="none" stroke="#0f172a" stroke-width="1.0" stroke-dasharray="4,2"/>
+  <line x1="128.0" y1="419.5" x2="299.1" y2="419.5" class="axis"/>
+  <line x1="213.6" y1="350.4" x2="213.6" y2="496.0" class="axis"/>
+  <rect x="177.7" y="393.1" width="71.7" height="52.9" rx="26.4" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>
+  <rect x="163.7" y="379.1" width="26.8" height="8.0" rx="4.0" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+  <rect x="163.7" y="451.9" width="26.8" height="8.0" rx="4.0" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+  <rect x="236.6" y="379.1" width="26.8" height="8.0" rx="4.0" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+  <rect x="236.6" y="451.9" width="26.8" height="8.0" rx="4.0" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+<line x1="138.0" y1="488.0" x2="138.0" y2="514.0" class="ext-line"/>
+<line x1="289.1" y1="488.0" x2="289.1" y2="514.0" class="ext-line"/>
+<line x1="138.0" y1="510.0" x2="289.1" y2="510.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="136.2" y="511.5" width="154.8" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="213.6" y="521.0" text-anchor="middle" class="dim">64.3 (NEMA 42.3 + asole)</text>
+<line x1="177.1" y1="383.1" x2="177.1" y2="340.4" class="ext-line"/>
+<line x1="250.0" y1="383.1" x2="250.0" y2="340.4" class="ext-line"/>
+<line x1="177.1" y1="344.4" x2="250.0" y2="344.4" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="157.9" y="330.9" width="111.4" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="213.6" y="340.4" text-anchor="middle" class="dim">31.0 (4× M3 ±4mm)</text>
+<line x1="138.0" y1="360.4" x2="108.0" y2="360.4" class="ext-line"/>
+<line x1="138.0" y1="488.0" x2="108.0" y2="488.0" class="ext-line"/>
+<line x1="112.0" y1="360.4" x2="112.0" y2="488.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<g transform="translate(104.0,424.2) rotate(-90)">
+  <rect x="-15.4" y="-9.5" width="30.8" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+  <text x="0" y="0" text-anchor="middle" class="dim">54.3</text>
+</g>
+  <text x="407.3" y="346" text-anchor="middle" class="label-sm" font-weight="700">PROFILO LATERALE (NERVATO)</text>
+  <polygon points="365.0,488.0 449.6,488.0 449.6,476.2 376.8,476.2 376.8,360.4 365.0,360.4" class="part3d"/>
+  <polygon points="376.8,476.2 449.6,476.2 376.8,369.8" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.1"/>
+  <rect x="310.9" y="369.8" width="54.1" height="99.4" fill="#fef3c7" fill-opacity="0.45" stroke="#b45309" stroke-width="1.0" stroke-dasharray="4,2"/>
+  <text x="338.0" y="422.5" text-anchor="middle" class="label-sm" fill="#92400e">NEMA 17</text>
+  <text x="338.0" y="432.5" text-anchor="middle" class="label-sm" fill="#92400e">23 mm</text>
+<line x1="365.0" y1="488.0" x2="365.0" y2="514.0" class="ext-line"/>
+<line x1="449.6" y1="488.0" x2="449.6" y2="514.0" class="ext-line"/>
+<line x1="365.0" y1="510.0" x2="449.6" y2="510.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="360.9" y="511.5" width="92.8" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="407.3" y="521.0" text-anchor="middle" class="dim">36.0 (Base M4)</text>
+<line x1="365.0" y1="360.4" x2="365.0" y2="346.4" class="ext-line"/>
+<line x1="376.8" y1="360.4" x2="376.8" y2="346.4" class="ext-line"/>
+<line x1="365.0" y1="350.4" x2="376.8" y2="350.4" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="358.9" y="336.9" width="24.0" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="370.9" y="346.4" text-anchor="middle" class="dim">t=5</text>
+  <rect x="556" y="304" width="520" height="240" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="556" y="304" width="520" height="240" fill="url(#grid-major)" opacity="0.35"/>
+  <text x="566" y="322" class="subtitle">(P04) pi5_nvme_tray — Slitta Raspberry Pi 5 + Pimoroni NVMe Base (PETG / ABS)</text>
+  <rect x="628.0" y="360.5" width="32.8" height="28.7" rx="4" class="part3d"/>
+  <circle cx="640.3" cy="374.9" r="3.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.0"/>
+  <rect x="628.0" y="454.8" width="32.8" height="28.7" rx="4" class="part3d"/>
+  <circle cx="640.3" cy="469.1" r="3.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.0"/>
+  <rect x="839.2" y="360.5" width="32.8" height="28.7" rx="4" class="part3d"/>
+  <circle cx="859.7" cy="374.9" r="3.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.0"/>
+  <rect x="839.2" y="454.8" width="32.8" height="28.7" rx="4" class="part3d"/>
+  <circle cx="859.7" cy="469.1" r="3.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.0"/>
+  <rect x="652.6" y="354.4" width="194.7" height="135.3" rx="6" class="part3d"/>
+  <rect x="662.9" y="364.6" width="174.2" height="114.8" rx="3" fill="#d1fae5" fill-opacity="0.35" stroke="#059669" stroke-width="1.2" stroke-dasharray="5,2"/>
+  <rect x="694.6" y="381.0" width="12.3" height="82.0" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="0.9"/>
+  <rect x="719.2" y="381.0" width="12.3" height="82.0" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="0.9"/>
+  <rect x="743.9" y="381.0" width="12.3" height="82.0" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="0.9"/>
+  <rect x="768.5" y="381.0" width="12.3" height="82.0" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="0.9"/>
+  <rect x="793.0" y="381.0" width="12.3" height="82.0" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="0.9"/>
+  <circle cx="670.0" cy="371.8" r="7.7" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.0"/>
+  <circle cx="670.0" cy="371.8" r="2.7" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+  <circle cx="670.0" cy="472.2" r="7.7" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.0"/>
+  <circle cx="670.0" cy="472.2" r="2.7" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+  <circle cx="788.9" cy="371.8" r="7.7" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.0"/>
+  <circle cx="788.9" cy="371.8" r="2.7" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+  <circle cx="788.9" cy="472.2" r="7.7" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.0"/>
+  <circle cx="788.9" cy="472.2" r="2.7" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+<line x1="670.0" y1="371.8" x2="670.0" y2="336.4" class="ext-line"/>
+<line x1="788.9" y1="371.8" x2="788.9" y2="336.4" class="ext-line"/>
+<line x1="670.0" y1="340.4" x2="788.9" y2="340.4" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="692.4" y="326.9" width="74.2" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="729.5" y="336.4" text-anchor="middle" class="dim">58.0 (M2.5)</text>
+<line x1="662.9" y1="479.4" x2="662.9" y2="509.6" class="ext-line"/>
+<line x1="837.1" y1="479.4" x2="837.1" y2="509.6" class="ext-line"/>
+<line x1="662.9" y1="505.6" x2="837.1" y2="505.6" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="669.5" y="507.1" width="161.0" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="750.0" y="516.6" text-anchor="middle" class="dim">85.0 (Pi 5) / 95.0 Slitta</text>
+<line x1="670.0" y1="371.8" x2="612.6" y2="371.8" class="ext-line"/>
+<line x1="670.0" y1="472.2" x2="612.6" y2="472.2" class="ext-line"/>
+<line x1="616.6" y1="371.8" x2="616.6" y2="472.2" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<g transform="translate(608.6,422.0) rotate(-90)">
+  <rect x="-49.5" y="-9.5" width="99.0" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+  <text x="0" y="0" text-anchor="middle" class="dim">49.0 (Pi 5: 56)</text>
+</g>
+  <text x="986.9" y="355" text-anchor="middle" class="label-sm" font-weight="700">VISTA LATERALE DISTANZIALI</text>
+  <rect x="918.0" y="470.0" width="137.8" height="12.0" class="part3d"/>
+  <polygon points="924.9,470.0 935.8,470.0 934.7,442.0 926.0,442.0" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.1"/>
+  <polygon points="1009.0,470.0 1019.9,470.0 1018.8,442.0 1010.1,442.0" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.1"/>
+  <rect x="925.2" y="430.0" width="123.2" height="10" fill="#d1fae5" stroke="#059669" stroke-width="1.0" stroke-dasharray="3,2"/>
+  <text x="986.9" y="437.5" text-anchor="middle" font-family="Segoe UI" font-size="8" font-weight="700" fill="#065f46">Pi 5 + NVMe Base</text>
+<line x1="1019.5" y1="442.0" x2="1073.8" y2="442.0" class="ext-line"/>
+<line x1="1055.8" y1="470.0" x2="1073.8" y2="470.0" class="ext-line"/>
+<line x1="1069.8" y1="442.0" x2="1069.8" y2="470.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="1068.8" y="450.0" width="24.0" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="1080.8" y="459.5" text-anchor="middle" class="dim">7.0</text>
+<line x1="1055.8" y1="470.0" x2="1073.8" y2="470.0" class="ext-line"/>
+<line x1="1055.8" y1="482.0" x2="1073.8" y2="482.0" class="ext-line"/>
+<line x1="1069.8" y1="470.0" x2="1069.8" y2="482.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="1068.8" y="470.0" width="24.0" height="12" rx="2" fill="#ffffff" opacity="0.92"/>
+<text x="1080.8" y="479.5" text-anchor="middle" class="dim">3.0</text>
+  <text x="918.0" y="510" class="label-sm">• 4× M2.5 (Ø 2.6) su distanziali 7 mm</text>
+  <text x="918.0" y="524" class="label-sm">• 4× M3 (Ø 3.4) fissaggio su base legno</text>
+  <text x="918.0" y="538" class="label-sm">• 5× feritoie dissipazione SSD NVMe</text>
+  <rect x="24" y="550" width="584" height="54" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/>
+  <text x="34" y="567" class="label" font-size="10">PARAMETRI DI STAMPA 3D CONSIGLIATI (BAMBU LAB P1S / H2D):</text>
+  <text x="34" y="582" class="label-sm">• Materiali: PETG / PETG-CF (P01, P04) — ASA / PETG-CF alta T° (P02, P03) | Tolleranza accoppiamenti: ±0.25 mm</text>
+  <text x="34" y="596" class="label-sm">• Layer: 0.16 mm su P02 (denti GT2 80T), 0.20 mm su P01/P03/P04 | 4–5 perimetri | Inserti a caldo M3: sede Ø 4.0 mm</text>
+  <!-- Cartiglio Tecnico -->
+  <g transform="translate(618,550)">
+    <rect x="0" y="0" width="458" height="54" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
+    <line x1="0" y1="22.7" x2="458" y2="22.7" stroke="#0f172a" stroke-width="0.8"/>
+    <line x1="0" y1="38.9" x2="458" y2="38.9" stroke="#0f172a" stroke-width="0.8"/>
+    <line x1="302.3" y1="0" x2="302.3" y2="38.9" stroke="#0f172a" stroke-width="0.8"/>
+    <text x="8" y="15.1" class="title" font-size="11">RetroLab OS &amp; SpinCade v0.3.5</text>
+    <text x="310.3" y="15.1" class="mono" font-weight="700">TAV. 02/03 | SCALA VARIA</text>
+    <text x="8" y="32.9" class="label" font-size="9.5">Componenti Stampati 3D (P01–P04)</text>
+    <text x="310.3" y="32.9" class="mono">UNITÀ: mm | REV 2.0</text>
+    <text x="8" y="48.6" class="label-sm">Autore: Davide A. Cusano — RetroLab © 2026 | CAD Parametrico OpenSCAD</text>
+  </g>
+</svg>

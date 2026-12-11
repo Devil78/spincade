@@ -1,0 +1,318 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="1100" height="600">
+  <defs>
+    <pattern id="grid-minor" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.5"/>
+    </pattern>
+    <pattern id="grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#grid-minor)"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>
+    </pattern>
+    <pattern id="hatch-blue" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#1d4ed8" stroke-width="1.0" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-amber" width="5" height="5" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="#b45309" stroke-width="1.1" opacity="0.40"/>
+    </pattern>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#b45309"/>
+    </marker>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 700; fill: #0f172a; font-size: 11px; }
+      .label { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 700; fill: #0f172a; font-size: 10.5px; }
+      .label-md { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 600; fill: #1e293b; font-size: 10px; }
+      .label-sm { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 500; fill: #334155; font-size: 9.5px; }
+      .dim { font-family: 'Consolas', 'Courier New', monospace; font-weight: 700; fill: #dc2626; font-size: 9.5px; }
+      .dim-blue { font-family: 'Consolas', 'Courier New', monospace; font-weight: 700; fill: #1d4ed8; font-size: 9.5px; }
+      .dim-amber { font-family: 'Consolas', 'Courier New', monospace; font-weight: 700; fill: #b45309; font-size: 9.5px; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; fill: #0f172a; font-size: 9.5px; }
+      .part3d { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 1.4; stroke-linejoin: round; }
+      .part3d-dark { fill: #bfdbfe; stroke: #1d4ed8; stroke-width: 1.3; stroke-linejoin: round; }
+      .part3d-light { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 1.1; stroke-linejoin: round; }
+      .metal { fill: #fef3c7; stroke: #b45309; stroke-width: 1.4; stroke-linejoin: round; }
+      .metal-dark { fill: #fde68a; stroke: #b45309; stroke-width: 1.3; stroke-linejoin: round; }
+      .axis { fill: none; stroke: #64748b; stroke-width: 1.0; stroke-dasharray: 9,4,2,4; }
+      .dim-line { fill: none; stroke: #dc2626; stroke-width: 0.9; }
+      .ext-line { fill: none; stroke: #dc2626; stroke-width: 0.6; opacity: 0.75; }
+      .callout { fill: none; stroke: #475569; stroke-width: 0.9; }
+      .cable { fill: none; stroke: #dc2626; stroke-width: 4.0; stroke-linecap: round; stroke-linejoin: round; }
+      .cable-inner { fill: none; stroke: #fca5a5; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6,4; }
+      .screw { fill: #f59e0b; stroke: #78350f; stroke-width: 0.9; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="600" fill="#ffffff"/>
+  <rect x="10" y="10" width="1080" height="580" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+  <rect x="14" y="14" width="1072" height="572" fill="none" stroke="#0f172a" stroke-width="0.6"/>
+  <rect x="14" y="14" width="1072" height="34" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="24" y="35" class="title" font-size="12.5">TAVOLA MECCANICA 02 — DETTAGLIO PICCOLE PARTI 3D &amp; SCHEDA FUNZIONE (P1S / H2D)</text>
+  <g transform="translate(746,21)">
+    <rect x="0" y="2" width="14" height="12" rx="2" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+    <text x="19" y="11.5" class="label-sm">Parte 3D</text>
+    <line x1="74" y1="8" x2="90" y2="8" stroke="#dc2626" stroke-width="1.8"/>
+    <text x="95" y="11.5" class="label-sm">Quote (mm)</text>
+    <circle cx="166" cy="8" r="4" fill="#f59e0b" stroke="#78350f" stroke-width="1.0"/>
+    <text x="175" y="11.5" class="label-sm">Inserti/Viti M3</text>
+    <rect x="256" y="2" width="12" height="12" rx="2" fill="#10b981" stroke="#065f46" stroke-width="1.0"/>
+    <text x="273" y="11.5" class="label-sm">AMS / Hall</text>
+  </g>
+  <rect x="22" y="54" width="346" height="240" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <rect x="22" y="78" width="346" height="148" fill="url(#grid-major)" opacity="0.28"/>
+  <rect x="22" y="54" width="346" height="24" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="0.9"/>
+  <text x="31" y="69.5" class="subtitle" font-size="10.2" fill="#1e3a8a">1. 05_plancia_IL_PSL-L_H2D</text>
+  <rect x="316.0" y="58" width="46.0" height="16" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="0.8"/>
+  <text x="339.0" y="69" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.5" font-weight="700" fill="#92400e">H2D</text>
+  <rect x="22" y="226" width="346" height="68" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+  <text x="31" y="242" class="label" font-size="9.2">A cosa serve: <tspan font-weight="500" fill="#334155">Plancia curva: Joystick IL, Spinner, 6× pulsanti</tspan></text>
+  <text x="31" y="261" class="label" font-size="9.2">Stampante: <tspan font-weight="500" fill="#334155">Bambu Lab H2D (PETG-CF / ASA, 0.20 mm)</tspan></text>
+  <text x="31" y="280" class="label" font-size="9.2">Inserti / Viti: <tspan font-weight="500" fill="#334155">4× M4 joystick + ghiere Ø28.4 + START/SEL</tspan></text>
+  <path d="M 90,112 Q 198.0,98 306,112 L 306,190 Q 198.0,204 90,190 Z" class="part3d"/>
+  <path d="M 96,186 Q 198.0,198 300,186" fill="none" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <rect x="116" y="123" width="36" height="56" rx="2" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.0" stroke-dasharray="3,2"/>
+  <circle cx="134" cy="151" r="9" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>
+  <circle cx="122" cy="129" r="2.2" fill="#f59e0b" stroke="#78350f" stroke-width="0.8"/>
+  <circle cx="146" cy="129" r="2.2" fill="#f59e0b" stroke="#78350f" stroke-width="0.8"/>
+  <circle cx="122" cy="173" r="2.2" fill="#f59e0b" stroke="#78350f" stroke-width="0.8"/>
+  <circle cx="146" cy="173" r="2.2" fill="#f59e0b" stroke="#78350f" stroke-width="0.8"/>
+  <text x="134" y="188" text-anchor="middle" class="dim-blue" font-size="8">IL 48×80</text>
+  <circle cx="192" cy="128" r="11" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+  <circle cx="192" cy="128" r="4" fill="#ffffff" stroke="#b45309" stroke-width="0.9"/>
+  <text x="192" y="148" text-anchor="middle" class="dim-amber" font-size="7.8">Spinner</text>
+  <circle cx="236" cy="140" r="10.2" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <circle cx="236" cy="140" r="6.5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.7"/>
+  <circle cx="261" cy="134" r="10.2" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <circle cx="261" cy="134" r="6.5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.7"/>
+  <circle cx="286" cy="139" r="10.2" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <circle cx="286" cy="139" r="6.5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.7"/>
+  <circle cx="234" cy="166" r="10.2" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <circle cx="234" cy="166" r="6.5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.7"/>
+  <circle cx="259" cy="160" r="10.2" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <circle cx="259" cy="160" r="6.5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.7"/>
+  <circle cx="284" cy="165" r="10.2" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <circle cx="284" cy="165" r="6.5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.7"/>
+  <text x="260" y="186" text-anchor="middle" class="dim-blue" font-size="8">6× Ø28.4 (PSL-L)</text>
+  <circle cx="180" cy="193" r="5.2" fill="#ffffff" stroke="#0f172a" stroke-width="1.0"/>
+  <text x="180" y="195" text-anchor="middle" font-family="Consolas" font-size="6" font-weight="700">SEL</text>
+  <circle cx="208" cy="193" r="5.2" fill="#ffffff" stroke="#0f172a" stroke-width="1.0"/>
+  <text x="208" y="195" text-anchor="middle" font-family="Consolas" font-size="6" font-weight="700">STA</text>
+<line x1="90.0" y1="110.0" x2="90.0" y2="90.0" class="ext-line"/>
+<line x1="306.0" y1="110.0" x2="306.0" y2="90.0" class="ext-line"/>
+<line x1="90.0" y1="94.0" x2="306.0" y2="94.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="179.0" y="81.5" width="38.0" height="12" rx="2" fill="#ffffff" opacity="0.93"/>
+<text x="198.0" y="91.0" text-anchor="middle" class="dim">249.6</text>
+<line x1="90.0" y1="108.0" x2="68.0" y2="108.0" class="ext-line"/>
+<line x1="90.0" y1="194.0" x2="68.0" y2="194.0" class="ext-line"/>
+<line x1="72.0" y1="108.0" x2="72.0" y2="194.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<g transform="translate(67.0,151.0) rotate(-90)">
+  <rect x="-19.0" y="-9.5" width="38.0" height="12" rx="2" fill="#ffffff" opacity="0.93"/>
+  <text x="0" y="0" text-anchor="middle" class="dim">160.0</text>
+</g>
+  <rect x="377" y="54" width="346" height="240" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <rect x="377" y="78" width="346" height="148" fill="url(#grid-major)" opacity="0.28"/>
+  <rect x="377" y="54" width="346" height="24" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="0.9"/>
+  <text x="386" y="69.5" class="subtitle" font-size="10.2" fill="#1e3a8a">2. 04a + 04b_marquee_AMS_P1S</text>
+  <rect x="663.6" y="58" width="53.4" height="16" rx="3" fill="#dcfce7" stroke="#166534" stroke-width="0.8"/>
+  <text x="690.3" y="69" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.5" font-weight="700" fill="#166534">P1S AMS</text>
+  <rect x="377" y="226" width="346" height="68" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+  <text x="386" y="242" class="label" font-size="9.2">A cosa serve: <tspan font-weight="500" fill="#334155">Marquee curvo, griglie audio + logo a filo 0.000</tspan></text>
+  <text x="386" y="261" class="label" font-size="9.2">Stampante: <tspan font-weight="500" fill="#334155">Bambu Lab P1S + AMS (face-down su piatto PEI)</tspan></text>
+  <text x="386" y="280" class="label" font-size="9.2">Inserti / Viti: <tspan font-weight="500" fill="#334155">4× inserti a caldo M3 posteriori (sede Ø 4.0)</tspan></text>
+  <path d="M 425,116 Q 550.0,104 675,116 L 675,162 Q 550.0,174 425,162 Z" class="part3d"/>
+  <rect x="439" y="122" width="28" height="34" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="0.9"/>
+  <line x1="443" y1="127" x2="463" y2="127" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="443" y1="132" x2="463" y2="132" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="443" y1="137" x2="463" y2="137" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="443" y1="142" x2="463" y2="142" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="443" y1="147" x2="463" y2="147" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="443" y1="152" x2="463" y2="152" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="633" y="122" width="28" height="34" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="0.9"/>
+  <line x1="637" y1="127" x2="657" y2="127" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="637" y1="132" x2="657" y2="132" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="637" y1="137" x2="657" y2="137" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="637" y1="142" x2="657" y2="142" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="637" y1="147" x2="657" y2="147" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="637" y1="152" x2="657" y2="152" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="481" y="121" width="138" height="36" rx="4" fill="#0f172a" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="550" y="144" text-anchor="middle" font-family="Segoe UI, Arial" font-size="16" font-weight="800" letter-spacing="1.5"><tspan fill="#38bdf8">SPIN</tspan><tspan fill="#f59e0b">CADE</tspan></text>
+  <line x1="443" y1="210" x2="651" y2="210" stroke="#b45309" stroke-width="2.0"/>
+  <text x="547" y="220" text-anchor="middle" class="dim-amber" font-size="8.2">Piatto PEI testurizzato (stampa face-down)</text>
+  <rect x="455" y="198" width="184" height="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.0"/>
+  <rect x="507" y="204" width="80" height="6" fill="#10b981" stroke="#065f46" stroke-width="0.9"/>
+  <text x="547" y="195" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.5" font-weight="700" fill="#065f46">Logo AMS 0.000 mm a filo perfetto</text>
+<line x1="425.0" y1="115.0" x2="425.0" y2="95.0" class="ext-line"/>
+<line x1="675.0" y1="115.0" x2="675.0" y2="95.0" class="ext-line"/>
+<line x1="425.0" y1="99.0" x2="675.0" y2="99.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="531.0" y="86.5" width="38.0" height="12" rx="2" fill="#ffffff" opacity="0.93"/>
+<text x="550.0" y="96.0" text-anchor="middle" class="dim">249.6</text>
+  <rect x="732" y="54" width="346" height="240" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <rect x="732" y="78" width="346" height="148" fill="url(#grid-major)" opacity="0.28"/>
+  <rect x="732" y="54" width="346" height="24" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="0.9"/>
+  <text x="741" y="69.5" class="subtitle" font-size="10.2" fill="#1e3a8a">3. 06_bezel_P1S</text>
+  <rect x="1026.0" y="58" width="46.0" height="16" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.8"/>
+  <text x="1049.0" y="69" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.5" font-weight="700" fill="#1d4ed8">P1S</text>
+  <rect x="732" y="226" width="346" height="68" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+  <text x="741" y="242" class="label" font-size="9.2">A cosa serve: <tspan font-weight="500" fill="#334155">Ghiera curva a filo display 7&quot; nel cappuccio</tspan></text>
+  <text x="741" y="261" class="label" font-size="9.2">Stampante: <tspan font-weight="500" fill="#334155">Bambu Lab P1S (PETG / ASA nero opaco, 0.20 mm)</tspan></text>
+  <text x="741" y="280" class="label" font-size="9.2">Inserti / Viti: <tspan font-weight="500" fill="#334155">4× inserti ottone M3 posteriori (sede Ø 4.0)</tspan></text>
+  <line x1="800" y1="154" x2="928" y2="154" class="axis"/>
+  <line x1="864" y1="94" x2="864" y2="214" class="axis"/>
+  <circle cx="864" cy="154" r="54" class="part3d"/>
+  <circle cx="864" cy="154" r="44" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <rect x="831" y="134" width="66" height="40" rx="2" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="864" y="157" text-anchor="middle" class="label-sm" font-size="8.2">Luce Display 7"</text>
+  <circle cx="898.6" cy="188.6" r="3.0" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+  <circle cx="829.4" cy="188.6" r="3.0" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+  <circle cx="829.4" cy="119.4" r="3.0" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+  <circle cx="898.6" cy="119.4" r="3.0" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+  <path d="M 990,102 Q 1008,154 990,206 L 980,206 Q 998,154 980,102 Z" class="part3d"/>
+  <text x="992" y="218" text-anchor="middle" class="dim-blue" font-size="8.2">Profilo curvo</text>
+<line x1="810.0" y1="154.0" x2="810.0" y2="88.0" class="ext-line"/>
+<line x1="918.0" y1="154.0" x2="918.0" y2="88.0" class="ext-line"/>
+<line x1="810.0" y1="92.0" x2="918.0" y2="92.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="839.0" y="79.5" width="50.0" height="12" rx="2" fill="#ffffff" opacity="0.93"/>
+<text x="864.0" y="89.0" text-anchor="middle" class="dim">Ø 226.0</text>
+<line x1="820.0" y1="154.0" x2="820.0" y2="221.0" class="ext-line"/>
+<line x1="908.0" y1="154.0" x2="908.0" y2="221.0" class="ext-line"/>
+<line x1="820.0" y1="217.0" x2="908.0" y2="217.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="839.0" y="204.5" width="50.0" height="12" rx="2" fill="#ffffff" opacity="0.93"/>
+<text x="864.0" y="214.0" text-anchor="middle" class="dim">Ø 206.0</text>
+  <rect x="22" y="302" width="346" height="240" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <rect x="22" y="326" width="346" height="148" fill="url(#grid-major)" opacity="0.28"/>
+  <rect x="22" y="302" width="346" height="24" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="0.9"/>
+  <text x="31" y="317.5" class="subtitle" font-size="10.2" fill="#1e3a8a">4. 07_culla_7pollici_P1S</text>
+  <rect x="316.0" y="306" width="46.0" height="16" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.8"/>
+  <text x="339.0" y="317" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.5" font-weight="700" fill="#1d4ed8">P1S</text>
+  <rect x="22" y="474" width="346" height="68" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+  <text x="31" y="490" class="label" font-size="9.2">A cosa serve: <tspan font-weight="500" fill="#334155">Culla rotante Display 7&quot; con scarico cavo centrale</tspan></text>
+  <text x="31" y="509" class="label" font-size="9.2">Stampante: <tspan font-weight="500" fill="#334155">Bambu Lab P1S (PETG / PETG-CF, 0.20 mm)</tspan></text>
+  <text x="31" y="528" class="label" font-size="9.2">Inserti / Viti: <tspan font-weight="500" fill="#334155">4× inserti M3 (display) + 4× viti M3 (mozzo)</tspan></text>
+  <line x1="92" y1="402" x2="216" y2="402" class="axis"/>
+  <line x1="154" y1="344" x2="154" y2="460" class="axis"/>
+  <circle cx="154" cy="402" r="52" class="part3d"/>
+  <rect x="112" y="376" width="84" height="52" rx="3" class="part3d-light"/>
+  <rect x="137" y="392" width="34" height="20" rx="2" fill="#ffffff" stroke="#dc2626" stroke-width="1.1"/>
+  <circle cx="117" cy="381" r="2.8" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+  <circle cx="191" cy="381" r="2.8" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+  <circle cx="117" cy="423" r="2.8" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+  <circle cx="191" cy="423" r="2.8" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+  <circle cx="142" cy="388" r="2.0" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>
+  <circle cx="166" cy="388" r="2.0" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>
+  <circle cx="142" cy="416" r="2.0" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>
+  <circle cx="166" cy="416" r="2.0" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>
+  <rect x="280" y="352" width="16" height="100" rx="2" class="part3d"/>
+  <rect x="280" y="376" width="8" height="52" fill="#ffffff" stroke="#1d4ed8" stroke-width="0.9"/>
+<line x1="280.0" y1="352.0" x2="280.0" y2="339.0" class="ext-line"/>
+<line x1="296.0" y1="352.0" x2="296.0" y2="339.0" class="ext-line"/>
+<line x1="280.0" y1="343.0" x2="296.0" y2="343.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="274.0" y="330.5" width="28.0" height="12" rx="2" fill="#ffffff" opacity="0.93"/>
+<text x="288.0" y="340.0" text-anchor="middle" class="dim">19.0</text>
+  <text x="288" y="466" text-anchor="middle" class="dim-blue" font-size="8">Sez. Culla</text>
+<line x1="102.0" y1="402.0" x2="102.0" y2="336.0" class="ext-line"/>
+<line x1="206.0" y1="402.0" x2="206.0" y2="336.0" class="ext-line"/>
+<line x1="102.0" y1="340.0" x2="206.0" y2="340.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="129.0" y="327.5" width="50.0" height="12" rx="2" fill="#ffffff" opacity="0.93"/>
+<text x="154.0" y="337.0" text-anchor="middle" class="dim">Ø 204.0</text>
+  <text x="154" y="466" text-anchor="middle" class="dim" font-size="8.8">Scarico cavo: 62×34 mm</text>
+  <rect x="377" y="302" width="346" height="240" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <rect x="377" y="326" width="346" height="148" fill="url(#grid-major)" opacity="0.28"/>
+  <rect x="377" y="302" width="346" height="24" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="0.9"/>
+  <text x="386" y="317.5" class="subtitle" font-size="10.2" fill="#1e3a8a">5. 08_mozzo_cavo_GT2_80T_P1S</text>
+  <rect x="657.4" y="306" width="59.6" height="16" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.8"/>
+  <text x="687.2" y="317" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.5" font-weight="700" fill="#1d4ed8">P1S 0.16</text>
+  <rect x="377" y="474" width="346" height="68" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+  <text x="386" y="490" class="label" font-size="9.2">A cosa serve: <tspan font-weight="500" fill="#334155">Albero cavo Ø22 + sede 6806 + puleggia GT2 80T</tspan></text>
+  <text x="386" y="509" class="label" font-size="9.2">Stampante: <tspan font-weight="500" fill="#334155">Bambu Lab P1S (ASA / PETG-CF, layer 0.16 mm)</tspan></text>
+  <text x="386" y="528" class="label" font-size="9.2">Inserti / Viti: <tspan font-weight="500" fill="#334155">4× M3 flangia + Magnete Hall Ø 6×2 mm</tspan></text>
+  <line x1="401" y1="400" x2="565" y2="400" class="axis"/>
+  <rect x="419" y="362" width="14" height="24" class="part3d"/>
+  <rect x="419" y="414" width="14" height="24" class="part3d"/>
+  <rect x="433" y="376" width="80" height="10" class="part3d"/>
+  <rect x="433" y="414" width="80" height="10" class="part3d"/>
+  <rect x="513" y="358" width="28" height="28" class="part3d-dark"/>
+  <rect x="513" y="414" width="28" height="28" class="part3d-dark"/>
+  <rect x="419" y="386" width="122" height="28" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.0"/>
+  <line x1="413" y1="400" x2="547" y2="400" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="6,3"/>
+  <rect x="523" y="354" width="8" height="5" rx="1" fill="#10b981" stroke="#065f46" stroke-width="0.9"/>
+  <circle cx="645" cy="400" r="40" class="part3d-dark"/>
+  <circle cx="645" cy="400" r="34" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.0" stroke-dasharray="3,2"/>
+  <circle cx="645" cy="400" r="14" fill="#ffffff" stroke="#dc2626" stroke-width="1.3"/>
+  <circle cx="645" cy="363" r="3.5" fill="#10b981" stroke="#065f46" stroke-width="0.9"/>
+  <text x="645" y="404" text-anchor="middle" class="dim" font-size="8.2">Ø22</text>
+  <text x="645" y="452" text-anchor="middle" class="dim-blue" font-size="8.2">GT2 80T + Hall Ø6×2</text>
+<line x1="419.0" y1="362.0" x2="419.0" y2="336.0" class="ext-line"/>
+<line x1="541.0" y1="358.0" x2="541.0" y2="336.0" class="ext-line"/>
+<line x1="419.0" y1="340.0" x2="541.0" y2="340.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="464.0" y="327.5" width="32.0" height="12" rx="2" fill="#ffffff" opacity="0.93"/>
+<text x="480.0" y="337.0" text-anchor="middle" class="dim">52.0</text>
+<line x1="419.0" y1="362.0" x2="397.0" y2="362.0" class="ext-line"/>
+<line x1="419.0" y1="438.0" x2="397.0" y2="438.0" class="ext-line"/>
+<line x1="401.0" y1="362.0" x2="401.0" y2="438.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<g transform="translate(396.0,400.0) rotate(-90)">
+  <rect x="-13.0" y="-9.5" width="26.0" height="12" rx="2" fill="#ffffff" opacity="0.93"/>
+  <text x="0" y="0" text-anchor="middle" class="dim">Ø70</text>
+</g>
+  <text x="479" y="466" text-anchor="middle" class="dim-amber" font-size="8.2">Sede 2× 6806-2RS</text>
+  <rect x="732" y="302" width="346" height="240" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <rect x="732" y="326" width="346" height="148" fill="url(#grid-major)" opacity="0.28"/>
+  <rect x="732" y="302" width="346" height="24" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="0.9"/>
+  <text x="741" y="317.5" class="subtitle" font-size="10.2" fill="#1e3a8a">6. 09_staffa_nema17 + 10_sportello</text>
+  <rect x="1026.0" y="306" width="46.0" height="16" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.8"/>
+  <text x="1049.0" y="317" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.5" font-weight="700" fill="#1d4ed8">P1S</text>
+  <rect x="732" y="474" width="346" height="68" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+  <text x="741" y="490" class="label" font-size="9.2">A cosa serve: <tspan font-weight="500" fill="#334155">Tendicinghia ±4 mm + sportello accesso Pi 5/NVMe</tspan></text>
+  <text x="741" y="509" class="label" font-size="9.2">Stampante: <tspan font-weight="500" fill="#334155">Bambu Lab P1S (PETG / ASA, 0.20 mm)</tspan></text>
+  <text x="741" y="528" class="label" font-size="9.2">Inserti / Viti: <tspan font-weight="500" fill="#334155">4× M3 motore + 4× M3 sportello + ventola 60 mm</tspan></text>
+  <rect x="764" y="356" width="88" height="86" rx="4" class="part3d"/>
+  <circle cx="808" cy="399" r="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+  <rect x="780" y="372" width="12" height="5" rx="2.5" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+  <rect x="826" y="372" width="12" height="5" rx="2.5" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+  <rect x="780" y="421" width="12" height="5" rx="2.5" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+  <rect x="826" y="421" width="12" height="5" rx="2.5" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
+  <text x="808" y="350" text-anchor="middle" class="dim-blue" font-size="8.5">09_staffa NEMA 17</text>
+  <text x="808" y="456" text-anchor="middle" class="dim" font-size="8.2">Asole ±4 mm</text>
+  <line x1="874" y1="338" x2="874" y2="466" stroke="#cbd5e1" stroke-width="1.0" stroke-dasharray="4,3"/>
+  <rect x="912" y="356" width="114" height="96" rx="4" class="part3d"/>
+  <circle cx="920" cy="364" r="2.6" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+  <circle cx="1018" cy="364" r="2.6" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+  <circle cx="920" cy="444" r="2.6" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+  <circle cx="1018" cy="444" r="2.6" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+  <circle cx="969.0" cy="404.0" r="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.1"/>
+  <circle cx="969.0" cy="404.0" r="9" fill="none" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="6,3"/>
+  <circle cx="969.0" cy="404.0" r="17" fill="none" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="6,3"/>
+  <circle cx="969.0" cy="404.0" r="24" fill="none" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="6,3"/>
+  <line x1="944.0" y1="404.0" x2="994.0" y2="404.0" stroke="#1d4ed8" stroke-width="0.8"/>
+  <line x1="956.5" y1="382.3" x2="981.5" y2="425.7" stroke="#1d4ed8" stroke-width="0.8"/>
+  <line x1="981.5" y1="382.3" x2="956.5" y2="425.7" stroke="#1d4ed8" stroke-width="0.8"/>
+  <text x="969.0" y="442.0" text-anchor="middle" class="dim-blue" font-size="8">Griglia 60 mm</text>
+<line x1="912.0" y1="356.0" x2="912.0" y2="343.0" class="ext-line"/>
+<line x1="1026.0" y1="356.0" x2="1026.0" y2="343.0" class="ext-line"/>
+<line x1="912.0" y1="347.0" x2="1026.0" y2="347.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="950.0" y="334.5" width="38.0" height="12" rx="2" fill="#ffffff" opacity="0.93"/>
+<text x="969.0" y="344.0" text-anchor="middle" class="dim">189.3</text>
+<line x1="1026.0" y1="356.0" x2="1044.0" y2="356.0" class="ext-line"/>
+<line x1="1026.0" y1="452.0" x2="1044.0" y2="452.0" class="ext-line"/>
+<line x1="1040.0" y1="356.0" x2="1040.0" y2="452.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<g transform="translate(1049.0,404.0) rotate(-90)">
+  <rect x="-19.0" y="-9.5" width="38.0" height="12" rx="2" fill="#ffffff" opacity="0.93"/>
+  <text x="0" y="0" text-anchor="middle" class="dim">174.3</text>
+</g>
+  <rect x="22" y="548" width="588" height="34" fill="#ffffff" stroke="#0f172a" stroke-width="1.0"/>
+  <text x="32" y="562" class="label" font-size="9.2">PARAMETRI STAMPA 3D: Tolleranza ±0.20 mm • Inserti a caldo M3: sede Ø 4.0 mm • Infill 30–40% Gyroid, 4 perimetri</text>
+  <text x="32" y="575" class="label-sm" font-size="8.8">Layer: 0.16 mm su 08_mozzo_cavo (profilo GT2 80T) • 0.20 mm su tutte le altre parti • 04a/04b stampato face-down su PEI</text>
+  <g transform="translate(620,548)">
+    <rect x="0" y="0" width="458" height="34" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>
+    <line x1="0" y1="17" x2="458" y2="17" stroke="#0f172a" stroke-width="0.8"/>
+    <line x1="304" y1="0" x2="304" y2="17" stroke="#0f172a" stroke-width="0.8"/>
+    <text x="8" y="12.2" class="title" font-size="10.5">RetroLab OS &amp; SpinCade v0.4.0</text>
+    <text x="312" y="12.2" class="mono" font-weight="700">TAV. MEC 02/02 | mm</text>
+    <text x="8" y="29" class="label-sm" font-size="9.2">Davide A. Cusano — RetroLab © 2026 | Dettaglio Piccole Parti 3D (P1S / H2D)</text>
+  </g>
+</svg>

@@ -908,7 +908,7 @@ export const StandbyOverlay: React.FC<StandbyOverlayProps> = ({
                   color: 'var(--text-primary)',
                 }}
               >
-                SpinCade — by Davide A. Cusano © 2026
+                SpinCade — by Davide A. Cusano — RetroLab © 2026
               </span>
               <span
                 className="font-mono"

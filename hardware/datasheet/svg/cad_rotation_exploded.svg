@@ -1,0 +1,311 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="1100" height="600">
+  <defs>
+    <pattern id="grid-minor" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.5"/>
+    </pattern>
+    <pattern id="grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#grid-minor)"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>
+    </pattern>
+    <pattern id="hatch-blue" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#1d4ed8" stroke-width="1.0" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-amber" width="5" height="5" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="#b45309" stroke-width="1.1" opacity="0.40"/>
+    </pattern>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#b45309"/>
+    </marker>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 700; fill: #0f172a; font-size: 11px; }
+      .label { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 700; fill: #0f172a; font-size: 10.5px; }
+      .label-md { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 600; fill: #1e293b; font-size: 10px; }
+      .label-sm { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 500; fill: #334155; font-size: 9.5px; }
+      .dim { font-family: 'Consolas', 'Courier New', monospace; font-weight: 700; fill: #dc2626; font-size: 9.5px; }
+      .dim-blue { font-family: 'Consolas', 'Courier New', monospace; font-weight: 700; fill: #1d4ed8; font-size: 9.5px; }
+      .dim-amber { font-family: 'Consolas', 'Courier New', monospace; font-weight: 700; fill: #b45309; font-size: 9.5px; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; fill: #0f172a; font-size: 9.5px; }
+      .part3d { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 1.4; stroke-linejoin: round; }
+      .part3d-dark { fill: #bfdbfe; stroke: #1d4ed8; stroke-width: 1.3; stroke-linejoin: round; }
+      .part3d-light { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 1.1; stroke-linejoin: round; }
+      .metal { fill: #fef3c7; stroke: #b45309; stroke-width: 1.4; stroke-linejoin: round; }
+      .metal-dark { fill: #fde68a; stroke: #b45309; stroke-width: 1.3; stroke-linejoin: round; }
+      .axis { fill: none; stroke: #64748b; stroke-width: 1.0; stroke-dasharray: 9,4,2,4; }
+      .dim-line { fill: none; stroke: #dc2626; stroke-width: 0.9; }
+      .ext-line { fill: none; stroke: #dc2626; stroke-width: 0.6; opacity: 0.75; }
+      .callout { fill: none; stroke: #475569; stroke-width: 0.9; }
+      .cable { fill: none; stroke: #dc2626; stroke-width: 4.0; stroke-linecap: round; stroke-linejoin: round; }
+      .cable-inner { fill: none; stroke: #fca5a5; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6,4; }
+      .screw { fill: #f59e0b; stroke: #78350f; stroke-width: 0.9; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="600" fill="#ffffff"/>
+  <rect x="10" y="10" width="1080" height="580" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+  <rect x="14" y="14" width="1072" height="572" fill="none" stroke="#0f172a" stroke-width="0.6"/>
+  <rect x="14" y="14" width="1072" height="34" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="24" y="35" class="title" font-size="12.5">TAVOLA MECCANICA 01 — ESPLOSO ROTAZIONE 0° ↔ 90° TATE</text>
+  <g transform="translate(715,21)">
+    <rect x="0" y="2" width="14" height="12" rx="2" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+    <text x="19" y="11.5" class="label-sm">Stampato 3D</text>
+    <rect x="92" y="2" width="14" height="12" rx="2" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+    <text x="111" y="11.5" class="label-sm">Comprato / Metallo</text>
+    <line x1="215" y1="8" x2="233" y2="8" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+    <text x="239" y="11.5" class="label-sm">Cavo FPC/HDMI (0 torsione)</text>
+  </g>
+  <rect x="22" y="54" width="1056" height="334" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.0"/>
+  <rect x="22" y="54" width="1056" height="334" fill="url(#grid-major)" opacity="0.32"/>
+  <rect x="30" y="60" width="320" height="20" rx="3" fill="#eff6ff" stroke="#93c5fd" stroke-width="0.8"/>
+  <text x="38" y="73.5" class="label-md" fill="#1e3a8a">ESPLOSO ASSIALE (LATO DISPLAY → LATO MOTORE / PI 5)</text>
+  <rect x="358" y="60" width="236" height="20" rx="3" fill="#fefce8" stroke="#fcd34d" stroke-width="0.8"/>
+  <text x="366" y="73.5" class="label-sm" fill="#92400e">Asse inclinato 16° nel cabinet • Corsa: 0° ↔ 90°</text>
+  <line x1="34" y1="228.0" x2="905" y2="228.0" class="axis"/>
+  <text x="36" y="223.0" class="label-sm" fill="#64748b" font-size="8.5">ASSE ROTAZIONE</text>
+  <g id="layer1-display">
+    <polygon points="56,158 118,144 118,312 56,298" fill="#1e293b" stroke="#b45309" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="118,144 130,147 130,309 118,312" fill="#fde68a" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="62,168 112,157 112,299 62,288" fill="#334155" stroke="#94a3b8" stroke-width="0.8"/>
+    <path d="M 78,214 A 14,14 0 0,1 98,224" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+    <path d="M 98,236 A 14,14 0 0,1 78,226" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+    <text x="87" y="205" text-anchor="middle" fill="#e2e8f0" font-family="Segoe UI, Arial" font-size="9" font-weight="700">7" DSI</text>
+    <text x="87" y="256" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="8.5">165×102</text>
+    <rect x="130" y="214" width="10" height="28" rx="1.5" fill="#16a34a" stroke="#14532d" stroke-width="0.9"/>
+    <line x1="136" y1="165" x2="152" y2="165" stroke="#b45309" stroke-width="1.6" stroke-dasharray="2,1"/>
+    <rect x="148" y="162.5" width="4" height="5" rx="0.8" class="screw"/>
+    <line x1="136" y1="195" x2="152" y2="195" stroke="#b45309" stroke-width="1.6" stroke-dasharray="2,1"/>
+    <rect x="148" y="192.5" width="4" height="5" rx="0.8" class="screw"/>
+    <line x1="136" y1="261" x2="152" y2="261" stroke="#b45309" stroke-width="1.6" stroke-dasharray="2,1"/>
+    <rect x="148" y="258.5" width="4" height="5" rx="0.8" class="screw"/>
+    <line x1="136" y1="291" x2="152" y2="291" stroke="#b45309" stroke-width="1.6" stroke-dasharray="2,1"/>
+    <rect x="148" y="288.5" width="4" height="5" rx="0.8" class="screw"/>
+    <text x="145" y="156" text-anchor="middle" class="dim-amber" font-size="8.5">4×M3</text>
+  </g>
+  <g id="layer2-cradle">
+    <ellipse cx="212" cy="228" rx="34" ry="88" class="part3d-dark"/>
+    <ellipse cx="204" cy="228" rx="34" ry="88" class="part3d"/>
+    <ellipse cx="204" cy="228" rx="26" ry="70" class="part3d-light"/>
+    <rect x="193" y="206" width="22" height="44" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.1"/>
+    <circle cx="204" cy="165" r="3.2" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+    <circle cx="186" cy="195" r="3.2" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+    <circle cx="186" cy="261" r="3.2" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+    <circle cx="204" cy="291" r="3.2" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+    <line x1="248" y1="202" x2="270" y2="202" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="3,2"/>
+    <rect x="266" y="199.5" width="4" height="5" rx="0.8" class="screw"/>
+    <line x1="248" y1="254" x2="270" y2="254" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="3,2"/>
+    <rect x="266" y="251.5" width="4" height="5" rx="0.8" class="screw"/>
+    <text x="260" y="194" text-anchor="middle" class="dim-blue" font-size="8.5">4×M3</text>
+  </g>
+  <g id="layer3-hub">
+    <rect x="288" y="178" width="16" height="36" class="part3d"/>
+    <rect x="288" y="242" width="16" height="36" class="part3d"/>
+    <rect x="288" y="178" width="16" height="36" fill="url(#hatch-blue)"/>
+    <rect x="288" y="242" width="16" height="36" fill="url(#hatch-blue)"/>
+    <rect x="304" y="198" width="104" height="16" class="part3d"/>
+    <rect x="304" y="242" width="104" height="16" class="part3d"/>
+    <rect x="304" y="198" width="104" height="16" fill="url(#hatch-blue)"/>
+    <rect x="304" y="242" width="104" height="16" fill="url(#hatch-blue)"/>
+    <rect x="408" y="166" width="30" height="48" class="part3d-dark"/>
+    <rect x="408" y="242" width="30" height="48" class="part3d-dark"/>
+    <rect x="405" y="162" width="4" height="52" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.0"/>
+    <rect x="437" y="162" width="4" height="52" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.0"/>
+    <rect x="405" y="242" width="4" height="52" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.0"/>
+    <rect x="437" y="242" width="4" height="52" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.0"/>
+    <line x1="411" y1="168" x2="435" y2="168" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="173" x2="435" y2="173" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="178" x2="435" y2="178" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="183" x2="435" y2="183" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="188" x2="435" y2="188" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="193" x2="435" y2="193" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="198" x2="435" y2="198" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="203" x2="435" y2="203" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="208" x2="435" y2="208" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="246" x2="435" y2="246" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="251" x2="435" y2="251" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="256" x2="435" y2="256" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="261" x2="435" y2="261" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="266" x2="435" y2="266" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="271" x2="435" y2="271" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="276" x2="435" y2="276" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="281" x2="435" y2="281" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <line x1="411" y1="286" x2="435" y2="286" stroke="#1e40af" stroke-width="1.0" opacity="0.65"/>
+    <rect x="288" y="214" width="153" height="28" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.1"/>
+    <rect x="418" y="159" width="10" height="6" rx="1.5" fill="#10b981" stroke="#065f46" stroke-width="1.1"/>
+    <text x="423" y="153" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.5" font-weight="700" fill="#065f46">Magnete Ø6×2</text>
+<line x1="356.0" y1="214.0" x2="356.0" y2="242.0" class="dim-line" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="342.0" y="222.0" width="28.0" height="12" rx="2" fill="#ffffff" opacity="0.93"/>
+<text x="356.0" y="231.5" text-anchor="middle" class="dim">Ø22</text>
+    <text x="356" y="191" text-anchor="middle" class="dim-blue" font-size="8.5">Ø29.85 est.</text>
+    <text x="423" y="306" text-anchor="middle" class="dim-blue" font-size="9">GT2 80T</text>
+  </g>
+  <g id="layer4-bulkhead">
+    <rect x="498" y="136" width="54" height="46" class="part3d"/>
+    <rect x="498" y="274" width="54" height="46" class="part3d"/>
+    <rect x="498" y="136" width="54" height="46" fill="url(#hatch-blue)"/>
+    <rect x="498" y="274" width="54" height="46" fill="url(#hatch-blue)"/>
+    <rect x="498" y="182" width="54" height="92" fill="#f8fafc" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <rect x="503" y="184" width="17" height="15" class="metal"/>
+    <rect x="503" y="184" width="17" height="15" fill="url(#hatch-amber)"/>
+    <circle cx="511.5" cy="191.5" r="4.2" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/>
+    <rect x="503" y="257" width="17" height="15" class="metal"/>
+    <rect x="503" y="257" width="17" height="15" fill="url(#hatch-amber)"/>
+    <circle cx="511.5" cy="264.5" r="4.2" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/>
+    <line x1="503" y1="199" x2="503" y2="257" stroke="#b45309" stroke-width="0.9" stroke-dasharray="2,2"/>
+    <line x1="520" y1="199" x2="520" y2="257" stroke="#b45309" stroke-width="0.9" stroke-dasharray="2,2"/>
+    <rect x="530" y="184" width="17" height="15" class="metal"/>
+    <rect x="530" y="184" width="17" height="15" fill="url(#hatch-amber)"/>
+    <circle cx="538.5" cy="191.5" r="4.2" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/>
+    <rect x="530" y="257" width="17" height="15" class="metal"/>
+    <rect x="530" y="257" width="17" height="15" fill="url(#hatch-amber)"/>
+    <circle cx="538.5" cy="264.5" r="4.2" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/>
+    <line x1="530" y1="199" x2="530" y2="257" stroke="#b45309" stroke-width="0.9" stroke-dasharray="2,2"/>
+    <line x1="547" y1="199" x2="547" y2="257" stroke="#b45309" stroke-width="0.9" stroke-dasharray="2,2"/>
+    <rect x="484" y="151" width="14" height="10" rx="1.5" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+    <circle cx="491" cy="156" r="2.2" fill="#10b981"/>
+    <text x="560" y="159" class="dim-amber" font-size="8.8">Hall 0° LAND</text>
+    <line x1="498" y1="156" x2="556" y2="156" stroke="#b45309" stroke-width="0.8" stroke-dasharray="2,2"/>
+    <rect x="484" y="295" width="14" height="10" rx="1.5" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+    <circle cx="491" cy="300" r="2.2" fill="#10b981"/>
+    <text x="560" y="303" class="dim-amber" font-size="8.8">Hall 90° TATE</text>
+    <line x1="498" y1="300" x2="556" y2="300" stroke="#b45309" stroke-width="0.8" stroke-dasharray="2,2"/>
+    <text x="525" y="334" text-anchor="middle" class="dim-amber" font-size="8.8">2× 6806-2RS (Ø30×42×7)</text>
+  </g>
+  <g id="layer5-drive">
+    <circle cx="670" cy="228" r="36" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="5,3"/>
+    <circle cx="670" cy="228" r="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.1"/>
+    <text x="670" y="185" text-anchor="middle" class="dim-blue" font-size="8.5">Piano GT2 80T</text>
+    <path d="M 638,244 L 704,319 A 15,15 0 0,0 734,306 L 704,218 A 36,36 0 0,0 638,244 Z" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M 638,244 L 704,319 A 15,15 0 0,0 734,306 L 704,218 A 36,36 0 0,0 638,244 Z" fill="none" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4,3"/>
+    <circle cx="719" cy="312" r="14" class="metal-dark"/>
+    <circle cx="719" cy="312" r="4.5" fill="#475569" stroke="#0f172a" stroke-width="1.0"/>
+    <text x="688" y="343" text-anchor="middle" class="dim-amber" font-size="8.8">Puleggia 20T</text>
+    <rect x="746" y="274" width="12" height="76" rx="2" class="part3d"/>
+    <rect x="746" y="344" width="66" height="10" rx="2" class="part3d"/>
+    <rect x="762" y="346.5" width="16" height="5" rx="2.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="0.9"/>
+    <rect x="788" y="346.5" width="16" height="5" rx="2.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="0.9"/>
+    <text x="782" y="366" text-anchor="middle" class="dim-blue" font-size="8.5">09_staffa (asole ±4 mm)</text>
+    <rect x="758" y="282" width="48" height="60" rx="3" class="metal"/>
+    <rect x="758" y="290" width="48" height="44" fill="#fde68a" stroke="#b45309" stroke-width="0.9"/>
+    <rect x="719" y="309" width="39" height="6" fill="#94a3b8" stroke="#334155" stroke-width="0.9"/>
+    <text x="782" y="309" text-anchor="middle" class="label" font-size="9" fill="#78350f">NEMA 17</text>
+    <text x="782" y="321" text-anchor="middle" class="label-sm" font-size="8.2" fill="#92400e">Pancake 23mm</text>
+    <rect x="718" y="152" width="132" height="42" rx="4" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.0"/>
+    <text x="784" y="166" text-anchor="middle" class="label" font-size="9.5" fill="#92400e">Rapporto 4:1 (80T/20T)</text>
+    <text x="784" y="178" text-anchor="middle" class="label-sm" font-size="8.5" fill="#78350f">Coppia 4× • TMC2209</text>
+    <text x="784" y="189" text-anchor="middle" class="label-sm" font-size="8.5" fill="#78350f">StealthChop2 silenzioso</text>
+  </g>
+  <g id="layer6-cable-pi5">
+    <path d="M 140,228 L 868,228 C 902,228 912,244 912,268 L 912,282" class="cable"/>
+    <path d="M 140,228 L 868,228 C 902,228 912,244 912,268 L 912,282" class="cable-inner"/>
+    <rect x="822" y="200" width="184" height="20" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.0"/>
+    <text x="914" y="213.5" text-anchor="middle" class="dim" font-size="8.8">Cavo piatto FPC/HDMI (ZERO torsione)</text>
+    <rect x="862" y="282" width="194" height="74" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+    <rect x="872" y="292" width="84" height="44" rx="3" fill="#166534" stroke="#14532d" stroke-width="1.0"/>
+    <text x="914" y="311" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">Raspberry Pi 5</text>
+    <text x="914" y="324" text-anchor="middle" fill="#bbf7d0" font-family="Consolas, monospace" font-size="8.2">+ NVMe SSD HAT</text>
+    <rect x="902" y="278" width="20" height="8" rx="1.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.9"/>
+    <text x="964" y="305" class="label" font-size="9.5" fill="#14532d">FISSO SULLA BASE</text>
+    <text x="964" y="319" class="label-sm" font-size="8.5" fill="#166534">• Non ruota mai!</text>
+    <text x="964" y="331" class="label-sm" font-size="8.5" fill="#166534">• Cavo entra dritto</text>
+    <text x="964" y="343" class="label-sm" font-size="8.5" fill="#166534">• Accesso da sportello</text>
+    <line x1="852" y1="362" x2="1064" y2="362" stroke="#475569" stroke-width="2.2"/>
+    <text x="958" y="374" text-anchor="middle" class="label-sm" font-size="8.5">Base fissa del cabinet SpinCade</text>
+  </g>
+  <rect x="28.0" y="88" width="112.0" height="44" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.1"/>
+  <text x="84.0" y="101" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#b45309">1. Display 7&quot; DSI</text>
+  <text x="84.0" y="114" text-anchor="middle" class="label-sm" font-size="8.8">165×102 mm (già tuo)</text>
+  <text x="84.0" y="126" text-anchor="middle" class="label-sm" font-size="8.5" fill="#475569">+ 4× viti M3</text>
+  <line x1="84.0" y1="132" x2="84.0" y2="142" stroke="#b45309" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <rect x="146.0" y="88" width="132.0" height="44" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.1"/>
+  <text x="212.0" y="101" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#1d4ed8">2. 07_culla_7pollici</text>
+  <text x="212.0" y="114" text-anchor="middle" class="label-sm" font-size="8.8">Stampato 3D • Ø 204 mm</text>
+  <text x="212.0" y="126" text-anchor="middle" class="label-sm" font-size="8.5" fill="#475569">4× inserti M3 + 4× viti</text>
+  <line x1="212.0" y1="132" x2="212.0" y2="140" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <rect x="289.0" y="88" width="150.0" height="44" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.1"/>
+  <text x="364.0" y="101" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#1d4ed8">3. 08_mozzo_cavo_80T</text>
+  <text x="364.0" y="114" text-anchor="middle" class="label-sm" font-size="8.8">Flangia Ø70 • Foro Ø22</text>
+  <text x="364.0" y="126" text-anchor="middle" class="label-sm" font-size="8.5" fill="#475569">GT2 80T + Magnete Hall</text>
+  <line x1="364.0" y1="132" x2="364.0" y2="158" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <rect x="451.0" y="88" width="148.0" height="44" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.1"/>
+  <text x="525.0" y="101" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#b45309">4. Paratia 16° + 6806</text>
+  <text x="525.0" y="114" text-anchor="middle" class="label-sm" font-size="8.8">2× Cuscinetti Ø30×42×7</text>
+  <text x="525.0" y="126" text-anchor="middle" class="label-sm" font-size="8.5" fill="#475569">2× Sensori Hall (0°/90°)</text>
+  <line x1="525.0" y1="132" x2="525.0" y2="134" stroke="#b45309" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <rect x="641.0" y="88" width="154.0" height="44" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.1"/>
+  <text x="718.0" y="101" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#1d4ed8">5. Cinghia GT2 + NEMA17</text>
+  <text x="718.0" y="114" text-anchor="middle" class="label-sm" font-size="8.8">Puleggia 20T su 09_staffa</text>
+  <text x="718.0" y="126" text-anchor="middle" class="label-sm" font-size="8.5" fill="#475569">Riduzione 4:1 • Silenzioso</text>
+  <line x1="718.0" y1="132" x2="718.0" y2="148" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <rect x="871.0" y="88" width="178.0" height="44" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.1"/>
+  <text x="960.0" y="101" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700" fill="#dc2626">6. Cavo FPC/HDMI → Pi 5</text>
+  <text x="960.0" y="114" text-anchor="middle" class="label-sm" font-size="8.8">Passa dritto nel foro Ø22</text>
+  <text x="960.0" y="126" text-anchor="middle" class="label-sm" font-size="8.5" fill="#475569">Pi 5 fisso sulla base</text>
+  <line x1="960.0" y1="132" x2="960.0" y2="198" stroke="#dc2626" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <rect x="22" y="396" width="588" height="144" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+  <rect x="22" y="396" width="588" height="24" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.0"/>
+  <text x="34" y="412" class="subtitle" fill="#1e3a8a">SEQUENZA DI MONTAGGIO PASSO-PASSO (1 → 6)</text>
+  <circle cx="38" cy="435" r="8" fill="#1d4ed8"/>
+  <text x="38" y="438.5" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">1</text>
+  <text x="52" y="438" class="label" font-size="9.8">Display su Culla:</text>
+  <text x="52" y="450" class="label-sm" font-size="9">inserisci 4 inserti M3 in 07_culla e avvita</text>
+  <text x="52" y="461" class="label-sm" font-size="9">il Display 7&quot; DSI con 4× viti M3.</text>
+  <circle cx="38" cy="469" r="8" fill="#1d4ed8"/>
+  <text x="38" y="472.5" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">2</text>
+  <text x="52" y="472" class="label" font-size="9.8">Cuscinetti in Paratia:</text>
+  <text x="52" y="484" class="label-sm" font-size="9">incastra i 2× cuscinetti 6806-2RS nella sede</text>
+  <text x="52" y="495" class="label-sm" font-size="9">della paratia 16° (03_corpo_centrale).</text>
+  <circle cx="38" cy="503" r="8" fill="#1d4ed8"/>
+  <text x="38" y="506.5" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">3</text>
+  <text x="52" y="506" class="label" font-size="9.8">Mozzo + Culla:</text>
+  <text x="52" y="518" class="label-sm" font-size="9">infila 08_mozzo_cavo da dietro nei cuscinetti</text>
+  <text x="52" y="529" class="label-sm" font-size="9">e avvitalo davanti alla culla (4× M3).</text>
+  <circle cx="328" cy="435" r="8" fill="#1d4ed8"/>
+  <text x="328" y="438.5" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">4</text>
+  <text x="342" y="438" class="label" font-size="9.8">Motore &amp; Cinghia:</text>
+  <text x="342" y="450" class="label-sm" font-size="9">monta NEMA 17 + puleggia 20T su 09_staffa</text>
+  <text x="342" y="461" class="label-sm" font-size="9">e posiziona la cinghia GT2 su 80T e 20T.</text>
+  <circle cx="328" cy="469" r="8" fill="#1d4ed8"/>
+  <text x="328" y="472.5" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">5</text>
+  <text x="342" y="472" class="label" font-size="9.8">Tensione &amp; Hall:</text>
+  <text x="342" y="484" class="label-sm" font-size="9">tendi la cinghia con le asole ±4 mm e fissa</text>
+  <text x="342" y="495" class="label-sm" font-size="9">i 2 sensori Hall A3144 (0° LAND / 90° TATE).</text>
+  <circle cx="328" cy="503" r="8" fill="#1d4ed8"/>
+  <text x="328" y="506.5" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">6</text>
+  <text x="342" y="506" class="label" font-size="9.8">Cavo Video → Pi 5:</text>
+  <text x="342" y="518" class="label-sm" font-size="9">infila il cavo piatto FPC/HDMI dritto nel</text>
+  <text x="342" y="529" class="label-sm" font-size="9">foro cavo Ø 22 mm fino al Raspberry Pi 5.</text>
+  <rect x="620" y="396" width="458" height="144" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="1.2"/>
+  <rect x="620" y="396" width="458" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.0"/>
+  <text x="632" y="412" class="subtitle" fill="#991b1b">PERCHÉ IL CAVO VIDEO NON SI ATTORCIGLIA MAI</text>
+  <rect x="630" y="428" width="4" height="28" rx="1.5" fill="#dc2626"/>
+  <text x="641" y="437" class="label" font-size="9.8" fill="#991b1b">1. Albero cavo passante Ø 22 mm:</text>
+  <text x="641" y="449" class="label-sm" font-size="9">il cavo piatto (adattatore passivo DSI-to-HDMI) passa esattamente</text>
+  <text x="641" y="460" class="label-sm" font-size="9">lungo l'asse di rotazione centrale, senza spostamento laterale né sfregamenti.</text>
+  <rect x="630" y="462" width="4" height="28" rx="1.5" fill="#dc2626"/>
+  <text x="641" y="471" class="label" font-size="9.8" fill="#991b1b">2. Finecorsa Hall 0° ↔ 90° (MAI 360°):</text>
+  <text x="641" y="483" class="label-sm" font-size="9">il display ruota solo di 90° avanti e indietro (Landscape ↔ TATE),</text>
+  <text x="641" y="494" class="label-sm" font-size="9">fermato con precisione dai 2 sensori Hall A3144: impossibile fare giri completi!</text>
+  <rect x="630" y="496" width="4" height="28" rx="1.5" fill="#dc2626"/>
+  <text x="641" y="505" class="label" font-size="9.8" fill="#991b1b">3. Flessione dolce su tratto libero:</text>
+  <text x="641" y="517" class="label-sm" font-size="9">su ~15 cm di cavo ultra-flessibile verso il Pi 5 fisso sulla base, 90° equivalgono</text>
+  <text x="641" y="528" class="label-sm" font-size="9">a soli 0,6°/mm di torsione dolce — durata infinita senza contatti striscianti.</text>
+  <rect x="22" y="546" width="588" height="36" fill="#ffffff" stroke="#0f172a" stroke-width="1.0"/>
+  <text x="32" y="561" class="label" font-size="9.5">NOTE MECCANICHE: Tolleranza stampa 3D ±0.20 mm • Cuscinetti 6806-2RS (Ø30×42×7) • Cinghia GT2 chiusa</text>
+  <text x="32" y="575" class="label-sm" font-size="9">Materiali: PETG-CF / ASA per 08_mozzo_cavo (layer 0.16 mm su denti GT2 80T) • PETG 0.20 mm per 07_culla e 09_staffa</text>
+  <g transform="translate(620,546)">
+    <rect x="0" y="0" width="458" height="36" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>
+    <line x1="0" y1="18" x2="458" y2="18" stroke="#0f172a" stroke-width="0.8"/>
+    <line x1="304" y1="0" x2="304" y2="18" stroke="#0f172a" stroke-width="0.8"/>
+    <text x="8" y="13" class="title" font-size="10.5">RetroLab OS &amp; SpinCade v0.4.0</text>
+    <text x="312" y="13" class="mono" font-weight="700">TAV. MEC 01/02 | mm</text>
+    <text x="8" y="30.5" class="label-sm" font-size="9.2">Davide A. Cusano — RetroLab © 2026 | Meccanismo di Rotazione 0° ↔ 90° TATE</text>
+  </g>
+</svg>

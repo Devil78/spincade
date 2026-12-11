@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560">
+  <defs>
+    <!-- Engineering Grid -->
+    <pattern id="grid20" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.6"/>
+    </pattern>
+    <pattern id="grid100" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#grid20)"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#cbd5e1" stroke-width="0.9"/>
+    </pattern>
+
+    <!-- Arrow Markers -->
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-ora" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-grn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-gnd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #475569; }
+      .box-hdr { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .box-hdr-w { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .lbl { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #1e293b; }
+      .lbl-b { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #0f172a; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 11px; fill: #0f172a; }
+      .mono-b { font-family: 'Consolas', 'Courier New', monospace; font-size: 11px; font-weight: 700; fill: #0f172a; }
+      .mono-sm { font-family: 'Consolas', 'Courier New', monospace; font-size: 10px; fill: #334155; }
+      .warn-t { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5px; font-weight: 700; fill: #991b1b; }
+      .wire-12v { fill: none; stroke: #dc2626; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+      .wire-5v  { fill: none; stroke: #ea580c; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+      .wire-3v  { fill: none; stroke: #2563eb; stroke-width: 2.0; stroke-linejoin: round; stroke-linecap: round; }
+      .wire-gnd { fill: none; stroke: #1e293b; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+      .wire-sig { fill: none; stroke: #16a34a; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+      .comp-box { fill: #ffffff; stroke: #334155; stroke-width: 1.5; rx: 5; }
+    </style>
+  </defs>
+
+  <!-- Sheet Background & Technical Frame -->
+  <rect x="0" y="0" width="1100" height="560" fill="#f8fafc"/>
+  <rect x="12" y="12" width="1076" height="536" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+  <rect x="16" y="16" width="1068" height="528" fill="url(#grid100)" stroke="#94a3b8" stroke-width="0.7"/>
+
+  <!-- Header Bar -->
+  <rect x="16" y="16" width="1068" height="34" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="28" y="38" class="title">SCHEMA 1 — DISTRIBUZIONE ALIMENTAZIONE DUAL-RAIL (12V → 5.10V) &amp; STAR-GND</text>
+  <text x="1072" y="37" text-anchor="end" class="mono-b">DOC-PWR-01  |  REV 0.3.5  |  A4 LANDSCAPE</text>
+
+  <!-- ==================== INPUT STAGE (LEFT) ==================== -->
+  <!-- PSU 12V Box -->
+  <rect x="28" y="92" width="118" height="92" class="comp-box"/>
+  <rect x="28" y="92" width="118" height="24" rx="5" fill="#dc2626"/>
+  <rect x="28" y="108" width="118" height="8" fill="#dc2626"/>
+  <text x="87" y="108" text-anchor="middle" class="box-hdr-w">INGRESSO DC</text>
+  <text x="87" y="134" text-anchor="middle" class="lbl-b">Alimentatore</text>
+  <text x="87" y="150" text-anchor="middle" class="mono-b" fill="#dc2626">12V 5A / 6A</text>
+  <text x="87" y="166" text-anchor="middle" class="mono-sm">Barrel / Morsetti</text>
+  <text x="139" y="126" text-anchor="end" class="mono-b" fill="#dc2626">+</text>
+  <text x="139" y="172" text-anchor="end" class="mono-b">−</text>
+
+  <!-- +12V Wire from PSU to Switch -->
+  <path d="M 146 122 L 178 122" class="wire-12v"/>
+  <!-- Interruttore Bipolare 10A -->
+  <rect x="172" y="96" width="54" height="44" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="3,2" rx="4"/>
+  <circle cx="180" cy="122" r="3" fill="#dc2626"/>
+  <circle cx="218" cy="122" r="3" fill="#dc2626"/>
+  <line x1="180" y1="122" x2="214" y2="108" stroke="#dc2626" stroke-width="2.4"/>
+  <text x="199" y="88" text-anchor="middle" class="lbl-b">Interruttore</text>
+  <text x="199" y="153" text-anchor="middle" class="mono-sm">Bipolare 10A</text>
+
+  <!-- Wire Switch to Fuse 6A -->
+  <path d="M 220 122 L 248 122" class="wire-12v"/>
+  <!-- Fusibile Principale 6A -->
+  <rect x="248" y="112" width="44" height="20" fill="#ffffff" stroke="#dc2626" stroke-width="1.8" rx="3"/>
+  <line x1="248" y1="122" x2="292" y2="122" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="270" y="104" text-anchor="middle" class="lbl-b">F1: 6A</text>
+  <text x="270" y="146" text-anchor="middle" class="mono-sm">Principale</text>
+
+  <!-- Wire Fuse 6A to WAGO +12V -->
+  <path d="M 292 122 L 326 122" class="wire-12v" marker-end="url(#arr-red)"/>
+
+  <!-- MORSETTO WAGO +12V -->
+  <rect x="328" y="88" width="66" height="248" fill="#fef2f2" stroke="#dc2626" stroke-width="2" rx="5"/>
+  <rect x="328" y="88" width="66" height="26" rx="5" fill="#dc2626"/>
+  <rect x="328" y="106" width="66" height="8" fill="#dc2626"/>
+  <text x="361" y="105" text-anchor="middle" class="box-hdr-w">WAGO</text>
+  <text x="361" y="130" text-anchor="middle" class="mono-b" fill="#dc2626">+12V</text>
+  <text x="361" y="146" text-anchor="middle" class="mono-sm">Nodo</text>
+  <text x="361" y="160" text-anchor="middle" class="mono-sm">Distrib.</text>
+  <circle cx="386" cy="100" r="3.5" fill="#dc2626"/>
+  <circle cx="386" cy="216" r="3.5" fill="#dc2626"/>
+  <circle cx="386" cy="312" r="3.5" fill="#dc2626"/>
+
+  <!-- ==================== RAMO A: MOTORE STEPPER (TOP) ==================== -->
+  <text x="415" y="74" class="lbl-b" fill="#dc2626">RAMO A — POTENZA MOTORE (18 AWG)</text>
+  <path d="M 394 100 L 434 100" class="wire-12v"/>
+  <!-- Fusibile Motore 3A -->
+  <rect x="434" y="90" width="44" height="20" fill="#ffffff" stroke="#dc2626" stroke-width="1.8" rx="3"/>
+  <line x1="434" y1="100" x2="478" y2="100" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="456" y="86" text-anchor="middle" class="mono-b">F2: 3A</text>
+
+  <!-- Wire to Capacitor Node & TMC2209 -->
+  <path d="M 478 100 L 634 100" class="wire-12v" marker-end="url(#arr-red)"/>
+  <circle cx="534" cy="100" r="3.8" fill="#dc2626"/>
+
+  <!-- Condensatore Elettrolitico 470-1000uF 35V Low-ESR -->
+  <line x1="534" y1="100" x2="534" y2="124" stroke="#dc2626" stroke-width="2.2"/>
+  <!-- Positive plate -->
+  <line x1="520" y1="124" x2="548" y2="124" stroke="#1e293b" stroke-width="3"/>
+  <text x="512" y="122" class="mono-b" fill="#dc2626">+</text>
+  <!-- Negative curved plate -->
+  <path d="M 520 135 Q 534 129 548 135" fill="none" stroke="#1e293b" stroke-width="2.6"/>
+  <line x1="534" y1="133" x2="534" y2="156" stroke="#1e293b" stroke-width="2.2"/>
+  <circle cx="534" cy="156" r="3.5" fill="#1e293b"/>
+
+  <!-- Callout Box for Capacitor -->
+  <rect x="408" y="118" width="102" height="48" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2" rx="4"/>
+  <text x="459" y="132" text-anchor="middle" class="warn-t">C1 OBBLIGATORIO</text>
+  <text x="459" y="145" text-anchor="middle" class="mono-b" fill="#991b1b">470–1000µF 35V</text>
+  <text x="459" y="158" text-anchor="middle" class="mono-sm">Low-ESR vicino VMOT</text>
+
+  <!-- TMC2209 Driver Box -->
+  <rect x="638" y="66" width="180" height="106" class="comp-box"/>
+  <rect x="638" y="66" width="180" height="24" rx="5" fill="#334155"/>
+  <rect x="638" y="82" width="180" height="8" fill="#334155"/>
+  <text x="728" y="82" text-anchor="middle" class="box-hdr-w">DRIVER TMC2209</text>
+  <text x="646" y="104" class="mono-b" fill="#dc2626">VMOT (+12V)</text>
+  <text x="646" y="122" class="mono-b" fill="#2563eb">VIO (+3.3V Pi 5)</text>
+  <text x="646" y="140" class="mono-sm">Vref: 0.80–0.85V (0.6A)</text>
+  <text x="646" y="160" class="mono-b">GND (VMOT)</text>
+  <text x="810" y="106" text-anchor="end" class="mono-sm">1A</text>
+  <text x="810" y="122" text-anchor="end" class="mono-sm">1B</text>
+  <text x="810" y="138" text-anchor="end" class="mono-sm">2A</text>
+  <text x="810" y="154" text-anchor="end" class="mono-sm">2B</text>
+
+  <!-- 4 Coil Wires to NEMA 17 -->
+  <line x1="818" y1="102" x2="878" y2="102" stroke="#16a34a" stroke-width="1.8"/>
+  <line x1="818" y1="118" x2="878" y2="118" stroke="#16a34a" stroke-width="1.8"/>
+  <line x1="818" y1="134" x2="878" y2="134" stroke="#2563eb" stroke-width="1.8"/>
+  <line x1="818" y1="150" x2="878" y2="150" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="848" y="96" text-anchor="middle" class="mono-sm">4 fili</text>
+
+  <!-- NEMA 17 Pancake Motor -->
+  <rect x="878" y="66" width="192" height="106" class="comp-box"/>
+  <rect x="878" y="66" width="192" height="24" rx="5" fill="#0f766e"/>
+  <rect x="878" y="82" width="192" height="8" fill="#0f766e"/>
+  <text x="974" y="82" text-anchor="middle" class="box-hdr-w">NEMA 17 PANCAKE</text>
+  <circle cx="916" cy="128" r="24" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="916" y="133" text-anchor="middle" class="title" fill="#0f766e">M</text>
+  <text x="950" y="114" class="lbl-b">Rotazione 0°/90°</text>
+  <text x="950" y="130" class="mono-sm">0.8A–1.0A · GT2 3:1</text>
+  <text x="950" y="146" class="mono-sm">StealthChop2 1/16</text>
+  <text x="950" y="162" class="warn-t">NO hot-plug motore!</text>
+
+  <!-- TMC2209 + C1 Dedicated 18 AWG GND Return -->
+  <path d="M 534 156 L 638 156" class="wire-gnd"/>
+  <path d="M 604 156 L 604 452" class="wire-gnd" marker-end="url(#arr-gnd)"/>
+  <circle cx="604" cy="156" r="3.5" fill="#1e293b"/>
+  <rect x="556" y="168" width="94" height="16" fill="#ffffff" stroke="none"/>
+  <text x="603" y="180" text-anchor="middle" class="mono-sm">18 AWG dedicato</text>
+
+  <!-- ==================== RAMO C: VENTOLA CASE 12V ==================== -->
+  <path d="M 394 216 L 440 216" class="wire-12v" marker-end="url(#arr-red)"/>
+  <rect x="444" y="192" width="144" height="68" class="comp-box"/>
+  <rect x="444" y="192" width="144" height="22" rx="5" fill="#475569"/>
+  <rect x="444" y="206" width="144" height="8" fill="#475569"/>
+  <text x="516" y="207" text-anchor="middle" class="box-hdr-w">RAMO C — VENTOLA</text>
+  <text x="516" y="229" text-anchor="middle" class="lbl-b">Estrazione Case 12V</text>
+  <text x="516" y="244" text-anchor="middle" class="mono-sm">4-pin PWM o IRLZ44N</text>
+  <text x="516" y="256" text-anchor="middle" class="mono-sm" fill="#16a34a">Ctrl: GPIO 12 (PWM0)</text>
+
+  <!-- PWM Signal arrow into Fan -->
+  <path d="M 412 248 L 442 248" class="wire-sig" marker-end="url(#arr-grn)"/>
+  <text x="410" y="244" text-anchor="end" class="mono-sm" fill="#16a34a">PWM</text>
+
+  <!-- Fan GND Return -->
+  <path d="M 564 260 L 564 274 L 584 274 L 584 452" class="wire-gnd" marker-end="url(#arr-gnd)"/>
+
+  <!-- ==================== RAMO B: BUCK 5.10V -> CARICHI LOGICI ==================== -->
+  <text x="404" y="294" class="lbl-b" fill="#ea580c">RAMO B — 18 AWG</text>
+  <path d="M 394 312 L 424 312" class="wire-12v" marker-end="url(#arr-red)"/>
+
+  <!-- Buck Converter Box -->
+  <rect x="428" y="298" width="144" height="92" class="comp-box"/>
+  <rect x="428" y="298" width="144" height="24" rx="5" fill="#ea580c"/>
+  <rect x="428" y="314" width="144" height="8" fill="#ea580c"/>
+  <text x="500" y="314" text-anchor="middle" class="box-hdr-w">BUCK SINCRONO</text>
+  <text x="500" y="338" text-anchor="middle" class="mono-b" fill="#ea580c">5.10V  ≥ 5.0A</text>
+  <text x="500" y="354" text-anchor="middle" class="lbl">Pololu D36V50F5</text>
+  <text x="500" y="370" text-anchor="middle" class="mono-sm">Tarare 5.10V ±0.05V</text>
+  <text x="500" y="384" text-anchor="middle" class="mono-sm">prima di collegare Pi 5</text>
+
+  <!-- Buck GND Return -->
+  <path d="M 480 390 L 480 452" class="wire-gnd" marker-end="url(#arr-gnd)"/>
+  <text x="474" y="424" text-anchor="end" class="mono-sm">IN/OUT (−)</text>
+  <text x="474" y="438" text-anchor="end" class="mono-sm">18 AWG</text>
+
+  <!-- +5.10V Output Wire from Buck to WAGO +5.10V -->
+  <path d="M 572 326 L 672 326" class="wire-5v" marker-end="url(#arr-ora)"/>
+  <circle cx="634" cy="326" r="3.8" fill="#ea580c"/>
+
+  <!-- C2 Output Bulk Cap 2200uF 16V -->
+  <line x1="634" y1="326" x2="634" y2="352" stroke="#ea580c" stroke-width="2.2"/>
+  <line x1="622" y1="352" x2="646" y2="352" stroke="#1e293b" stroke-width="2.8"/>
+  <path d="M 622 362 Q 634 356 646 362" fill="none" stroke="#1e293b" stroke-width="2.4"/>
+  <line x1="634" y1="360" x2="634" y2="452" stroke="#1e293b" stroke-width="2.0" marker-end="url(#arr-gnd)"/>
+  <text x="649" y="352" class="mono-sm">C2: 2200µF</text>
+  <text x="649" y="364" class="mono-sm">16V + 100nF</text>
+
+  <!-- MORSETTO WAGO +5.10V -->
+  <rect x="676" y="216" width="66" height="202" fill="#fff7ed" stroke="#ea580c" stroke-width="2" rx="5"/>
+  <rect x="676" y="216" width="66" height="24" rx="5" fill="#ea580c"/>
+  <rect x="676" y="232" width="66" height="8" fill="#ea580c"/>
+  <text x="709" y="232" text-anchor="middle" class="box-hdr-w">WAGO</text>
+  <text x="709" y="256" text-anchor="middle" class="mono-b" fill="#ea580c">+5.10V</text>
+  <text x="709" y="272" text-anchor="middle" class="mono-sm">Rail</text>
+  <text x="709" y="286" text-anchor="middle" class="mono-sm">Logica</text>
+  <circle cx="734" cy="228" r="3.5" fill="#ea580c"/>
+  <circle cx="734" cy="296" r="3.5" fill="#ea580c"/>
+  <circle cx="734" cy="348" r="3.5" fill="#ea580c"/>
+  <circle cx="734" cy="396" r="3.5" fill="#ea580c"/>
+
+  <!-- 4 Orange Feeders to 5.1V Loads -->
+  <path d="M 742 228 L 814 228" class="wire-5v" marker-end="url(#arr-ora)"/>
+  <text x="778" y="222" text-anchor="middle" class="mono-sm">18 AWG &lt;15cm</text>
+
+  <path d="M 742 296 L 814 296" class="wire-5v" marker-end="url(#arr-ora)"/>
+  <text x="778" y="290" text-anchor="middle" class="mono-sm">22 AWG</text>
+
+  <path d="M 742 348 L 814 348" class="wire-5v" marker-end="url(#arr-ora)"/>
+  <text x="778" y="342" text-anchor="middle" class="mono-sm">24 AWG</text>
+
+  <path d="M 742 396 L 814 396" class="wire-5v" marker-end="url(#arr-ora)"/>
+  <text x="778" y="390" text-anchor="middle" class="mono-sm">PTC 500mA</text>
+
+  <!-- Load 1: Raspberry Pi 5 + NVMe + Display 7" DSI -->
+  <rect x="818" y="196" width="234" height="66" class="comp-box"/>
+  <rect x="818" y="196" width="8" height="66" rx="2" fill="#ea580c"/>
+  <text x="836" y="214" class="box-hdr">Raspberry Pi 5 (USB-C / 5V)</text>
+  <text x="836" y="230" class="lbl">+ Pimoroni NVMe Base + Display 7" DSI</text>
+  <text x="836" y="246" class="mono-sm" fill="#2563eb">Genera +3.3V per MCP23017, Hall, VIO</text>
+  <text x="836" y="258" class="mono-sm">EEPROM: PSU_MAX_CURRENT=5000</text>
+
+  <!-- Load 2: 2x MAX98357A -->
+  <rect x="818" y="272" width="234" height="46" class="comp-box"/>
+  <rect x="818" y="272" width="8" height="46" rx="2" fill="#ea580c"/>
+  <text x="836" y="290" class="box-hdr">2× MAX98357A (Audio Stereo I2S)</text>
+  <text x="836" y="306" class="mono-sm">+ Condensatore locale 470µF 10V + 100nF</text>
+
+  <!-- Load 3: Spinner LPD3806 -->
+  <rect x="818" y="326" width="234" height="42" class="comp-box"/>
+  <rect x="818" y="326" width="8" height="42" rx="2" fill="#ea580c"/>
+  <text x="836" y="344" class="box-hdr">Spinner LPD3806 (+5V) + HV BSS138</text>
+  <text x="836" y="359" class="mono-sm">Uscite A/B traslate a 3.3V prima del Pi 5</text>
+
+  <!-- Load 4: DB15 Pin 8 -->
+  <rect x="818" y="376" width="234" height="42" class="comp-box"/>
+  <rect x="818" y="376" width="8" height="42" rx="2" fill="#ea580c"/>
+  <text x="836" y="394" class="box-hdr">Porta DB15 Pin 8 (+5V Esterno P2)</text>
+  <text x="836" y="409" class="mono-sm">Protetto da PTC 500mA + Diodo TVS 5V</text>
+
+  <!-- Right-side Loads GND Collector -->
+  <path d="M 1052 228 L 1068 228 L 1068 470 L 748 470" class="wire-gnd" marker-end="url(#arr-gnd)"/>
+  <line x1="1052" y1="296" x2="1068" y2="296" class="wire-gnd"/>
+  <line x1="1052" y1="348" x2="1068" y2="348" class="wire-gnd"/>
+  <line x1="1052" y1="396" x2="1068" y2="396" class="wire-gnd"/>
+  <circle cx="1068" cy="296" r="3.2" fill="#1e293b"/>
+  <circle cx="1068" cy="348" r="3.2" fill="#1e293b"/>
+  <circle cx="1068" cy="396" r="3.2" fill="#1e293b"/>
+
+  <!-- PSU (-) Return to Star-GND -->
+  <path d="M 146 168 L 164 168 L 164 470 L 210 470" class="wire-gnd" marker-end="url(#arr-gnd)"/>
+  <text x="172" y="330" class="mono-sm">GND Ingresso</text>
+  <text x="172" y="344" class="mono-sm">18 AWG</text>
+
+  <!-- ==================== BARRA STAR-GND ==================== -->
+  <rect x="214" y="454" width="530" height="32" fill="#1e293b" stroke="#0f172a" stroke-width="2" rx="5"/>
+  <text x="479" y="475" text-anchor="middle" class="box-hdr-w">NODO STAR-GND — MORSETTO WAGO 5-VIE UNICO (0V RIFERIMENTO COMUNE)</text>
+
+  <!-- Ground Symbol under Star-GND -->
+  <line x1="252" y1="486" x2="252" y2="496" stroke="#1e293b" stroke-width="2"/>
+  <line x1="240" y1="496" x2="264" y2="496" stroke="#1e293b" stroke-width="2"/>
+  <line x1="244" y1="500" x2="260" y2="500" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="248" y1="504" x2="256" y2="504" stroke="#1e293b" stroke-width="1.2"/>
+
+  <!-- ==================== LEGEND & TITLE BLOCK ==================== -->
+  <rect x="26" y="508" width="590" height="30" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" rx="3"/>
+  <line x1="38" y1="523" x2="62" y2="523" class="wire-12v"/>
+  <text x="68" y="527" class="mono-b" fill="#dc2626">+12V</text>
+
+  <line x1="118" y1="523" x2="142" y2="523" class="wire-5v"/>
+  <text x="148" y="527" class="mono-b" fill="#ea580c">+5.10V</text>
+
+  <line x1="212" y1="523" x2="236" y2="523" class="wire-3v"/>
+  <text x="242" y="527" class="mono-b" fill="#2563eb">+3.3V</text>
+
+  <line x1="298" y1="523" x2="322" y2="523" class="wire-gnd"/>
+  <text x="328" y="527" class="mono-b">GND / Star-GND</text>
+
+  <line x1="448" y1="523" x2="472" y2="523" class="wire-sig"/>
+  <text x="478" y="527" class="mono-b" fill="#16a34a">Segnali / PWM</text>
+
+  <!-- Technical Cartiglio (Bottom-Right) -->
+  <rect x="656" y="498" width="420" height="40" fill="#f1f5f9" stroke="#334155" stroke-width="1.4"/>
+  <line x1="656" y1="518" x2="1076" y2="518" stroke="#94a3b8" stroke-width="0.9"/>
+  <text x="666" y="512" class="lbl-b">RetroLab OS &amp; SpinCade v0.3.5 — Davide A. Cusano © 2026</text>
+  <text x="666" y="532" class="mono-sm">FOGLIO 1/3 · ALIMENTAZIONE DUAL-RAIL · ZERO UNDERVOLTAGE (vcgencmd=0x0)</text>
+</svg>
