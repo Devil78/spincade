@@ -1,9 +1,9 @@
 # Guida alla Creazione di Temi Personalizzati per SpinCade
 
-> **SpinCade v0.2.0 — Theme Authoring Guide (Italiano)**  
+> **SpinCade v0.4.2 — Theme Authoring Guide (Italiano)**  
 > **by Davide A. Cusano — RetroLab © 2026**
 
-SpinCade supporta temi personalizzati **plug & play** con layout **Dual-Orientation** (Landscape `800×480` e Portrait TATE `480×800`), token CSS completi, musica di sottofondo (`bgm.ogg` / `bgm.mp3`), effetti sonori personalizzati (SFX) e loghi console drop-in.
+SpinCade supporta **8 temi integrati con sfondi animati `<canvas>` a 60 FPS** (`cyber-neon`, `classic-crt`, `taito-white`, `kingdom-8bit`, `green-speed` **SONIC**, `heavy-slugger` **World Warrior '91**, `maze-1980`, `doom` **DooM**) e temi personalizzati **plug & play** con layout **Dual-Orientation** (Landscape `800×480`, Portrait TATE `480×800` e Desktop fluido), token CSS completi, musica di sottofondo (**MP3/OGG** oppure **playlist MIDI `.mid`** riprodotte tramite motore **SpessaSynth AudioWorklet + `TimGM6mb.sf2`**), effetti sonori personalizzati (SFX) e loghi console drop-in.
 
 ---
 

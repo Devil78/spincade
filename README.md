@@ -3,21 +3,23 @@
 > **RetroLabOS & SpinCade by Davide A. Cusano — RetroLab © 2026**  
 > Embedded Linux Arcade Appliance OS & Motorized TATE Frontend for **Raspberry Pi 5 + NVMe** — with a full **Windows Cabinet Simulator**.
 
-[![Version](https://img.shields.io/badge/version-v0.3.5-00f5ff?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/version-v0.4.2-00f5ff?style=for-the-badge)](#)
 [![Raspberry Pi 5](https://img.shields.io/badge/Raspberry%20Pi%205-64--bit%20NVMe-ff00aa?style=for-the-badge)](#)
 [![Windows Sim](https://img.shields.io/badge/Windows-Dev%20%26%20Simulator-a855f7?style=for-the-badge)](#)
 [![Docs](https://img.shields.io/badge/Docs-IT%20%7C%20EN-00f5a0?style=for-the-badge)](#documentation--documentazione)
 
 ---
 
-## Platform Support & Roadmap (v0.3.5)
+## Platform Support & Roadmap (v0.4.2)
 
-> **What's New in v0.3.5:** Attract-Mode MP4 Video Screensaver with custom SpinCade bezel & copyright bar, Quick Power Menu (`START` 3s hold + Standby + `/api/v1/system/power` with auto-0° Pi 5 shutdown), fast multi-thousand ROM navigation (`◄/►` A–Z letter jump, accelerated Spinner, `SELECT/HOTKEY` Quick Search with OSK), universal Console/Arcade button prompts (`A/B/X/Y/L1/R1/START/HOTKEY`), direct Skraper `media/` folder auto-matching, Windows Desktop standalone launcher (`desktop_launcher.py`), and Phase 2 Hardware BOM, zero-conflict Pi 5 wiring schematics & OpenSCAD parametric cabinet CAD (`hardware/`).
+> **What's New in v0.4.2:** 8 bespoke **60 FPS HTML5 `<canvas>` animated theme backgrounds** (`ThemeBackgroundCanvas.tsx`) including **`DooM`** (Phobos E1M1 corridor + procedural pixel Hellfire), **`SONIC`** (3D spinning golden rings + emerald checkerboard hills) & **`World Warrior '91`** (Sunset Dojo + VS diagonal beams); **SpessaSynth AudioWorklet MIDI + `TimGM6mb.sf2`** SoundFont engine with automatic multi-track playlists (**DooM 23 MIDI**, **SONIC 7 MIDI**) and loudness-matched soft limiter; **EmulationStation-style preview layout** (dedicated top-center `Wheel` logo, straddling bottom-left `Box Art` with anti-duplicate Screenshot logic, configurable toggles, and `SPINCADE × Platform — NO MEDIA` vector card); **`🏆 Top Rated (5★)`** multilingual collection; **Smart Incremental Scan (`~0.32s` on 5,690+ ROMs)** with auto-refresh on `F5` and **per-system selective scan** in Settings.
 
-> **What's New in v0.3.0:** HTML5 MP4 Video Previews with HTTP Range streaming & automatic 5% BGM audio ducking, full Skraper `gamelist.xml` media import (`box`, `snap`, `wheel`, `video`), animated SpinCade Launch Splash & anti-freeze RetroArch guard, dedicated Desktop/Android `SpinCade` branding (`RetroLab OS` exclusive to Pi 5), 100% real ROM catalog with A–Z natural sorting & auto-hide empty systems, 7× faster multi-thousand ROM backend indexing, and official 2,703-title Vertical TATE auto-detection (`vertical_arcade_roms.json`).
+> **What's New in v0.4.0 (Hardware):** 100% 3D-printed modern curved **SEGA Astro City-style tabletop arcade cabinet** (12 watertight STLs for Bambu Lab H2D & P1S Combo AMS, heat-set brass inserts M2.5/M3/M4, **Industrias Lorenzo PSL-L** controls, flush removable rear service hatch) + complete 12-page vector PDF Technical Manual ([RetroLab-SpinCade-Manuale-Tecnico-v0.4.0.pdf](./hardware/RetroLab-SpinCade-Manuale-Tecnico-v0.4.0.pdf)).
+
+> **What's New in v0.3.5:** Attract-Mode MP4 Video Screensaver with custom SpinCade bezel & copyright bar, Quick Power Menu (`START` 3s hold + Standby + `/api/v1/system/power` with auto-0° Pi 5 shutdown), fast multi-thousand ROM navigation (`◄/►` A–Z letter jump, accelerated Spinner, `SELECT/HOTKEY` Quick Search with OSK), universal Console/Arcade button prompts (`A/B/X/Y/L1/R1/START/HOTKEY`), and Windows Desktop standalone launcher (`desktop_launcher.py`).
 
 * **Reference Target (Current Release):** **Raspberry Pi 5 (8GB) + RetroLab OS** — focuses on the **29 verified platforms** that run smoothly at full speed on Pi 5 (Arcade/MAME/FBNeo, Neo Geo, Daphne, NES, SNES, N64, Master System, Mega Drive, Mega-CD, 32X, Saturn, Dreamcast, PC Engine, PS1, PSP, GB/GBC/GBA, NDS, Game Gear, Lynx, NGP/NGPC, WonderSwan, Atari 2600, C64, Amiga, MSX, ScummVM).
-* **Multi-Platform Builds (`Windows`, `macOS`, `Linux Desktop`, `Android`):** SpinCade supports clean standalone desktop/mobile builds (`npm run build:desktop` / `npm run build:android`) with zero Raspberry Pi / RetroLabOS references, responsive full-viewport UI (up to 1080p/4K), custom collections (Favorites, Playable ROMs, TATE, Recent), and future support for higher-tier systems (GameCube, Wii, PS2, 3DS) where host hardware allows.
+* **Multi-Platform Builds (`Windows`, `macOS`, `Linux Desktop`, `Android`):** SpinCade supports clean standalone desktop/mobile builds (`npm run build:desktop` / `npm run build:android`) with zero Raspberry Pi / RetroLabOS references, responsive full-viewport UI (up to 1080p/4K), custom collections (Favorites, Top Rated 5★, Playable ROMs, TATE, Recent), and future support for higher-tier systems (GameCube, Wii, PS2, 3DS) where host hardware allows.
 
 ---
 

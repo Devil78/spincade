@@ -1,10 +1,10 @@
-# RetroLab OS & SpinCade v0.2.0 — Guida Completa
+# RetroLab OS & SpinCade v0.4.2 — Guida Completa
 
-> **RetroLab OS & SpinCade v0.2.0**  
+> **RetroLab OS & SpinCade v0.4.2**  
 > **by Davide A. Cusano — RetroLab © 2026**  
 > Sistema Operativo Embedded Linux & Frontend Arcade Motorizzato per **Raspberry Pi 5 + NVMe** con simulatore desktop cross-platform su Windows.
 
-[![Versione](https://img.shields.io/badge/versione-v0.2.0-00f5ff?style=flat-square)](#)
+[![Versione](https://img.shields.io/badge/versione-v0.4.2-00f5ff?style=flat-square)](#)
 [![Piattaforma](https://img.shields.io/badge/piattaforma-Raspberry%20Pi%205%20%7C%20Windows%20Dev-ff00aa?style=flat-square)](#)
 [![Licenza](https://img.shields.io/badge/copyright-RetroLab%20%C2%A9%202026-a855f7?style=flat-square)](#)
 
@@ -28,11 +28,13 @@
 
 **RetroLab OS** trasforma un **Raspberry Pi 5** con **Pimoroni NVMe Base** in una vera appliance arcade da salotto con **cold boot inferiore ai 10 secondi**, zero desktop bloat e rotazione motorizzata automatica dello schermo tra **0° (Landscape)** e **90° (Portrait TATE)**.
 
-**SpinCade v0.2.0** è il frontend nativo di RetroLab OS:
-- Interfaccia fluida dual-orientation (`800×480` orizzontale e `480×800` verticale TATE).
-- **3 temi integrati plug & play** (`cyber-neon`, `classic-crt`, `taito-white`) + supporto completo a temi custom con musica BGM, SFX e loghi console.
-- **Web Companion (`http://retrolab.local`)**: dashboard responsive da smartphone o PC per caricare ROM/BIOS, forzare core/orientamento per singolo gioco, testare input/motore dal vivo e configurare Wi-Fi, Bluetooth e Audio.
-- **Simulatore Cabinet su Windows**: consente di sviluppare, testare temi e provare rotazione TATE, spinner ottico e controlli C64 direttamente su PC senza hardware fisico collegato.
+**SpinCade v0.4.2** è il frontend nativo di RetroLab OS (disponibile anche come app desktop/Android):
+- Interfaccia fluida dual-orientation (`800×480` orizzontale, `480×800` verticale TATE e fluid desktop fino a 4K).
+- **8 temi integrati con scene `<canvas>` animate a 60 FPS** (`cyber-neon`, `classic-crt`, `taito-white`, `kingdom-8bit`, `green-speed` **SONIC**, `heavy-slugger` **World Warrior '91**, `maze-1980`, `doom` **DooM**) + motore audio **SpessaSynth (`AudioWorklet`) + SoundFont `TimGM6mb.sf2`** per playlist **MIDI** automatiche (es. 23 tracce DooM, 7 tracce SONIC) oltre ad MP3/OGG e ducking automatico al 5% durante i video preview.
+- **Layout anteprima stile EmulationStation:** Logo `Wheel` centrato sopra al video, Box Art a cavallo in basso a sinistra (con anti-duplicato automatico sullo Screenshot), card vettoriale `SPINCADE × [Piattaforma] — NO MEDIA`, video MP4 in streaming HTTP `206` e screensaver *Attract Mode*.
+- **Navigazione veloce su 5.000+ ROM & Collezioni:** salto lettera A–Z (`◄/►`), Spinner accelerato (`1/5/25`), Ricerca Rapida (`SELECT` / `/`) con tastiera su schermo, collezioni automatiche (**Preferiti**, **🏆 I Migliori 5★**, **Giochi Pronti**, **Verticali TATE**, **Ultimi Giocati**), **Scansione Incrementale (`~0,3s`)** e **scansione selettiva per singolo sistema** in Settings.
+- **Hardware v0.4.0:** cabinato curvo 100% stampato in 3D (stile SEGA Astro City, 12 STL per Bambu Lab H2D/P1S, controlli **Industrias Lorenzo PSL-L**) documentato in [RetroLab-SpinCade-Manuale-Tecnico-v0.4.0.pdf](../../hardware/RetroLab-SpinCade-Manuale-Tecnico-v0.4.0.pdf).
+- **Web Companion (`http://retrolab.local`) & Simulatore Windows:** dashboard per ROM/BIOS, core/shader per gioco, test hardware live e sviluppo senza hardware collegato.
 
 ---
 
