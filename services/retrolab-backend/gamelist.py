@@ -956,27 +956,36 @@ class GamelistManager:
         except Exception:
             pass
 
-    def scan_disk_roms(self, language: Optional[str] = None, force: bool = False) -> Dict[str, Any]:
+    def scan_disk_roms(
+        self,
+        language: Optional[str] = None,
+        force: bool = False,
+        target_system: Optional[str] = None,
+    ) -> Dict[str, Any]:
         """
         Scansione incrementale intelligente delle cartelle ROM (`C:\\Emulation\\roms\\`,
         `data/roms/`, `/data/roms`):
         - Controlla solo le date di modifica (mtime) di cartelle, `gamelist.xml` e `media/` (~2-5 ms).
         - Se nulla è cambiato rispetto a `scan_state.json`, restituisce subito il catalogo salvato (`< 30 ms`).
-        - Se una o più cartelle sono cambiate, scansiona SOLO i sistemi modificati (e rilegge i media solo
-          se `gamelist.xml` o `media/` sono cambiati), lasciando intatti tutti gli altri sistemi.
-        - Con `force=True` forza la riscansione completa di tutti i sistemi e media.
+        - Se `target_system` è specificato (es. `'psp'`, `'sega32x'`), scansiona SOLO quel sistema.
+        - Con `force=True` forza la riscansione di ROM + `gamelist.xml` + `media/` per i sistemi interessati.
         """
         self.roms_dir.mkdir(parents=True, exist_ok=True)
         roms_roots = self._get_roms_roots()
         lang = str(language or self._get_configured_language() or "it").strip().lower()
+        norm_target = (
+            normalize_system_id(target_system)
+            if target_system and str(target_system).strip().lower() not in ("", "all")
+            else None
+        )
         changed = False
         added_count = 0
         removed_count = 0
 
         # 0. Rilevamento ultra-rapido delle cartelle modificate (mtime check)
-        prev_state = {} if force else self._load_scan_state()
+        prev_state = {} if (force and not norm_target) else self._load_scan_state()
         current_folders: List[tuple[str, Path, str, Dict[str, float]]] = []
-        new_state: Dict[str, Dict[str, Any]] = {}
+        new_state: Dict[str, Dict[str, Any]] = dict(prev_state) if norm_target else {}
         dirty_systems: set[str] = set()
         media_dirty_folders: set[str] = set()
 
@@ -987,13 +996,15 @@ class GamelistManager:
                 sys_id = self.ESDE_FOLDER_MAP.get(folder.name.lower())
                 if not sys_id or sys_id not in SYSTEM_DEFINITIONS:
                     continue
+                if norm_target and sys_id != norm_target:
+                    continue
                 key = os.path.normcase(str(folder.resolve()))
                 fp = self._folder_fingerprint(folder)
                 current_folders.append((key, folder, sys_id, fp))
                 new_state[key] = {"sys_id": sys_id, **fp}
 
                 old_fp = prev_state.get(key)
-                if force or not old_fp:
+                if force or norm_target or not old_fp:
                     dirty_systems.add(sys_id)
                     media_dirty_folders.add(key)
                 else:
@@ -1010,14 +1021,17 @@ class GamelistManager:
                         media_dirty_folders.add(key)
 
         # Se una cartella precedente è stata rimossa, marca il suo sistema come dirty
-        for old_key, old_val in prev_state.items():
-            if old_key not in new_state:
-                old_sys = str(old_val.get("sys_id", ""))
-                if old_sys:
-                    dirty_systems.add(old_sys)
+        if not norm_target:
+            for old_key, old_val in prev_state.items():
+                if old_key not in new_state:
+                    old_sys = str(old_val.get("sys_id", ""))
+                    if old_sys:
+                        dirty_systems.add(old_sys)
+        else:
+            dirty_systems.add(norm_target)
 
         # Fast-path istantaneo: catalogo già caricato e nessuna cartella modificata!
-        if not force and self._games and not dirty_systems:
+        if not force and not norm_target and self._games and not dirty_systems:
             playable_games = [self._enrich_game(g) for g in self._games if g.get("playable")]
             return {
                 "scanned_roots": [str(r) for r in roms_roots],

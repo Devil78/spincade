@@ -592,6 +592,9 @@ async def api_list_games(
     orientation: Optional[str] = Query(None),
     q: Optional[str] = Query(None),
 ) -> Dict[str, Any]:
+    if not system or system == "all":
+        lang = state.retroarch.get_settings().get("language", "it")
+        state.gamelist.scan_disk_roms(language=lang, force=False)
     games = state.gamelist.list_games(system=system, orientation_filter=orientation, search=q)
     return {"count": len(games), "games": games}
 
@@ -615,9 +618,12 @@ async def api_patch_game(game_id: str, req: GamePatchRequest) -> Dict[str, Any]:
 
 
 @app.post("/api/v1/roms/scan")
-async def api_scan_disk_roms(force: bool = False) -> Dict[str, Any]:
+async def api_scan_disk_roms(
+    force: bool = False,
+    system: Optional[str] = Query(None),
+) -> Dict[str, Any]:
     lang = state.retroarch.get_settings().get("language", "it")
-    result = state.gamelist.scan_disk_roms(language=lang, force=force)
+    result = state.gamelist.scan_disk_roms(language=lang, force=force, target_system=system)
     await state.ws_hub.broadcast(
         {
             "type": "roms_scanned",

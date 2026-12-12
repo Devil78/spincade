@@ -588,7 +588,7 @@ function normalizeDiskGamesResponse(raw: unknown): GameEntry[] {
           ? Math.max(1, Math.min(5, Math.round(rawRating * 5)))
           : rawRating > 1
             ? Math.max(1, Math.min(5, Math.round(rawRating)))
-            : 5;
+            : 0;
 
       const developer =
         (typeof rec.developer === 'string' && rec.developer.trim()) ||
@@ -702,12 +702,17 @@ export async function startRealScraper(): Promise<boolean> {
   }
 }
 
-export async function triggerRomScan(): Promise<GameEntry[]> {
+export async function triggerRomScan(system?: string, force = false): Promise<GameEntry[]> {
+  const params = new URLSearchParams();
+  if (system && system !== 'all') params.set('system', system);
+  if (force) params.set('force', 'true');
+  const qs = params.toString();
+  const url = qs ? `/api/v1/roms/scan?${qs}` : '/api/v1/roms/scan';
   try {
     await fetchJsonWithTimeout<unknown>(
-      '/api/v1/roms/scan',
+      url,
       { method: 'POST' },
-      5000
+      25000
     );
   } catch {
     // Backend offline or scan endpoint unavailable — fall through to fetchDiskGames

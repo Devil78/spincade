@@ -29,7 +29,7 @@ import {
   X,
 } from 'lucide-react';
 import { soundEngine } from '../audio/soundEngine';
-import { THEMES } from '../data/catalog';
+import { SYSTEMS, THEMES } from '../data/catalog';
 import {
   formatGamepadAxisLabel,
   formatGamepadButtonLabel,
@@ -299,6 +299,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   // Diagnostics state
   const [biosList, setBiosList] = useState<BiosDiagnosticItem[]>([]);
   const [romset, setRomset] = useState<RomsetSummary | null>(null);
+  const [scanTargetSystem, setScanTargetSystem] = useState<string>('all');
+  const scanSystemOptions = React.useMemo(
+    () => [
+      { id: 'all', name: 'Tutti i Sistemi (Incrementale)' },
+      ...SYSTEMS.filter((s) => !s.isSettingsPlatform && !s.isCollection).map((s) => ({
+        id: s.id,
+        name: s.name,
+      })),
+    ],
+    []
+  );
   const [diagLoaded, setDiagLoaded] = useState(false);
   const [diagOffline, setDiagOffline] = useState(false);
   const [scanningDiag, setScanningDiag] = useState(false);
@@ -419,7 +430,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       const minDelay = new Promise((r) => window.setTimeout(r, 420));
       if (withRomScan) {
-        await triggerRomScan();
+        const target = scanTargetSystem === 'all' ? undefined : scanTargetSystem;
+        await triggerRomScan(target, Boolean(target));
         onCatalogRefresh?.();
       }
       const [res] = await Promise.all([fetchDiagnostics(), minDelay]);
@@ -430,7 +442,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setDiagLoaded(true);
       setScanningDiag(false);
     }
-  }, [onCatalogRefresh]);
+  }, [onCatalogRefresh, scanTargetSystem]);
 
   // Listen for live WebSocket scrape_progress events from RetroLab Backend
   useEffect(() => {
@@ -1030,6 +1042,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           return;
         }
       } else if (activeTab === 'diagnostics') {
+        if (itemIdx === 1) {
+          soundEngine.playSpinnerTick(dir);
+          setScanTargetSystem((prev) => {
+            const idx = scanSystemOptions.findIndex((o) => o.id === prev);
+            const cur = idx >= 0 ? idx : 0;
+            const next = (cur + dir + scanSystemOptions.length) % scanSystemOptions.length;
+            return scanSystemOptions[next].id;
+          });
+          return;
+        }
         if (itemIdx === 3) {
           soundEngine.playSelect();
           onUpdateSettings({
@@ -3199,27 +3221,57 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                       </div>
 
-                      {/* 1. Solo Verifica ROMset & BIOS */}
+                      {/* 1. Scansione Selettiva per Piattaforma (o Tutti) & Verifica BIOS */}
                       <div
                         ref={registerItemRef(1)}
                         onClick={() => {
                           setFocusZone('content');
                           setItemIdx(1);
                         }}
-                        style={rowStyle(isContentFocused(1))}
+                        style={{ ...rowStyle(isContentFocused(1)), flexWrap: 'wrap', gap: 10 }}
                       >
-                        <div>
+                        <div style={{ minWidth: 160, flex: '1 1 auto' }}>
                           <span className="font-mono" style={{ fontSize: 11, fontWeight: 800, color: 'var(--accent-primary)' }}>
                             {t('settings.diagnostics.biosTitle')}
                           </span>
+                          <div className="font-mono" style={{ fontSize: 9.5, color: 'var(--text-secondary)', marginTop: 2 }}>
+                            Usa ◄ ► o il menu per scegliere un singolo sistema oppure tutti.
+                          </div>
                           {diagOffline && (
                             <div className="font-mono" style={{ fontSize: 9, color: 'var(--text-muted)' }}>
                               {t('settings.diagnostics.offlineNote')}
                             </div>
                           )}
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
-                          {isContentFocused(1) && focusBadge('enter')}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', flexShrink: 0 }}>
+                          <select
+                            aria-label="Sistema da scansionare"
+                            value={scanTargetSystem}
+                            onClick={(e) => e.stopPropagation()}
+                            onChange={(e) => {
+                              soundEngine.playSpinnerTick(1);
+                              setScanTargetSystem(e.target.value);
+                            }}
+                            className="font-mono"
+                            style={{
+                              padding: '5px 9px',
+                              borderRadius: 7,
+                              border: '1px solid var(--border-strong)',
+                              background: 'var(--bg-panel-strong)',
+                              color: 'var(--text-primary)',
+                              fontSize: 10.5,
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              maxWidth: 210,
+                            }}
+                          >
+                            {scanSystemOptions.map((opt) => (
+                              <option key={opt.id} value={opt.id} style={{ background: '#0b1020', color: '#f8fafc' }}>
+                                {opt.name}
+                              </option>
+                            ))}
+                          </select>
+                          {isContentFocused(1) && focusBadge('arrows')}
                           <button
                             type="button"
                             disabled={isScanBusy}

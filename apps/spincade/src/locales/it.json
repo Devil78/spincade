@@ -59,9 +59,9 @@
     "recentName": "⏱️ Ultimi Giocati",
     "recentTagline": "Cronologia rapida degli ultimi 20 titoli avviati",
     "recentEmpty": "Nessun gioco avviato di recente. Lancia un titolo per popolarla!",
-    "topRatedName": "🏆 I Migliori (4–5★)",
-    "topRatedTagline": "Capolavori e grandi classici valutati 4–5★ dalla community",
-    "topRatedEmpty": "Nessun gioco con valutazione 4–5★ ancora rilevato. Esegui lo scraping per popolarla!"
+    "topRatedName": "🏆 I Migliori (5★)",
+    "topRatedTagline": "Solo i capolavori assoluti valutati 5★ dalla community",
+    "topRatedEmpty": "Nessun gioco con valutazione 5★ ancora rilevato. Esegui lo scraping per popolarla!"
   },
   "ingame": {
     "moveSpinner": "MUOVI ROTELLA MOUSE / FRECCE",

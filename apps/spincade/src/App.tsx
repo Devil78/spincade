@@ -284,11 +284,9 @@ export const App: React.FC = () => {
       .map((id) => byId.get(id))
       .filter((g): g is GameEntry => Boolean(g));
     const topRatedGames = allGames
-      .filter((g) => g.rating >= 4)
+      .filter((g) => g.rating >= 5)
       .sort((a, b) =>
-        b.rating !== a.rating
-          ? b.rating - a.rating
-          : a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' })
+        a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' })
       );
     const tateGames = allGames.filter((g) => g.orientation === 'portrait');
     const recentGames = recentIds
@@ -314,7 +312,7 @@ export const App: React.FC = () => {
       {
         id: 'collection-top-rated',
         name: t('collections.topRatedName'),
-        shortName: 'TOP 4–5★',
+        shortName: 'TOP 5★',
         manufacturer: 'SpinCade Collection',
         year: 2026,
         tagline: t('collections.topRatedTagline'),

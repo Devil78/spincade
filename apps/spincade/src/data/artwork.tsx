@@ -173,9 +173,9 @@ export const SystemHardwareArt: React.FC<{
           <rect x="54" y="74" width="12" height="14" fill="url(#col-top-grad)" />
           <rect x="40" y="88" width="40" height="8" rx="3" fill="#140d06" stroke="url(#col-top-grad)" strokeWidth="2.2" />
           <rect x="32" y="96" width="56" height="8" rx="3" fill="url(#col-top-grad)" />
-          {/* Top 4-5★ Badge */}
-          <text x="60" y="18" textAnchor="middle" fill="#fde047" fontFamily="Orbitron, sans-serif" fontWeight="900" fontSize="9.5" letterSpacing="1.5">
-            4–5 ★
+          {/* Top 5★ Badge */}
+          <text x="60" y="18" textAnchor="middle" fill="#fde047" fontFamily="Orbitron, sans-serif" fontWeight="900" fontSize="10" letterSpacing="1.5">
+            5 ★
           </text>
         </svg>
       );
