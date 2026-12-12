@@ -961,7 +961,9 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 # direttamente la UI SpinCade su `/` e spostiamo la Web Companion su `/companion`.
 _HAS_SPINCADE_SPA = (SPINCADE_DIST_DIR / "index.html").is_file()
 if _HAS_SPINCADE_SPA:
-    for _sub in ("assets", "music", "branding"):
+    import mimetypes
+    mimetypes.add_type("application/javascript", ".js")
+    for _sub in ("assets", "audio", "music", "branding"):
         _sub_dir = SPINCADE_DIST_DIR / _sub
         if _sub_dir.is_dir():
             app.mount(f"/{_sub}", StaticFiles(directory=str(_sub_dir)), name=f"spincade_{_sub}")
