@@ -615,9 +615,9 @@ async def api_patch_game(game_id: str, req: GamePatchRequest) -> Dict[str, Any]:
 
 
 @app.post("/api/v1/roms/scan")
-async def api_scan_disk_roms() -> Dict[str, Any]:
+async def api_scan_disk_roms(force: bool = False) -> Dict[str, Any]:
     lang = state.retroarch.get_settings().get("language", "it")
-    result = state.gamelist.scan_disk_roms(language=lang)
+    result = state.gamelist.scan_disk_roms(language=lang, force=force)
     await state.ws_hub.broadcast(
         {
             "type": "roms_scanned",

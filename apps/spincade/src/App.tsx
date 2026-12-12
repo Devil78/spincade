@@ -12,6 +12,7 @@ import { PowerMenuModal, ScreensaverVideoItem, StandbyOverlay } from './componen
 import { RotationInterstitial } from './components/RotationInterstitial';
 import { SettingsModal } from './components/SettingsModal';
 import { SystemCarousel } from './components/SystemCarousel';
+import { ThemeBackgroundCanvas } from './components/ThemeBackgroundCanvas';
 import { TopStatusBar } from './components/TopStatusBar';
 import { SYSTEMS, THEMES } from './data/catalog';
 import { notifySettingsChanged, useArcadeInput } from './hooks/useArcadeInput';
@@ -60,6 +61,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   spinnerSensitivity: 60,
   preferredArtwork: 'boxart',
   videoPreviewEnabled: true,
+  showWheelLogo: true,
+  showBoxartOverlay: true,
 };
 
 function loadStringList(key: string): string[] {
@@ -280,6 +283,13 @@ export const App: React.FC = () => {
     const favoriteGames = favoriteIds
       .map((id) => byId.get(id))
       .filter((g): g is GameEntry => Boolean(g));
+    const topRatedGames = allGames
+      .filter((g) => g.rating >= 4)
+      .sort((a, b) =>
+        b.rating !== a.rating
+          ? b.rating - a.rating
+          : a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' })
+      );
     const tateGames = allGames.filter((g) => g.orientation === 'portrait');
     const recentGames = recentIds
       .map((id) => byId.get(id))
@@ -300,6 +310,21 @@ export const App: React.FC = () => {
         isCollection: true,
         emptyHint: t('collections.favoritesEmpty'),
         games: favoriteGames,
+      },
+      {
+        id: 'collection-top-rated',
+        name: t('collections.topRatedName'),
+        shortName: 'TOP 4–5★',
+        manufacturer: 'SpinCade Collection',
+        year: 2026,
+        tagline: t('collections.topRatedTagline'),
+        accentColor: '#fbbf24',
+        secondaryColor: '#ef4444',
+        coreDefault: 'auto',
+        availableCores: [],
+        isCollection: true,
+        emptyHint: t('collections.topRatedEmpty'),
+        games: topRatedGames,
       },
       {
         id: 'collection-playable',
@@ -832,6 +857,7 @@ export const App: React.FC = () => {
       >
         <div className="spincade-ambient-bg" style={{ background: ambientBg }} />
         <div className="spincade-grid-floor" />
+        <ThemeBackgroundCanvas theme={hardware.theme} paused={view === 'ingame' || standbyActive} />
 
         {view !== 'ingame' && (
           <TopStatusBar
@@ -892,6 +918,8 @@ export const App: React.FC = () => {
                 desktopFluid={isDesktopFluid}
                 preferredArtwork={settings.preferredArtwork}
                 videoPreviewEnabled={settings.videoPreviewEnabled}
+                showWheelLogo={settings.showWheelLogo}
+                showBoxartOverlay={settings.showBoxartOverlay}
                 videoSuspended={
                   settingsOpen ||
                   rotationOverlay ||

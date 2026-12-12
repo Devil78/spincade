@@ -6,7 +6,7 @@ export type ThemeId =
   | 'green-speed'
   | 'heavy-slugger'
   | 'maze-1980'
-  | 'bubble-arcade';
+  | 'doom';
 
 export type LanguageCode = 'it' | 'en' | 'es' | 'de' | 'fr';
 
@@ -21,6 +21,7 @@ export type ScreenView = 'systems' | 'games' | 'ingame';
 
 export type SystemId =
   | 'collection-favorites'
+  | 'collection-top-rated'
   | 'collection-playable'
   | 'collection-tate'
   | 'collection-recent'
@@ -186,6 +187,8 @@ export interface AppSettings {
   spinnerSensitivity: number; // 10 to 100
   preferredArtwork: PreferredArtwork;
   videoPreviewEnabled: boolean;
+  showWheelLogo: boolean;
+  showBoxartOverlay: boolean;
 }
 
 export interface ScraperCredentials {

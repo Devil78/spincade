@@ -262,7 +262,7 @@ class HardwareBridge {
       val === 'green-speed' ||
       val === 'heavy-slugger' ||
       val === 'maze-1980' ||
-      val === 'bubble-arcade'
+      val === 'doom'
     );
   }
 

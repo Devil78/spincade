@@ -464,6 +464,7 @@ class GamelistManager:
         self.data_dir = base_dir
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.catalog_path = self.data_dir / "catalog.json"
+        self.scan_state_path = self.data_dir / "scan_state.json"
         self.uploads_dir = self.data_dir / "uploads"
         self.uploads_dir.mkdir(parents=True, exist_ok=True)
         self.roms_dir = self.data_dir / "roms"
@@ -771,12 +772,35 @@ class GamelistManager:
                         if not stem_clean:
                             continue
                         slot = result.setdefault(stem_clean, {})
-                        slot.setdefault(role_key, p.resolve())
+                        slot.setdefault(role_key, p)
                 except OSError:
                     continue
         return result
 
-    def _apply_skraper_entry(self, game: Dict[str, Any], sys_id: str, skr: Dict[str, Any]) -> bool:
+    def _index_media_dir(self, sys_id: str) -> Dict[str, int]:
+        """Indicizza in memoria i file già importati in data/media/<sys_id> per evitare migliaia di stat() su Windows."""
+        media_dir = self.data_dir / "media" / sys_id
+        idx: Dict[str, int] = {}
+        if not media_dir.is_dir():
+            return idx
+        try:
+            for item in os.scandir(media_dir):
+                if item.is_file():
+                    try:
+                        idx[item.name] = item.stat().st_size
+                    except OSError:
+                        pass
+        except OSError:
+            pass
+        return idx
+
+    def _apply_skraper_entry(
+        self,
+        game: Dict[str, Any],
+        sys_id: str,
+        skr: Dict[str, Any],
+        dst_index: Optional[Dict[str, int]] = None,
+    ) -> bool:
         """Applica i metadati e importa i media locali trovati nel gamelist.xml di Skraper."""
         changed = False
         if skr.get("title") and game.get("title") != skr["title"]:
@@ -804,55 +828,48 @@ class GamelistManager:
         media_dir = self.data_dir / "media" / sys_id
         game_id = str(game.get("id", "rom"))
 
-        box_src: Optional[Path] = skr.get("boxart_file")
-        if box_src and box_src.is_file():
-            ext = box_src.suffix.lower() or ".png"
-            dst = media_dir / f"{game_id}_boxart{ext}"
-            media_dir.mkdir(parents=True, exist_ok=True)
-            if not dst.is_file() or dst.stat().st_size != box_src.stat().st_size:
-                dst.write_bytes(box_src.read_bytes())
-                changed = True
-            url = f"/media/{sys_id}/{dst.name}"
-            if game.get("boxart_url") != url:
-                game["boxart_url"] = url
-                changed = True
-
-        snap_src: Optional[Path] = skr.get("snap_file")
-        if snap_src and snap_src.is_file():
-            ext = snap_src.suffix.lower() or ".png"
-            dst = media_dir / f"{game_id}_snap{ext}"
-            media_dir.mkdir(parents=True, exist_ok=True)
-            if not dst.is_file() or dst.stat().st_size != snap_src.stat().st_size:
-                dst.write_bytes(snap_src.read_bytes())
-                changed = True
-            url = f"/media/{sys_id}/{dst.name}"
-            if game.get("snap_url") != url:
-                game["snap_url"] = url
-                changed = True
-
-        wheel_src: Optional[Path] = skr.get("wheel_file")
-        if wheel_src and wheel_src.is_file():
-            ext = wheel_src.suffix.lower() or ".png"
-            dst = media_dir / f"{game_id}_wheel{ext}"
-            media_dir.mkdir(parents=True, exist_ok=True)
-            if not dst.is_file() or dst.stat().st_size != wheel_src.stat().st_size:
-                dst.write_bytes(wheel_src.read_bytes())
-                changed = True
-            url = f"/media/{sys_id}/{dst.name}"
-            if game.get("wheel_url") != url:
-                game["wheel_url"] = url
-                changed = True
+        for src_key, suffix_tag, url_key in (
+            ("boxart_file", "boxart", "boxart_url"),
+            ("snap_file", "snap", "snap_url"),
+            ("wheel_file", "wheel", "wheel_url"),
+        ):
+            src: Optional[Path] = skr.get(src_key)
+            if not src:
+                continue
+            ext = src.suffix.lower() or ".png"
+            dst_name = f"{game_id}_{suffix_tag}{ext}"
+            url = f"/media/{sys_id}/{dst_name}"
+            if dst_index is not None and dst_name in dst_index and dst_index[dst_name] > 0:
+                if game.get(url_key) != url:
+                    game[url_key] = url
+                    changed = True
+                continue
+            if src.is_file():
+                dst = media_dir / dst_name
+                media_dir.mkdir(parents=True, exist_ok=True)
+                src_size = src.stat().st_size
+                if not dst.is_file() or dst.stat().st_size != src_size:
+                    dst.write_bytes(src.read_bytes())
+                    changed = True
+                if dst_index is not None:
+                    dst_index[dst_name] = src_size
+                if game.get(url_key) != url:
+                    game[url_key] = url
+                    changed = True
 
         video_src: Optional[Path] = skr.get("video_file")
-        if video_src and video_src.is_file():
+        if video_src:
             vpath_str = str(video_src)
             vurl = f"/api/v1/games/{game_id}/video"
-            if game.get("video_path") != vpath_str:
-                game["video_path"] = vpath_str
-                changed = True
-            if game.get("video_url") != vurl:
-                game["video_url"] = vurl
-                changed = True
+            if game.get("video_path") == vpath_str and game.get("video_url") == vurl:
+                pass
+            elif video_src.is_file():
+                if game.get("video_path") != vpath_str:
+                    game["video_path"] = vpath_str
+                    changed = True
+                if game.get("video_url") != vurl:
+                    game["video_url"] = vurl
+                    changed = True
 
         if changed:
             game["scraped"] = True
@@ -887,12 +904,67 @@ class GamelistManager:
                 pass
         return "it"
 
-    def scan_disk_roms(self, language: Optional[str] = None) -> Dict[str, Any]:
+    def _folder_fingerprint(self, folder: Path) -> Dict[str, float]:
+        """Impronta leggerissima (pochi stat()) di una cartella sistema: ROM, gamelist.xml e sottocartelle media."""
+        try:
+            folder_mtime = round(folder.stat().st_mtime, 3)
+        except OSError:
+            folder_mtime = 0.0
+
+        gl_path = folder / "gamelist.xml"
+        try:
+            gamelist_mtime = round(gl_path.stat().st_mtime, 3) if gl_path.is_file() else 0.0
+        except OSError:
+            gamelist_mtime = 0.0
+
+        media_mtime = 0.0
+        media_root = folder / "media"
+        if media_root.is_dir():
+            try:
+                media_mtime = max(media_mtime, round(media_root.stat().st_mtime, 3))
+            except OSError:
+                pass
+            for sub in ("boxes", "images", "wheels", "videos", "screenshots", "box2dfront"):
+                sp = media_root / sub
+                if sp.is_dir():
+                    try:
+                        media_mtime = max(media_mtime, round(sp.stat().st_mtime, 3))
+                    except OSError:
+                        pass
+
+        return {
+            "folder_mtime": folder_mtime,
+            "gamelist_mtime": gamelist_mtime,
+            "media_mtime": media_mtime,
+        }
+
+    def _load_scan_state(self) -> Dict[str, Dict[str, Any]]:
+        if not self.scan_state_path.is_file():
+            return {}
+        try:
+            raw = json.loads(self.scan_state_path.read_text(encoding="utf-8"))
+            if isinstance(raw, dict) and isinstance(raw.get("folders"), dict):
+                return raw["folders"]
+        except Exception:
+            pass
+        return {}
+
+    def _save_scan_state(self, folders_state: Dict[str, Dict[str, Any]]) -> None:
+        try:
+            payload = {"version": 1, "folders": folders_state}
+            self.scan_state_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+
+    def scan_disk_roms(self, language: Optional[str] = None, force: bool = False) -> Dict[str, Any]:
         """
-        Scansiona tutte le cartelle ROM configurate (`C:\\Emulation\\roms\\` stile ES-DE,
-        `data/roms/`, `/data/roms`) mappando gli alias ES-DE, filtrando rigorosamente
-        solo le estensioni valide di ciascuna piattaforma e arricchendo subito gli
-        homebrew noti da `homebrew_metadata.json`.
+        Scansione incrementale intelligente delle cartelle ROM (`C:\\Emulation\\roms\\`,
+        `data/roms/`, `/data/roms`):
+        - Controlla solo le date di modifica (mtime) di cartelle, `gamelist.xml` e `media/` (~2-5 ms).
+        - Se nulla è cambiato rispetto a `scan_state.json`, restituisce subito il catalogo salvato (`< 30 ms`).
+        - Se una o più cartelle sono cambiate, scansiona SOLO i sistemi modificati (e rilegge i media solo
+          se `gamelist.xml` o `media/` sono cambiati), lasciando intatti tutti gli altri sistemi.
+        - Con `force=True` forza la riscansione completa di tutti i sistemi e media.
         """
         self.roms_dir.mkdir(parents=True, exist_ok=True)
         roms_roots = self._get_roms_roots()
@@ -901,10 +973,72 @@ class GamelistManager:
         added_count = 0
         removed_count = 0
 
-        # 1. Aggiorna playable su tutte le entry esistenti e rimuove vecchie entry disk-* sparite
+        # 0. Rilevamento ultra-rapido delle cartelle modificate (mtime check)
+        prev_state = {} if force else self._load_scan_state()
+        current_folders: List[tuple[str, Path, str, Dict[str, float]]] = []
+        new_state: Dict[str, Dict[str, Any]] = {}
+        dirty_systems: set[str] = set()
+        media_dirty_folders: set[str] = set()
+
+        for root in roms_roots:
+            for folder in sorted(root.iterdir(), key=lambda p: p.name.lower()):
+                if not folder.is_dir():
+                    continue
+                sys_id = self.ESDE_FOLDER_MAP.get(folder.name.lower())
+                if not sys_id or sys_id not in SYSTEM_DEFINITIONS:
+                    continue
+                key = os.path.normcase(str(folder.resolve()))
+                fp = self._folder_fingerprint(folder)
+                current_folders.append((key, folder, sys_id, fp))
+                new_state[key] = {"sys_id": sys_id, **fp}
+
+                old_fp = prev_state.get(key)
+                if force or not old_fp:
+                    dirty_systems.add(sys_id)
+                    media_dirty_folders.add(key)
+                else:
+                    if (
+                        old_fp.get("folder_mtime") != fp["folder_mtime"]
+                        or old_fp.get("gamelist_mtime") != fp["gamelist_mtime"]
+                        or old_fp.get("media_mtime") != fp["media_mtime"]
+                    ):
+                        dirty_systems.add(sys_id)
+                    if (
+                        old_fp.get("gamelist_mtime") != fp["gamelist_mtime"]
+                        or old_fp.get("media_mtime") != fp["media_mtime"]
+                    ):
+                        media_dirty_folders.add(key)
+
+        # Se una cartella precedente è stata rimossa, marca il suo sistema come dirty
+        for old_key, old_val in prev_state.items():
+            if old_key not in new_state:
+                old_sys = str(old_val.get("sys_id", ""))
+                if old_sys:
+                    dirty_systems.add(old_sys)
+
+        # Fast-path istantaneo: catalogo già caricato e nessuna cartella modificata!
+        if not force and self._games and not dirty_systems:
+            playable_games = [self._enrich_game(g) for g in self._games if g.get("playable")]
+            return {
+                "scanned_roots": [str(r) for r in roms_roots],
+                "scanned_systems": 0,
+                "incremental": True,
+                "skipped_unchanged": True,
+                "added": 0,
+                "removed": 0,
+                "playable_count": len(playable_games),
+                "total_games": len(self._games),
+                "games": playable_games,
+            }
+
+        # 1. Aggiorna/pulisce le entry esistenti SOLO per i sistemi modificati (gli altri restano intatti in RAM!)
         kept_games: List[Dict[str, Any]] = []
         for g in self._games:
             sys_id = normalize_system_id(g.get("system", ""))
+            if not force and sys_id not in dirty_systems:
+                kept_games.append(g)
+                continue
+
             fname = str(g.get("filename", "")).strip()
             existing_path = str(g.get("rom_path", "")).strip()
 
@@ -941,7 +1075,7 @@ class GamelistManager:
         # Indici rapidi per evitare duplicati
         existing_ids = {str(g.get("id", "")) for g in self._games}
         existing_by_path = {
-            os.path.normcase(str(Path(g["rom_path"]).resolve())): g
+            os.path.normcase(str(g["rom_path"])): g
             for g in self._games
             if g.get("rom_path")
         }
@@ -950,146 +1084,151 @@ class GamelistManager:
             for g in self._games
         }
 
-        # 2. Scansiona tutte le cartelle radice (ES-DE C:\Emulation\roms + data/roms)
-        for root in roms_roots:
-            for folder in sorted(root.iterdir(), key=lambda p: p.name.lower()):
-                if not folder.is_dir():
-                    continue
-                sys_id = self.ESDE_FOLDER_MAP.get(folder.name.lower())
-                if not sys_id or sys_id not in SYSTEM_DEFINITIONS:
-                    continue
-                meta = SYSTEM_DEFINITIONS[sys_id]
-                valid_exts = {ext.lower() for ext in meta.get("extensions", [])}
+        # 2. Scansiona SOLO le cartelle dei sistemi modificati
+        for key, folder, sys_id, _fp in current_folders:
+            if not force and sys_id not in dirty_systems:
+                continue
+            meta = SYSTEM_DEFINITIONS[sys_id]
+            valid_exts = {ext.lower() for ext in meta.get("extensions", [])}
 
-                # Raccoglie i file ROM nella cartella del sistema e nelle sottocartelle (es. homebrew/),
-                # escludendo rigorosamente le cartelle di media/artwork/salvataggi di Skraper/ES-DE
-                folder_files: List[Path] = []
-                for p in sorted(folder.iterdir(), key=lambda x: x.name.lower()):
-                    if p.is_file():
-                        folder_files.append(p)
-                    elif p.is_dir() and p.name.lower() not in self.IGNORED_SUBDIRS and not p.name.startswith("."):
-                        for sub in sorted(p.iterdir(), key=lambda x: x.name.lower()):
-                            if sub.is_file():
-                                folder_files.append(sub)
-                            elif sub.is_dir() and sub.name.lower() not in self.IGNORED_SUBDIRS and not sub.name.startswith("."):
-                                for sub2 in sorted(sub.iterdir(), key=lambda x: x.name.lower()):
-                                    if sub2.is_file():
-                                        folder_files.append(sub2)
+            folder_files: List[Path] = []
+            for p in sorted(folder.iterdir(), key=lambda x: x.name.lower()):
+                if p.is_file():
+                    folder_files.append(p)
+                elif p.is_dir() and p.name.lower() not in self.IGNORED_SUBDIRS and not p.name.startswith("."):
+                    for sub in sorted(p.iterdir(), key=lambda x: x.name.lower()):
+                        if sub.is_file():
+                            folder_files.append(sub)
+                        elif sub.is_dir() and sub.name.lower() not in self.IGNORED_SUBDIRS and not sub.name.startswith("."):
+                            for sub2 in sorted(sub.iterdir(), key=lambda x: x.name.lower()):
+                                if sub2.is_file():
+                                    folder_files.append(sub2)
 
-                skraper_map = self._load_skraper_gamelist(folder)
-                skraper_media_map = self._load_skraper_media_dir(folder)
-                # Smart CD multi-track filter: if .cue/.chd/.gdi/.m3u exist, skip raw .bin tracks
-                has_cd_descriptor = sys_id in self.CD_SYSTEMS and any(
-                    p.suffix.lower() in {".cue", ".chd", ".gdi", ".m3u"} for p in folder_files
+            should_scan_media = force or (key in media_dirty_folders)
+            skraper_map = self._load_skraper_gamelist(folder) if should_scan_media else {}
+            skraper_media_map = self._load_skraper_media_dir(folder) if should_scan_media else {}
+            dst_media_index = self._index_media_dir(sys_id) if should_scan_media else None
+
+            # Smart CD multi-track filter: if .cue/.chd/.gdi/.m3u exist, skip raw .bin tracks
+            has_cd_descriptor = sys_id in self.CD_SYSTEMS and any(
+                p.suffix.lower() in {".cue", ".chd", ".gdi", ".m3u"} for p in folder_files
+            )
+
+            for entry in folder_files:
+                fname_lower = entry.name.lower()
+                if fname_lower.startswith(".") or fname_lower in self.IGNORED_FILENAMES:
+                    continue
+                ext_lower = entry.suffix.lower()
+                if valid_exts and ext_lower not in valid_exts:
+                    continue
+                if has_cd_descriptor and ext_lower == ".bin":
+                    continue
+                try:
+                    if entry.stat().st_size == 0:
+                        continue
+                except OSError:
+                    continue
+
+                abs_path = str(entry.resolve())
+                norm_path = os.path.normcase(abs_path)
+                sys_file_key = (sys_id, fname_lower)
+
+                is_vertical = (
+                    "tate" in fname_lower
+                    or "vertical" in fname_lower
+                    or sys_id == "nds"
+                    or (sys_id == "arcade" and entry.stem.lower() in VERTICAL_ARCADE_ROMS)
                 )
 
-                for entry in folder_files:
-                    fname_lower = entry.name.lower()
-                    if fname_lower.startswith(".") or fname_lower in self.IGNORED_FILENAMES:
-                        continue
-                    ext_lower = entry.suffix.lower()
-                    if valid_exts and ext_lower not in valid_exts:
-                        continue
-                    if has_cd_descriptor and ext_lower == ".bin":
-                        continue
-                    try:
-                        if entry.stat().st_size == 0:
-                            continue
-                    except OSError:
-                        continue
+                def _merged_skraper(fname_key: str, stem_key: str) -> Optional[Dict[str, Any]]:
+                    if not should_scan_media:
+                        return None
+                    xml_e = skraper_map.get(fname_key)
+                    dir_e = skraper_media_map.get(stem_key)
+                    if not xml_e and not dir_e:
+                        return None
+                    merged: Dict[str, Any] = dict(xml_e) if xml_e else {}
+                    if dir_e:
+                        for rk in ("boxart_file", "snap_file", "wheel_file", "video_file"):
+                            if not merged.get(rk) and dir_e.get(rk):
+                                merged[rk] = dir_e[rk]
+                    return merged
 
-                    abs_path = str(entry.resolve())
-                    norm_path = os.path.normcase(abs_path)
-                    sys_file_key = (sys_id, fname_lower)
-
-                    is_vertical = (
-                        "tate" in fname_lower
-                        or "vertical" in fname_lower
-                        or sys_id == "nds"
-                        or (sys_id == "arcade" and entry.stem.lower() in VERTICAL_ARCADE_ROMS)
-                    )
-
-                    def _merged_skraper(fname_key: str, stem_key: str) -> Optional[Dict[str, Any]]:
-                        xml_e = skraper_map.get(fname_key)
-                        dir_e = skraper_media_map.get(stem_key)
-                        if not xml_e and not dir_e:
-                            return None
-                        merged: Dict[str, Any] = dict(xml_e) if xml_e else {}
-                        if dir_e:
-                            for rk in ("boxart_file", "snap_file", "wheel_file", "video_file"):
-                                if not merged.get(rk) and dir_e.get(rk):
-                                    merged[rk] = dir_e[rk]
-                        return merged
-
-                    existing_game = existing_by_path.get(norm_path) or existing_by_sys_file.get(sys_file_key)
-                    if existing_game is not None:
-                        if existing_game.get("rom_path") != abs_path or existing_game.get("playable") is not True:
-                            existing_game["rom_path"] = abs_path
-                            existing_game["playable"] = True
-                            changed = True
-                        if is_vertical and existing_game.get("detected_orientation") != "vertical_90":
-                            existing_game["detected_orientation"] = "vertical_90"
-                            existing_game["mame_rotate"] = 90
-                            if existing_game.get("orientation") in (None, "", "auto", "horizontal"):
-                                existing_game["orientation"] = "vertical_90"
-                            changed = True
+                existing_game = existing_by_path.get(norm_path) or existing_by_sys_file.get(sys_file_key)
+                if existing_game is not None:
+                    if existing_game.get("rom_path") != abs_path or existing_game.get("playable") is not True:
+                        existing_game["rom_path"] = abs_path
+                        existing_game["playable"] = True
+                        changed = True
+                    if is_vertical and existing_game.get("detected_orientation") != "vertical_90":
+                        existing_game["detected_orientation"] = "vertical_90"
+                        existing_game["mame_rotate"] = 90
+                        if existing_game.get("orientation") in (None, "", "auto", "horizontal"):
+                            existing_game["orientation"] = "vertical_90"
+                        changed = True
+                    if should_scan_media:
                         skr_entry = _merged_skraper(fname_lower, entry.stem.lower())
-                        if skr_entry and self._apply_skraper_entry(existing_game, sys_id, skr_entry):
+                        if skr_entry and self._apply_skraper_entry(existing_game, sys_id, skr_entry, dst_media_index):
                             changed = True
-                        continue
+                    continue
 
-                    base_id = f"disk-{sys_id}-{self._slugify(entry.stem)}"
-                    game_id = base_id
-                    if game_id in existing_ids:
-                        game_id = f"{base_id}-{self._slugify(ext_lower.lstrip('.'))}"
-                    counter = 2
-                    while game_id in existing_ids:
-                        game_id = f"{base_id}-{counter}"
-                        counter += 1
+                base_id = f"disk-{sys_id}-{self._slugify(entry.stem)}"
+                game_id = base_id
+                if game_id in existing_ids:
+                    game_id = f"{base_id}-{self._slugify(ext_lower.lstrip('.'))}"
+                counter = 2
+                while game_id in existing_ids:
+                    game_id = f"{base_id}-{counter}"
+                    counter += 1
 
-                    orientation = "vertical_90" if is_vertical else "horizontal"
+                orientation = "vertical_90" if is_vertical else "horizontal"
+                root_parent_name = folder.parent.name
 
-                    new_game: Dict[str, Any] = {
-                        "id": game_id,
-                        "system": sys_id,
-                        "title": self._clean_rom_title(entry.stem),
-                        "filename": entry.name,
-                        "rom_path": abs_path,
-                        "playable": True,
-                        "year": 2024,
-                        "developer": "Local Collection" if str(root).lower().startswith(r"c:\emulation") else "Homebrew / Open Source",
-                        "genre": "Local ROM" if str(root).lower().startswith(r"c:\emulation") else "Homebrew / Open Source",
-                        "players": "1-2",
-                        "detected_orientation": orientation,
-                        "mame_rotate": 90 if is_vertical else 0,
-                        "orientation": orientation,
-                        "c64_jump_button": sys_id in ("c64", "amiga"),
-                        "spinner_supported": False,
-                        "favorite": False,
-                        "core_override": "",
-                        "shader_override": "",
-                        "scraped": False,
-                        "rating": 0.0,
-                        "description": f"ROM rilevata in {root.name}/{folder.name} ({entry.name}).",
-                    }
-                    apply_homebrew_metadata(new_game, lang=lang, overwrite=True)
+                new_game: Dict[str, Any] = {
+                    "id": game_id,
+                    "system": sys_id,
+                    "title": self._clean_rom_title(entry.stem),
+                    "filename": entry.name,
+                    "rom_path": abs_path,
+                    "playable": True,
+                    "year": 2024,
+                    "developer": "Local Collection" if str(folder).lower().startswith(r"c:\emulation") else "Homebrew / Open Source",
+                    "genre": "Local ROM" if str(folder).lower().startswith(r"c:\emulation") else "Homebrew / Open Source",
+                    "players": "1-2",
+                    "detected_orientation": orientation,
+                    "mame_rotate": 90 if is_vertical else 0,
+                    "orientation": orientation,
+                    "c64_jump_button": sys_id in ("c64", "amiga"),
+                    "spinner_supported": False,
+                    "favorite": False,
+                    "core_override": "",
+                    "shader_override": "",
+                    "scraped": False,
+                    "rating": 0.0,
+                    "description": f"ROM rilevata in {root_parent_name}/{folder.name} ({entry.name}).",
+                }
+                apply_homebrew_metadata(new_game, lang=lang, overwrite=True)
+                if should_scan_media:
                     skr_entry = _merged_skraper(fname_lower, entry.stem.lower())
                     if skr_entry:
-                        self._apply_skraper_entry(new_game, sys_id, skr_entry)
-                    self._games.insert(0, new_game)
-                    existing_ids.add(game_id)
-                    existing_by_path[norm_path] = new_game
-                    existing_by_sys_file[sys_file_key] = new_game
-                    added_count += 1
-                    changed = True
+                        self._apply_skraper_entry(new_game, sys_id, skr_entry, dst_media_index)
+                self._games.insert(0, new_game)
+                existing_ids.add(game_id)
+                existing_by_path[norm_path] = new_game
+                existing_by_sys_file[sys_file_key] = new_game
+                added_count += 1
+                changed = True
 
+        self._save_scan_state(new_state)
         if changed:
             self._save()
 
         playable_games = [self._enrich_game(g) for g in self._games if g.get("playable")]
         return {
             "scanned_roots": [str(r) for r in roms_roots],
-            "scanned_systems": len(SYSTEM_DEFINITIONS),
+            "scanned_systems": len(dirty_systems),
+            "incremental": not force,
+            "skipped_unchanged": False,
             "added": added_count,
             "removed": removed_count,
             "playable_count": len(playable_games),

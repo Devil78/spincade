@@ -1,4 +1,5 @@
 import { ThemeId } from '../types';
+import { MidiPlaylistPlayer } from './midiPlayer';
 
 /**
  * SpinCade Audio Engine v2 — 16th-note Musical Sequencer with real Swing,
@@ -275,53 +276,53 @@ const SONGS: Record<ThemeId, SongDef> = {
    * 138 BPM with 26% SWING! Bouncy stride oom-pah bass in F major,
    * chromatic ragtime flicks, super cheerful and bubbly!
    * ========================================================================== */
-  'bubble-arcade': buildSong({
-    title: 'Bubble Bounce Rag (Swing)',
-    bpm: 138,
-    swing: 0.26,
-    leadPatch: 'rag-bell',
-    harmonyPatch: 'nes-pulse',
-    bassPatch: 'stride-bass',
-    drumKit: 'swing-brush',
-    leadGain: 0.27,
-    harmonyGain: 0.14,
-    bassGain: 0.34,
-    drumGain: 0.22,
-    delayWet: 0.12,
-    delayFeedback: 0.16,
-    drums: 'K.H.S.H.K.H.S.OH',
+  doom: buildSong({
+    title: 'Phobos Hangar E1M1 (Thrash FM)',
+    bpm: 152,
+    swing: 0,
+    leadPatch: 'rock-brass',
+    harmonyPatch: 'fm-lead',
+    bassPatch: 'rock-bass',
+    drumKit: 'march-rock',
+    leadGain: 0.28,
+    harmonyGain: 0.16,
+    bassGain: 0.36,
+    drumGain: 0.28,
+    delayWet: 0.14,
+    delayFeedback: 0.2,
+    drums: 'KKHSKKHSKKHSKKSO',
     leadScore: `
-      C5:2 D5:2 F5:2 G5:2 A5:4 G5:2 F5:2 | G5:2 F5:2 D5:2 C5:2 D5:4 R:4 |
-      C5:2 D5:2 F5:2 G5:2 A5:2 Bb5:2 B5:2 C6:2 | G5:4 E5:4 C5:4 R:4 |
-      C6:2 A5:2 G5:2 F5:2 G5:2 A5:2 G5:2 F5:2 | D5:2 F5:2 A5:2 G5:2 F5:4 D5:4 |
-      C5:2 D5:2 F5:2 A5:2 G5:2 E5:2 C5:2 G5:2 | F5:6 C5:2 F5:4 R:4 |
+      E3:1 E3:1 E4:2 E3:1 E3:1 D4:2 E3:1 E3:1 C4:2 E3:1 E3:1 Bb3:2 |
+      E3:1 E3:1 B3:2 C4:2 E3:1 E3:1 E4:2 E3:1 E3:1 D4:2 E3:1 E3:1 C4:2 |
+      Bb3:4 R:4 E3:1 E3:1 E4:2 E3:1 E3:1 D4:2 |
+      E3:1 E3:1 C4:2 E3:1 E3:1 Bb3:2 E3:1 E3:1 B3:2 C4:2 R:2 |
 
-      Bb5:4 F5:2 D5:2 Bb5:2 A5:2 G5:2 F5:2 | A5:4 F5:2 C5:2 A5:2 G5:2 F5:2 E5:2 |
-      G5:2 A5:2 G5:2 F5:2 E5:2 G5:2 C6:2 B5:2 | C6:4 G5:4 E5:4 C5:4 |
-      Bb5:4 F5:2 D5:2 Bb5:2 C6:2 D6:2 Bb5:2 | A5:4 F5:2 C5:2 A5:2 G5:2 F5:2 D5:2 |
-      C5:2 F5:2 A5:2 C6:2 G5:2 B5:2 C6:2 E5:2 | F5:8 R:8
+      A3:1 A3:1 A4:2 A3:1 A3:1 G4:2 A3:1 A3:1 F4:2 A3:1 A3:1 Eb4:2 |
+      A3:1 A3:1 E4:2 F4:2 E3:1 E3:1 E4:2 E3:1 E3:1 D4:2 E3:1 E3:1 C4:2 |
+      Bb3:4 B3:2 C4:2 G3:2 F#3:2 F3:2 E3:2 |
+      E3:2 G3:2 Bb3:2 B3:2 E4:4 R:4
     `,
     harmonyScore: `
-      A4:4 C5:4 C5:4 A4:4 | Bb4:4 G4:4 F4:4 R:4 |
-      A4:4 C5:4 C5:4 F5:4 | E5:4 C5:4 G4:4 R:4 |
-      A5:4 C5:4 Bb4:4 A4:4 | Bb4:4 D5:4 Bb4:4 F4:4 |
-      A4:4 C5:4 Bb4:4 E4:4 | A4:6 A4:2 A4:4 R:4 |
+      E4:4 R:2 D4:2 R:2 C4:2 R:2 Bb3:2 |
+      R:2 B3:2 C4:2 R:2 E4:4 D4:2 C4:2 |
+      Bb3:4 R:4 E4:4 D4:4 |
+      C4:4 Bb3:4 B3:2 C4:2 R:4 |
 
-      D5:4 Bb4:4 D5:4 Bb4:4 | C5:4 A4:4 C5:4 A4:4 |
-      Bb4:4 G4:4 G4:4 E5:4 | E5:4 C5:4 G4:4 R:4 |
-      D5:4 Bb4:4 D5:4 F5:4 | C5:4 A4:4 C5:4 A4:4 |
-      A4:4 F5:4 E5:4 Bb4:4 | A4:8 R:8
+      A4:4 R:2 G4:2 R:2 F4:2 R:2 Eb4:2 |
+      R:2 E4:2 F4:2 R:2 E4:4 D4:2 C4:2 |
+      Bb3:4 B3:2 C4:2 G3:4 F3:4 |
+      E3:4 G3:4 B3:4 R:4
     `,
     bassScore: `
-      F2:4 C3:4 A2:4 C3:4 | Bb2:4 F3:4 G2:4 C3:4 |
-      F2:4 C3:4 A2:4 F2:4 | C3:4 G2:4 E2:4 C2:4 |
-      F2:4 A2:4 C3:4 A2:4 | Bb2:4 F2:4 Bb2:4 G2:4 |
-      C3:4 A2:4 G2:4 C2:4 | F2:4 C3:4 F2:4 R:4 |
+      E2:1 E2:1 E2:1 E2:1 D2:2 E2:2 C2:2 E2:2 Bb1:4 |
+      E2:1 E2:1 B1:2 C2:2 E2:2 E2:2 D2:2 C2:4 |
+      Bb1:4 R:4 E2:2 E2:2 D2:4 |
+      C2:4 Bb1:4 B1:2 C2:2 E2:4 |
 
-      Bb2:4 F3:4 D3:4 F3:4 | F2:4 C3:4 A2:4 C3:4 |
-      G2:4 D3:4 C3:4 G2:4 | C3:4 G2:4 E2:4 C2:4 |
-      Bb2:4 F3:4 D3:4 Bb2:4 | F2:4 C3:4 A2:4 D2:4 |
-      G2:4 C3:4 C2:4 E2:4 | F2:4 C3:4 F2:4 R:4
+      A1:2 A2:2 G2:2 A1:2 F2:2 A1:2 Eb2:4 |
+      A1:2 E2:2 F2:2 E2:2 E2:2 D2:2 C2:4 |
+      Bb1:4 B1:2 C2:2 G1:2 F#1:2 F1:2 E1:2 |
+      E2:2 G2:2 Bb2:2 B2:2 E2:4 R:4
     `,
   }),
 
@@ -589,11 +590,53 @@ const THEME_AUDIO_TRACKS: Record<ThemeId, string> = {
   'green-speed': '/music/angel-island.mp3',
   'heavy-slugger': '/music/kens-theme.mp3',
   'maze-1980': '/music/gb-tetris-a.mp3',
-  'bubble-arcade': '/music/pang-mt-fuji.mp3',
+  doom: '/music/doom-e1m1.mp3',
 };
 
 /** Universal soundtrack played while SpinCade Settings is open */
 const SETTINGS_AUDIO_TRACK = '/music/motoracer-modern-laps.mp3';
+
+/** Theme-specific MIDI playlists (imported into public/music/midi/<theme>/) */
+const DOOM_MIDI_FILES = [
+  'Doom (1993) - 01 - Intro.mid',
+  "Doom (1993) - 02 - At Doom's Gate (E1M1).mid",
+  "Doom (1993) - 03 - The Imp's Song (E1M2).mid",
+  'Doom (1993) - 04 - Dark Halls (E1M3).mid',
+  'Doom (1993) - 05 - Kitchen Ace (And Taking Names) (E1M4).mid',
+  'Doom (1993) - 06 - Suspense (E1M5, E4M4).mid',
+  'Doom (1993) - 07 - On the Hunt (E1M6, E3M6).mid',
+  'Doom (1993) - 08 - Demons On The Prey (E1M7, E2M5, E3M5, E4M8).mid',
+  'Doom (1993) - 09 - Sign Of Evil (E1M8, E3M4, E4M1).mid',
+  'Doom (1993) - 10 - Hiding The Secrets (E1M9, E3M9, E4M9).mid',
+  'Doom (1993) - 11 - I Sawed The Demons (E2M1).mid',
+  "Doom (1993) - 12 - The Demons From Adrian's Pen (E2M2).mid",
+  'Doom (1993) - 13 - Intermission from DOOM (E2M3, Intermission music).mid',
+  "Doom (1993) - 14 - They're Going To Get You (E2M4, E4M6).mid",
+  'Doom (1993) - 15 - Sinister (E2M6, E4M7).mid',
+  'Doom (1993) - 16 - Waltz Of The Demons (E2M7, E3M7, E4M5).mid',
+  'Doom (1993) - 17 - Nobody Told Me About id (E2M8).mid',
+  'Doom (1993) - 18 - Untitled (E2M9).mid',
+  'Doom (1993) - 19 - Donna To The Rescue (E3M2, E4M2).mid',
+  'Doom (1993) - 20 - Deep Into The Code (E3M3).mid',
+  'Doom (1993) - 21 - Facing The Spider (E3M8).mid',
+  'Doom (1993) - 22 - The End Of DOOM (Victory Music).mid',
+  'Doom (1993) - 23 - Sweet Little Dead Bunny (Endgame Music).mid',
+];
+
+const SONIC_MIDI_FILES = [
+  '0 Sonic The Hedgehog - Title Screen.MID',
+  '1 Sonic The Hedgehog - Zenkusa - Green Hill Zone Seq.MID',
+  '2 Sonic The Hedgehog - Bridge Zone.MID',
+  '3 Sonic The Hedgehog - Jungle Zone.MID',
+  '4 Sonic The Hedgehog - Sonic1 Labyrinth.MID',
+  '5 Sonic The Hedgehog - Sonic Scrapbrain.MID',
+  '6 Sonic The Hedgehog - Sonic Skybase.MID',
+];
+
+const THEME_MIDI_PLAYLISTS: Partial<Record<ThemeId, string[]>> = {
+  doom: DOOM_MIDI_FILES.map((name) => `/music/midi/doom/${encodeURIComponent(name)}`),
+  'green-speed': SONIC_MIDI_FILES.map((name) => `/music/midi/sonic/${encodeURIComponent(name)}`),
+};
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -617,6 +660,7 @@ class SoundEngine {
   private customAudioActive = false;
   private customAudioUrl: string | null = null;
   private settingsAudio: HTMLAudioElement | null = null;
+  private midiPlayer = new MidiPlaylistPlayer();
   private playGen = 0;
   private fadeTimers = new WeakMap<HTMLAudioElement, number>();
 
@@ -921,11 +965,15 @@ class SoundEngine {
       }
       this.fadeAudio(audio, this.targetAudioVolume(), fadeInMs);
       return true;
-    } catch {
+    } catch (err) {
+      const isAutoplayBlocked =
+        (err instanceof DOMException || err instanceof Error) && err.name === 'NotAllowedError';
       if (this.customAudio === audio) {
         this.stopCustomAudioInternal();
       }
-      return false;
+      // Se il browser ha bloccato solo l'autoplay pre-interazione, NON fare fallback sul synth FM:
+      // unlockAudio() farà partire subito l'MP3 reale al primo click o tasto premuto.
+      return isAutoplayBlocked;
     }
   }
 
@@ -1278,16 +1326,36 @@ class SoundEngine {
     if (!this.bgmEnabled || this.muted || this.bootActive || this.bgmDucked) {
       this.stopCustomAudioInternal();
       this.stopSettingsAudio();
+      this.midiPlayer.stop();
       return;
     }
 
     if (this.settingsMusicActive) {
+      this.midiPlayer.pause();
       this.startSettingsTrack(gen, fadeInMs);
       return;
     }
 
     const theme = this.bgmTheme;
-    // Try mapped MP3 track first; only fall back to synth if MP3 fails
+
+    // 1. Theme MIDI Playlist (e.g., DOOM 23-track sequential playlist via OPL3/GM Web Audio player)
+    const midiPlaylist = THEME_MIDI_PLAYLISTS[theme];
+    if (midiPlaylist && midiPlaylist.length > 0) {
+      this.stopCustomAudioInternal();
+      const ctx = this.ensureContext(true);
+      if (ctx) {
+        this.ensureBgmBus(ctx);
+        this.updateBgmGain(fadeInMs / 1000);
+        if (this.bgmMasterGain) {
+          void this.midiPlayer.startPlaylist(ctx, this.bgmMasterGain, midiPlaylist);
+          return;
+        }
+      }
+    } else {
+      this.midiPlayer.stop();
+    }
+
+    // 2. Mapped MP3 track; only fall back to built-in FM synth if MP3 fails to load
     this.tryCustomAudio(theme, gen, fadeInMs).then((usedCustom) => {
       if (usedCustom || gen !== this.playGen) return;
       if (!this.bgmEnabled || this.muted || this.bootActive || this.settingsMusicActive || this.bgmTimeout !== null) return;
@@ -1343,6 +1411,7 @@ class SoundEngine {
       this.stopSynthTimer();
       this.stopCustomAudioInternal();
       this.stopSettingsAudio();
+      this.midiPlayer.stop();
     } else if (this.bgmEnabled && !this.muted && !this.bgmDucked) {
       this.ensureContext(true);
       this.restartBgmLoop(1400); // Smooth 1.4s fade-in after boot finishes
@@ -1363,7 +1432,8 @@ class SoundEngine {
     this.stopSynthTimer();
 
     if (active) {
-      // Pause frontend track preserving its exact currentTime
+      // Pause frontend track (MP3 or MIDI) preserving exact timestamp
+      this.midiPlayer.pause();
       if (this.customAudio) {
         const prev = this.customAudio;
         this.fadeAudio(prev, 0, 220, () => {
@@ -1376,7 +1446,22 @@ class SoundEngine {
     } else {
       // Fade out & stop Settings track, then resume frontend track from exact paused timestamp
       this.stopSettingsAudio();
-      this.tryCustomAudio(this.bgmTheme, gen, 750);
+      if (THEME_MIDI_PLAYLISTS[this.bgmTheme]?.length) {
+        const ctx = this.ensureContext(true);
+        if (ctx) {
+          this.ensureBgmBus(ctx);
+          this.updateBgmGain(0.5);
+          if (this.bgmMasterGain) {
+            if (this.midiPlayer.isActive()) {
+              this.midiPlayer.resume(ctx, this.bgmMasterGain);
+            } else {
+              void this.midiPlayer.startPlaylist(ctx, this.bgmMasterGain, THEME_MIDI_PLAYLISTS[this.bgmTheme]!);
+            }
+          }
+        }
+      } else {
+        this.tryCustomAudio(this.bgmTheme, gen, 750);
+      }
     }
   }
 
@@ -1389,7 +1474,12 @@ class SoundEngine {
     if (this.bgmEnabled && !this.muted && !this.bgmDucked) {
       if (this.settingsMusicActive && (!this.settingsAudio || this.settingsAudio.paused)) {
         this.restartBgmLoop(700);
-      } else if (!this.settingsMusicActive && (!this.customAudio || this.customAudio.paused) && this.bgmTimeout === null) {
+      } else if (
+        !this.settingsMusicActive &&
+        !this.midiPlayer.isActive() &&
+        (!this.customAudio || this.customAudio.paused) &&
+        this.bgmTimeout === null
+      ) {
         this.restartBgmLoop(1200);
       }
     }
@@ -1403,6 +1493,7 @@ class SoundEngine {
       this.stopSynthTimer();
       this.stopCustomAudio();
       this.stopSettingsAudio();
+      this.midiPlayer.stop();
     } else if (this.bgmEnabled && !this.bootActive) {
       this.ensureContext(true);
       this.restartBgmLoop(600);
@@ -1420,6 +1511,7 @@ class SoundEngine {
   public setBgmEnabled(enabled: boolean) {
     const isCurrentlyRunning =
       this.bgmTimeout !== null ||
+      this.midiPlayer.isActive() ||
       (this.customAudio !== null && !this.customAudio.paused) ||
       (this.settingsAudio !== null && !this.settingsAudio.paused);
     if (this.bgmEnabled === enabled && (enabled ? isCurrentlyRunning || this.bootActive : !isCurrentlyRunning)) {
@@ -1438,6 +1530,7 @@ class SoundEngine {
       this.stopSynthTimer();
       this.stopCustomAudio();
       this.stopSettingsAudio();
+      this.midiPlayer.stop();
     }
   }
 
@@ -1458,6 +1551,7 @@ class SoundEngine {
       this.bgmTheme = theme;
       this.bgmStep = 0;
       this.stopCustomAudioInternal();
+      this.midiPlayer.stop();
       return;
     }
 
@@ -1470,6 +1564,7 @@ class SoundEngine {
 
     this.updateBgmGain(0.18, 0.0001);
     this.stopSynthTimer();
+    this.midiPlayer.stop();
 
     this.crossfadeTimer = window.setTimeout(() => {
       this.crossfadeTimer = null;
@@ -1510,6 +1605,7 @@ class SoundEngine {
     this.bgmDucked = true;
     this.stopSynthTimer();
     this.stopSettingsAudio();
+    this.midiPlayer.pause();
     if (this.customAudio) {
       const el = this.customAudio;
       this.fadeAudio(el, 0, ms, () => {
@@ -1526,7 +1622,13 @@ class SoundEngine {
     const ms = Math.min(1200, Math.max(250, Math.round(sec * 1000)));
     this.bgmDucked = false;
     if (this.bgmEnabled && !this.muted && !this.bootActive) {
-      if (this.customAudio && this.customAudioActive) {
+      if (this.midiPlayer.isActive() && THEME_MIDI_PLAYLISTS[this.bgmTheme]?.length) {
+        const ctx = this.ensureContext(true);
+        if (ctx) {
+          this.ensureBgmBus(ctx);
+          if (this.bgmMasterGain) this.midiPlayer.resume(ctx, this.bgmMasterGain);
+        }
+      } else if (this.customAudio && this.customAudioActive) {
         if (this.customAudio.paused) {
           this.customAudio.volume = 0;
           this.customAudio.play().catch(() => {});

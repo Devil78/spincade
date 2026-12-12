@@ -7,7 +7,7 @@
    5. green-speed   — Green Hill Speed (Sonic Tribute: Speed Blue, Emerald, Rings)
    6. heavy-slugger — Heavy Slugger (Metal Slug Tribute: Olive Steel, Tactical HUD)
    7. maze-1980     — Maze Neon 1980 (Pac-Man Tribute: Pure Black, Maze Blue, Dots)
-   8. bubble-arcade — Bubble Arcade (Bubble Bobble Tribute: Midnight Blue & Rising Bubbles)
+   8. doom          — DOOM (1993 Tribute: Phobos UAC Steel, Blood Crimson & Hellfire)
    ========================================================================== */
 
 :root,
@@ -180,39 +180,39 @@
 }
 
 /* ==========================================================================
-   6. Heavy Slugger (Metal Slug Tribute)
-   Military Olive Steel • Explosive Amber/Orange • Tactical HUD Grid
+   6. World Warrior '91 (Street Fighter II Tribute — Sunset Dojo & VS Sparks)
+   Deep Sunset Obsidian • Flame Amber/Orange • Rising Ki Gold
    ========================================================================== */
 [data-theme='heavy-slugger'] {
-  --bg-desk: radial-gradient(circle at 50% 35%, #272f22 0%, #141911 65%, #090b08 100%);
-  --bg-screen: linear-gradient(155deg, #171c14 0%, #20281c 55%, #11150f 100%);
-  --bg-panel: rgba(24, 30, 21, 0.84);
-  --bg-panel-strong: rgba(16, 21, 14, 0.95);
-  --bg-card: linear-gradient(145deg, rgba(38, 46, 33, 0.9), rgba(20, 25, 18, 0.96));
+  --bg-desk: radial-gradient(circle at 50% 35%, #3a1912 0%, #1b0c09 65%, #0c0504 100%);
+  --bg-screen: linear-gradient(180deg, #1b0d12 0%, #2d1410 48%, #1e0e0b 78%, #100706 100%);
+  --bg-panel: rgba(32, 16, 13, 0.84);
+  --bg-panel-strong: rgba(20, 10, 8, 0.95);
+  --bg-card: linear-gradient(145deg, rgba(48, 22, 16, 0.9), rgba(22, 10, 8, 0.96));
   --bg-item-hover: rgba(255, 158, 0, 0.18);
 
   --accent-primary: #ff9e00;
-  --accent-secondary: #ff4500;
-  --accent-tertiary: #a3e635;
+  --accent-secondary: #ff3b1f;
+  --accent-tertiary: #ffd166;
   --accent-gold: #facc15;
-  --accent-success: #84cc16;
+  --accent-success: #4ade80;
 
-  --text-primary: #f4f6ee;
-  --text-secondary: #c5cfb8;
-  --text-muted: #849276;
-  --text-on-accent: #181304;
+  --text-primary: #fff7ed;
+  --text-secondary: #fed7aa;
+  --text-muted: #b88464;
+  --text-on-accent: #1c0c04;
 
-  --border-subtle: rgba(255, 158, 0, 0.25);
-  --border-strong: rgba(255, 158, 0, 0.82);
-  --glow-primary: 0 0 18px rgba(255, 158, 0, 0.45), 0 0 36px rgba(255, 69, 0, 0.22);
-  --glow-secondary: 0 0 18px rgba(255, 69, 0, 0.48);
+  --border-subtle: rgba(255, 158, 0, 0.28);
+  --border-strong: rgba(255, 158, 0, 0.85);
+  --glow-primary: 0 0 18px rgba(255, 158, 0, 0.48), 0 0 36px rgba(255, 59, 31, 0.25);
+  --glow-secondary: 0 0 18px rgba(255, 59, 31, 0.52);
 
-  --scanline-opacity: 0.24;
-  --crt-grille-opacity: 0.08;
+  --scanline-opacity: 0.2;
+  --crt-grille-opacity: 0.06;
   --cabinet-ring-1: #ff9e00;
-  --cabinet-ring-2: #84cc16;
-  --cabinet-chassis: linear-gradient(160deg, #353e2e 0%, #1f251b 55%, #10140e 100%);
-  --cabinet-bezel: radial-gradient(circle at 30% 25%, #374030 0%, #1c2219 65%, #0e110c 100%);
+  --cabinet-ring-2: #ff3b1f;
+  --cabinet-chassis: linear-gradient(160deg, #3f1c14 0%, #240f0b 55%, #120705 100%);
+  --cabinet-bezel: radial-gradient(circle at 30% 25%, #441e15 0%, #210e0a 65%, #100604 100%);
 }
 
 /* ==========================================================================
@@ -252,128 +252,84 @@
 }
 
 /* ==========================================================================
-   8. Bubble Arcade (Bubble Bobble Tribute)
-   Bright Midnight Blue • Dragon Green • Pastel Cyan/Pink • Rising Bubbles
+   8. DOOM (1993 — Knee-Deep in the Dead / Phobos UAC & Hellfire Tribute)
+   Phobos Burnt Stone • UAC Gunmetal Steel • Blood Crimson • Nukage Green
    ========================================================================== */
-[data-theme='bubble-arcade'] {
-  --bg-desk: radial-gradient(circle at 50% 35%, #18327a 0%, #0b1640 65%, #050a20 100%);
-  --bg-screen: linear-gradient(165deg, #0d1d52 0%, #152b73 52%, #0a143c 100%);
-  --bg-panel: rgba(14, 28, 76, 0.78);
-  --bg-panel-strong: rgba(10, 20, 58, 0.94);
-  --bg-card: linear-gradient(145deg, rgba(22, 46, 118, 0.86), rgba(11, 22, 62, 0.94));
-  --bg-item-hover: rgba(34, 229, 139, 0.16);
+[data-theme='doom'] {
+  --bg-desk: radial-gradient(circle at 50% 35%, #32100d 0%, #160706 65%, #080202 100%);
+  --bg-screen: linear-gradient(180deg, #1b0a0a 0%, #24100d 45%, #160a08 78%, #0b0404 100%);
+  --bg-panel: rgba(28, 18, 16, 0.86);
+  --bg-panel-strong: rgba(18, 11, 10, 0.96);
+  --bg-card: linear-gradient(145deg, rgba(44, 24, 20, 0.92), rgba(20, 12, 11, 0.96));
+  --bg-item-hover: rgba(225, 29, 29, 0.2);
 
-  --accent-primary: #22e58b;
-  --accent-secondary: #ff70c8;
-  --accent-tertiary: #38e8ff;
-  --accent-gold: #fde047;
-  --accent-success: #4ade80;
+  --accent-primary: #ef2323;
+  --accent-secondary: #f59e0b;
+  --accent-tertiary: #84cc16;
+  --accent-gold: #fbbf24;
+  --accent-success: #84cc16;
 
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5f5;
-  --text-muted: #8fa6e0;
-  --text-on-accent: #052014;
+  --text-primary: #f5ece6;
+  --text-secondary: #d4b8ad;
+  --text-muted: #8c6d63;
+  --text-on-accent: #140404;
 
-  --border-subtle: rgba(56, 232, 255, 0.26);
-  --border-strong: rgba(34, 229, 139, 0.78);
-  --glow-primary: 0 0 18px rgba(34, 229, 139, 0.48), 0 0 36px rgba(56, 232, 255, 0.25);
-  --glow-secondary: 0 0 18px rgba(255, 112, 200, 0.5);
+  --border-subtle: rgba(239, 35, 35, 0.32);
+  --border-strong: rgba(239, 35, 35, 0.88);
+  --glow-primary: 0 0 18px rgba(239, 35, 35, 0.55), 0 0 38px rgba(245, 158, 11, 0.22);
+  --glow-secondary: 0 0 18px rgba(245, 158, 11, 0.5);
 
-  --scanline-opacity: 0.12;
-  --crt-grille-opacity: 0.03;
-  --cabinet-ring-1: #22e58b;
-  --cabinet-ring-2: #ff70c8;
-  --cabinet-chassis: linear-gradient(160deg, #1d3580 0%, #101f52 55%, #070e29 100%);
-  --cabinet-bezel: radial-gradient(circle at 30% 25%, #203b8c 0%, #112054 65%, #070e29 100%);
+  --scanline-opacity: 0.26;
+  --crt-grille-opacity: 0.08;
+  --cabinet-ring-1: #ef2323;
+  --cabinet-ring-2: #f59e0b;
+  --cabinet-chassis: linear-gradient(160deg, #34211d 0%, #1d110f 55%, #0d0605 100%);
+  --cabinet-bezel: radial-gradient(circle at 30% 25%, #3a231e 0%, #1c100e 65%, #0c0504 100%);
 }
 
 /* ==========================================================================
-   Theme-Specific Animated GPU Background Layers (.spincade-grid-floor & .spincade-theme-fx)
+   Theme-Specific Subtle Grid Texture Layer (.spincade-grid-floor)
+   Rich 60 FPS animated arcade scenes are rendered by ThemeBackgroundCanvas.tsx
    ========================================================================== */
 
-/* 8-Bit Kingdom: Subtle classic brick texture + golden coin glints */
-[data-theme='kingdom-8bit'] .spincade-grid-floor {
+[data-theme='cyber-neon'] .spincade-grid-floor {
   background-image:
-    linear-gradient(90deg, rgba(255, 215, 0, 0.08) 1px, transparent 1px),
-    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    repeating-linear-gradient(
-      0deg,
-      rgba(165, 58, 22, 0.09) 0px,
-      rgba(165, 58, 22, 0.09) 14px,
-      rgba(0, 0, 0, 0.08) 14px,
-      rgba(0, 0, 0, 0.08) 16px
-    );
-  background-size: 32px 16px, 32px 16px, 100% 32px;
-}
-
-/* Green Hill Speed: Emerald/earth diagonal checkerboard + golden speed shimmer */
-[data-theme='green-speed'] .spincade-grid-floor {
-  background-image:
-    conic-gradient(
-      rgba(22, 224, 116, 0.07) 90deg,
-      rgba(255, 214, 10, 0.04) 90deg 180deg,
-      rgba(22, 224, 116, 0.07) 180deg 270deg,
-      rgba(0, 229, 255, 0.04) 270deg
-    );
+    linear-gradient(rgba(0, 245, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
   background-size: 36px 36px;
-  animation: theme-scroll-diag 18s linear infinite;
 }
 
-/* Heavy Slugger: Tactical military HUD grid + radar crosshair */
+[data-theme='classic-crt'] .spincade-grid-floor {
+  background-image: radial-gradient(circle at 50% 45%, rgba(255, 140, 0, 0.07) 0%, transparent 68%);
+  background-size: 100% 100%;
+}
+
+[data-theme='taito-white'] .spincade-grid-floor {
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+[data-theme='kingdom-8bit'] .spincade-grid-floor {
+  background-image: none;
+}
+
+[data-theme='green-speed'] .spincade-grid-floor {
+  background-image: none;
+}
+
 [data-theme='heavy-slugger'] .spincade-grid-floor {
-  background-image:
-    linear-gradient(rgba(163, 230, 53, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(163, 230, 53, 0.07) 1px, transparent 1px),
-    radial-gradient(circle at 50% 50%, rgba(255, 158, 0, 0.06) 0%, transparent 62%);
-  background-size: 24px 24px, 24px 24px, 100% 100%;
+  background-image: none;
 }
 
-/* Maze Neon 1980: Electric maze lines + animated scrolling pellet dots */
 [data-theme='maze-1980'] .spincade-grid-floor {
+  background-image: none;
+}
+
+[data-theme='doom'] .spincade-grid-floor {
   background-image:
-    linear-gradient(rgba(37, 99, 255, 0.18) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(37, 99, 255, 0.18) 1px, transparent 1px),
-    radial-gradient(circle, rgba(255, 255, 0, 0.32) 1.5px, transparent 2px);
-  background-size: 40px 40px, 40px 40px, 20px 40px;
-  background-position: 0 0, 0 0, 10px 20px;
-  animation: theme-pellet-scroll 6s linear infinite;
-}
-
-/* Bubble Arcade: Soft floating luminous bubbles rising gently */
-[data-theme='bubble-arcade'] .spincade-grid-floor {
-  background-image:
-    radial-gradient(circle at 18% 82%, rgba(56, 232, 255, 0.22) 0px, rgba(56, 232, 255, 0.05) 14px, transparent 16px),
-    radial-gradient(circle at 72% 64%, rgba(255, 112, 200, 0.22) 0px, rgba(255, 112, 200, 0.04) 18px, transparent 20px),
-    radial-gradient(circle at 42% 35%, rgba(34, 229, 139, 0.2) 0px, rgba(34, 229, 139, 0.04) 12px, transparent 14px),
-    radial-gradient(circle at 86% 24%, rgba(253, 224, 71, 0.18) 0px, rgba(253, 224, 71, 0.03) 10px, transparent 12px),
-    radial-gradient(circle at 26% 18%, rgba(56, 232, 255, 0.18) 0px, rgba(56, 232, 255, 0.03) 9px, transparent 11px);
-  background-size: 220px 220px;
-  animation: theme-bubbles-rise 14s linear infinite;
-}
-
-@keyframes theme-scroll-diag {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 72px 72px;
-  }
-}
-
-@keyframes theme-pellet-scroll {
-  from {
-    background-position: 0 0, 0 0, 10px 20px;
-  }
-  to {
-    background-position: 0 0, 0 0, 50px 20px;
-  }
-}
-
-@keyframes theme-bubbles-rise {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 0 -220px;
-  }
+    linear-gradient(rgba(239, 35, 35, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(239, 35, 35, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
 }

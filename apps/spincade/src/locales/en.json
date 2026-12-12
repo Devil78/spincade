@@ -58,7 +58,10 @@
     "tateEmpty": "No vertical TATE titles found in catalog.",
     "recentName": "⏱️ Last Played",
     "recentTagline": "Quick history of your last 20 launched titles",
-    "recentEmpty": "No recently played games yet. Launch any title to populate!"
+    "recentEmpty": "No recently played games yet. Launch any title to populate!",
+    "topRatedName": "🏆 Top Rated (4–5★)",
+    "topRatedTagline": "Masterpieces & arcade classics rated 4–5★ by players",
+    "topRatedEmpty": "No 4–5★ rated games found yet. Run scraping to populate!"
   },
   "ingame": {
     "moveSpinner": "SCROLL MOUSE WHEEL / ARROWS",

@@ -31,6 +31,8 @@ interface GameListViewProps {
   desktopFluid?: boolean;
   preferredArtwork?: PreferredArtwork;
   videoPreviewEnabled?: boolean;
+  showWheelLogo?: boolean;
+  showBoxartOverlay?: boolean;
   videoSuspended?: boolean;
   muted?: boolean;
   spinnerHudLetter: string | null;
@@ -55,6 +57,8 @@ export const GameListView: React.FC<GameListViewProps> = ({
   desktopFluid = false,
   preferredArtwork = 'boxart',
   videoPreviewEnabled = true,
+  showWheelLogo = true,
+  showBoxartOverlay = true,
   videoSuspended = false,
   muted = false,
   spinnerHudLetter,
@@ -88,6 +92,8 @@ export const GameListView: React.FC<GameListViewProps> = ({
     activeGame?.videoUrl && !failedUrls[activeGame.videoUrl] ? activeGame.videoUrl : undefined;
   const activeWheelUrl =
     activeGame?.wheelUrl && !failedUrls[activeGame.wheelUrl] ? activeGame.wheelUrl : undefined;
+  const activeBoxartUrl =
+    activeGame?.boxartUrl && !failedUrls[activeGame.boxartUrl] ? activeGame.boxartUrl : undefined;
   const canPlayVideo = Boolean(videoPreviewEnabled && !videoSuspended && activeVideoUrl);
 
   // Dwell 700ms on the same game before mounting/playing the MP4 video preview;
@@ -276,7 +282,20 @@ export const GameListView: React.FC<GameListViewProps> = ({
     );
   }
 
+  const activeSnapUrl =
+    activeGame.snapUrl && !failedUrls[activeGame.snapUrl] ? activeGame.snapUrl : undefined;
+  const hasWheelBanner = Boolean(showWheelLogo && activeWheelUrl);
+  // Show the straddling Box Art only when enabled, present, and won't duplicate a boxart-only preview
+  const hasFloatingBoxart = Boolean(
+    showBoxartOverlay && activeBoxartUrl && (activeSnapUrl || canPlayVideo)
+  );
+
   const resolvePreferredArtwork = (game: GameEntry): string | undefined => {
+    // When straddling Box Art is active, prefer Screenshot in the main preview stage (never show Box Art twice)
+    if (hasFloatingBoxart) {
+      if (game.snapUrl && !failedUrls[game.snapUrl]) return game.snapUrl;
+      return undefined;
+    }
     const primary = preferredArtwork === 'snap' ? game.snapUrl : game.boxartUrl;
     const fallback = preferredArtwork === 'snap' ? game.boxartUrl : game.snapUrl;
     if (primary && !failedUrls[primary]) return primary;
@@ -285,6 +304,7 @@ export const GameListView: React.FC<GameListViewProps> = ({
   };
 
   const activeArtworkUrl = resolvePreferredArtwork(activeGame);
+  const boxArtH = desktopFluid ? (isPortrait ? 104 : 138) : 76;
 
   const needsRotation = activeGame.orientation !== orientation;
   const effectiveCore = gameCoreOverrides[activeGame.id] ?? activeGame.core;
@@ -372,7 +392,34 @@ export const GameListView: React.FC<GameListViewProps> = ({
           overflow: 'hidden',
         }}
       >
-        {/* Artwork Preview Stage */}
+        {/* Top-Center Dedicated Wheel Logo Banner (above video preview, configurable) */}
+        {hasWheelBanner && activeWheelUrl && (
+          <div
+            style={{
+              width: '100%',
+              height: desktopFluid ? (isPortrait ? 'clamp(34px, 5vh, 52px)' : 'clamp(42px, 6.5vh, 70px)') : 34,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              pointerEvents: 'none',
+            }}
+          >
+            <img
+              src={activeWheelUrl}
+              alt={activeGame.title}
+              onError={() => markUrlFailed(activeWheelUrl)}
+              style={{
+                maxWidth: '78%',
+                maxHeight: '100%',
+                objectFit: 'contain',
+                filter: 'drop-shadow(0 3px 12px rgba(0,0,0,0.75))',
+              }}
+            />
+          </div>
+        )}
+
+        {/* Artwork / Video Preview Stage */}
         <motion.div
           key={`${activeGame.id}-${activeArtworkUrl ?? 'svg'}`}
           initial={{ opacity: 0.25, scale: 0.98 }}
@@ -383,11 +430,19 @@ export const GameListView: React.FC<GameListViewProps> = ({
             width: '100%',
             height: desktopFluid
               ? isPortrait
-                ? 'clamp(185px, 30vh, 360px)'
-                : 'clamp(160px, 44vh, 480px)'
+                ? hasWheelBanner
+                  ? 'clamp(150px, 24vh, 290px)'
+                  : 'clamp(185px, 30vh, 360px)'
+                : hasWheelBanner || hasFloatingBoxart
+                  ? 'clamp(155px, 35vh, 390px)'
+                  : 'clamp(160px, 44vh, 480px)'
               : isPortrait
-                ? 185
-                : 152,
+                ? hasWheelBanner
+                  ? 148
+                  : 185
+                : hasWheelBanner || hasFloatingBoxart
+                  ? 122
+                  : 152,
             borderRadius: desktopFluid ? 14 : 10,
             overflow: 'hidden',
             border: `1.5px solid ${activeGame.palette[0]}88`,
@@ -441,89 +496,190 @@ export const GameListView: React.FC<GameListViewProps> = ({
                   boxShadow: `0 8px 28px rgba(0,0,0,0.72), 0 0 20px ${activeGame.palette[0]}55`,
                 }}
               />
-              {/* Bottom Scrim Title Overlay */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  zIndex: 3,
-                  padding: '14px 10px 6px',
-                  background:
-                    'linear-gradient(180deg, rgba(4,7,16,0) 0%, rgba(4,7,16,0.78) 65%, rgba(4,7,16,0.92) 100%)',
-                  display: 'flex',
-                  alignItems: 'baseline',
-                  justifyContent: 'space-between',
-                  gap: 8,
-                  pointerEvents: 'none',
-                }}
-              >
-                <span
-                  className="font-display"
+              {/* Bottom Scrim Title Overlay (hidden when straddling Box Art shows title below) */}
+              {!hasFloatingBoxart && (
+                <div
                   style={{
-                    fontSize: 12.5,
-                    fontWeight: 900,
-                    color: '#ffffff',
-                    letterSpacing: '0.05em',
-                    textShadow: `0 1px 10px ${activeGame.palette[0]}aa`,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    zIndex: 3,
+                    padding: '14px 10px 6px',
+                    background:
+                      'linear-gradient(180deg, rgba(4,7,16,0) 0%, rgba(4,7,16,0.78) 65%, rgba(4,7,16,0.92) 100%)',
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    pointerEvents: 'none',
                   }}
                 >
-                  {activeGame.title}
-                </span>
-                <span
-                  className="font-mono"
-                  style={{
-                    fontSize: 9.5,
-                    fontWeight: 700,
-                    color: 'rgba(255,255,255,0.78)',
-                    flexShrink: 0,
-                  }}
-                >
-                  {activeGame.year}
-                </span>
-              </div>
+                  <span
+                    className="font-display"
+                    style={{
+                      fontSize: 12.5,
+                      fontWeight: 900,
+                      color: '#ffffff',
+                      letterSpacing: '0.05em',
+                      textShadow: `0 1px 10px ${activeGame.palette[0]}aa`,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {activeGame.title}
+                  </span>
+                  <span
+                    className="font-mono"
+                    style={{
+                      fontSize: 9.5,
+                      fontWeight: 700,
+                      color: 'rgba(255,255,255,0.78)',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {activeGame.year}
+                  </span>
+                </div>
+              )}
             </div>
           ) : (
             <div
               style={{
+                position: 'relative',
                 width: '100%',
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: 8,
-                padding: '16px 20px',
-                background: 'var(--bg-elevated)',
+                gap: desktopFluid ? 8 : 4,
+                padding: desktopFluid ? '26px 20px 14px' : '22px 12px 10px',
+                background: `radial-gradient(circle at 50% 44%, ${gameSystem.accentColor}26 0%, var(--bg-panel-strong) 72%, #050812 100%)`,
                 textAlign: 'center',
+                overflow: 'hidden',
               }}
             >
-              <ImageOff size={desktopFluid ? 34 : 26} style={{ color: 'var(--text-muted)', opacity: 0.65 }} />
+              {/* Subtle technical grid lines inside No Media card */}
               <div
-                className="font-display"
+                aria-hidden="true"
                 style={{
-                  fontSize: desktopFluid ? 'clamp(13px, 1.3vw, 18px)' : 13,
-                  fontWeight: 800,
-                  color: 'var(--text-primary)',
-                  letterSpacing: '0.04em',
+                  position: 'absolute',
+                  inset: 0,
+                  backgroundImage:
+                    'linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)',
+                  backgroundSize: '22px 22px',
+                  pointerEvents: 'none',
+                }}
+              />
+
+              {/* SpinCade Gyroscopic Mini Brand Header */}
+              <div
+                style={{
+                  position: 'relative',
+                  zIndex: 1,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '2px 10px',
+                  borderRadius: 999,
+                  background: 'var(--bg-panel)',
+                  border: '1px solid var(--border-subtle)',
+                  boxShadow: '0 2px 10px rgba(0,0,0,0.45)',
                 }}
               >
-                {activeGame.title}
+                <svg width={desktopFluid ? 14 : 11} height={desktopFluid ? 14 : 11} viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9.5" stroke="var(--accent-primary)" strokeWidth="2" strokeDasharray="16 6" />
+                  <circle cx="12" cy="12" r="4.5" stroke="var(--accent-secondary)" strokeWidth="2" />
+                  <circle cx="12" cy="12" r="1.8" fill="var(--accent-primary)" />
+                </svg>
+                <span
+                  className="font-display"
+                  style={{
+                    fontSize: desktopFluid ? 10 : 8.5,
+                    fontWeight: 900,
+                    letterSpacing: '0.18em',
+                    color: 'var(--accent-primary)',
+                  }}
+                >
+                  SPINCADE
+                </span>
+                <span style={{ color: 'var(--text-muted)', fontSize: 9 }}>×</span>
+                <span
+                  className="font-mono"
+                  style={{
+                    fontSize: desktopFluid ? 9.5 : 8,
+                    fontWeight: 800,
+                    letterSpacing: '0.08em',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  {gameSystem.shortName.toUpperCase()}
+                </span>
               </div>
+
+              {/* Platform Logo / Hardware Centerpiece */}
+              <div
+                style={{
+                  position: 'relative',
+                  zIndex: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  filter: `drop-shadow(0 6px 18px ${gameSystem.accentColor}44)`,
+                }}
+              >
+                <SystemHardwareArt
+                  system={gameSystem}
+                  size={desktopFluid ? (isPortrait ? 76 : 102) : 56}
+                />
+              </div>
+
+              {/* Crisp NO MEDIA Stamp Pill */}
               <div
                 className="font-mono"
                 style={{
-                  fontSize: 10,
-                  color: 'var(--text-muted)',
-                  letterSpacing: '0.06em',
+                  position: 'relative',
+                  zIndex: 1,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  padding: desktopFluid ? '3px 12px' : '2px 9px',
+                  borderRadius: 6,
+                  background: 'rgba(5, 8, 18, 0.72)',
+                  border: '1px solid var(--border-strong)',
+                  color: 'var(--text-primary)',
+                  fontSize: desktopFluid ? 10.5 : 8.5,
+                  fontWeight: 800,
+                  letterSpacing: '0.18em',
+                  boxShadow: 'var(--glow-primary)',
                 }}
               >
-                NESSUNA COPERTINA • AVVIA SCRAPING
+                <ImageOff size={desktopFluid ? 11 : 9} style={{ color: 'var(--accent-primary)' }} />
+                <span>NO MEDIA</span>
               </div>
+
+              {/* Game Title & Year (if not already shown next to straddling Box Art) */}
+              {!hasFloatingBoxart && (
+                <div
+                  className="font-display"
+                  style={{
+                    position: 'relative',
+                    zIndex: 1,
+                    fontSize: desktopFluid ? 'clamp(11.5px, 1.1vw, 15px)' : 11,
+                    fontWeight: 800,
+                    color: 'var(--text-secondary)',
+                    letterSpacing: '0.04em',
+                    maxWidth: '92%',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {activeGame.title}
+                </div>
+              )}
             </div>
           )}
 
@@ -572,28 +728,6 @@ export const GameListView: React.FC<GameListViewProps> = ({
                 }}
               />
             </div>
-          )}
-
-          {/* Discreet Transparent Wheel Logo Overlay (if scraped via Skraper) */}
-          {activeWheelUrl && (
-            <img
-              src={activeWheelUrl}
-              alt=""
-              aria-hidden="true"
-              onError={() => markUrlFailed(activeWheelUrl)}
-              style={{
-                position: 'absolute',
-                left: 10,
-                bottom: activeArtworkUrl ? 28 : 10,
-                zIndex: 3,
-                maxWidth: '38%',
-                maxHeight: desktopFluid ? 46 : 34,
-                objectFit: 'contain',
-                pointerEvents: 'none',
-                opacity: 0.92,
-                filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.85))',
-              }}
-            />
           )}
 
           {(activeGame.playable || videoPlaying) && (
@@ -664,6 +798,95 @@ export const GameListView: React.FC<GameListViewProps> = ({
             )}
           </div>
         </motion.div>
+
+        {/* Straddling Box Art (centered vertically on video/description boundary) + Title, Developer & Year */}
+        {hasFloatingBoxart && activeBoxartUrl && (
+          <div
+            style={{
+              position: 'relative',
+              zIndex: 6,
+              display: 'flex',
+              alignItems: 'flex-end',
+              gap: desktopFluid ? 'clamp(12px, 1.4vw, 18px)' : 10,
+              paddingLeft: desktopFluid ? 14 : 8,
+              paddingRight: 4,
+              flexShrink: 0,
+            }}
+          >
+            <div
+              style={{
+                height: boxArtH,
+                marginTop: -Math.round(boxArtH / 2),
+                flexShrink: 0,
+                display: 'flex',
+                alignItems: 'flex-end',
+              }}
+            >
+              <img
+                src={activeBoxartUrl}
+                alt={activeGame.title}
+                onError={() => markUrlFailed(activeBoxartUrl)}
+                style={{
+                  height: '100%',
+                  maxWidth: desktopFluid ? 128 : 74,
+                  width: 'auto',
+                  objectFit: 'contain',
+                  borderRadius: 8,
+                  border: '1.5px solid var(--border-strong)',
+                  boxShadow: '0 10px 26px rgba(0,0,0,0.82), var(--glow-primary)',
+                  background: 'var(--bg-panel-strong)',
+                }}
+              />
+            </div>
+
+            <div
+              style={{
+                flex: 1,
+                minWidth: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'flex-end',
+                gap: desktopFluid ? 4 : 2,
+                paddingBottom: 2,
+              }}
+            >
+              <div
+                className="font-display"
+                style={{
+                  fontSize: desktopFluid ? 'clamp(15px, 1.55vw, 22px)' : 13.5,
+                  fontWeight: 900,
+                  color: 'var(--text-primary)',
+                  letterSpacing: '0.03em',
+                  lineHeight: 1.15,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  display: '-webkit-box',
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: 'vertical',
+                }}
+              >
+                {activeGame.title}
+              </div>
+              <div
+                className="font-mono"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 6,
+                  fontSize: desktopFluid ? 'clamp(11px, 0.95vw, 13.5px)' : 10.5,
+                  fontWeight: 700,
+                  color: 'var(--accent-primary)',
+                  letterSpacing: '0.04em',
+                }}
+              >
+                <span>{activeGame.developer}</span>
+                <span style={{ color: 'var(--text-muted)' }}>•</span>
+                <span style={{ color: 'var(--text-secondary)' }}>{activeGame.year}</span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Metadata & Stars + Quick Favorite Button */}
         <div

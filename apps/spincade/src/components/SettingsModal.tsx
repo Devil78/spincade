@@ -14,6 +14,7 @@ import {
   ImageDown,
   KeyRound,
   Keyboard,
+  Layers,
   Monitor,
   Music,
   Palette,
@@ -23,6 +24,7 @@ import {
   RotateCw,
   ShieldAlert,
   SlidersHorizontal,
+  Sparkles,
   Volume2,
   X,
 } from 'lucide-react';
@@ -884,7 +886,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       case 'video':
         return 3; // shader, integerScaling, uiScanlines
       case 'diagnostics':
-        return 8; // 0: full scan, 1: rom+bios, 2: scraper, 3: preferredArtwork, 4: videoPreviewEnabled, 5: ss user, 6: ss pass, 7: tgdb key
+        return 10; // 0: full scan, 1: rom+bios, 2: scraper, 3: preferredArtwork, 4: videoPreviewEnabled, 5: showWheelLogo, 6: showBoxartOverlay, 7: ss user, 8: ss pass, 9: tgdb key
       case 'updates':
         return updateResult ? 2 : 1; // check updates, (optional) download
     }
@@ -1042,6 +1044,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           });
           return;
         }
+        if (itemIdx === 5) {
+          soundEngine.playSpinnerTick(1.2);
+          onUpdateSettings({
+            showWheelLogo: !(settings.showWheelLogo ?? true),
+          });
+          return;
+        }
+        if (itemIdx === 6) {
+          soundEngine.playSpinnerTick(1.2);
+          onUpdateSettings({
+            showBoxartOverlay: !(settings.showBoxartOverlay ?? true),
+          });
+          return;
+        }
       }
 
       // Fallback on single-action controls (diagnostics, updates, etc.): LEFT returns cleanly to sidebar
@@ -1150,12 +1166,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           videoPreviewEnabled: !(settings.videoPreviewEnabled ?? true),
         });
       } else if (itemIdx === 5) {
+        soundEngine.playSpinnerTick(1.2);
+        onUpdateSettings({
+          showWheelLogo: !(settings.showWheelLogo ?? true),
+        });
+      } else if (itemIdx === 6) {
+        soundEngine.playSpinnerTick(1.2);
+        onUpdateSettings({
+          showBoxartOverlay: !(settings.showBoxartOverlay ?? true),
+        });
+      } else if (itemIdx === 7) {
         soundEngine.playSelect();
         setOskField('screenscraper_user');
-      } else if (itemIdx === 6) {
+      } else if (itemIdx === 8) {
         soundEngine.playSelect();
         setOskField('screenscraper_pass');
-      } else if (itemIdx === 7) {
+      } else if (itemIdx === 9) {
         soundEngine.playSelect();
         setOskField('thegamesdb_api_key');
       } else {
@@ -3570,6 +3596,86 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                       </div>
 
+                      {/* 5: Toggle Logo Gioco (Wheel) in Alto al Centro */}
+                      <div
+                        ref={registerItemRef(5)}
+                        onClick={() => {
+                          setFocusZone('content');
+                          setItemIdx(5);
+                          soundEngine.playSpinnerTick(1.2);
+                          onUpdateSettings({
+                            showWheelLogo: !(settings.showWheelLogo ?? true),
+                          });
+                        }}
+                        style={{ ...rowStyle(isContentFocused(5)), cursor: 'pointer' }}
+                      >
+                        <div>
+                          <div
+                            className="font-mono"
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 800,
+                              color: 'var(--accent-primary)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6,
+                            }}
+                          >
+                            <Sparkles size={13} />
+                            Logo Gioco (Wheel) in Anteprima
+                          </div>
+                          <div style={{ fontSize: 10.5, color: 'var(--text-secondary)', marginTop: 2 }}>
+                            Mostra il logo trasparente del gioco (se presente) in alto al centro sopra l&apos;anteprima.
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
+                          {isContentFocused(5) && focusBadge('arrows')}
+                          <button type="button" style={togglePill(settings.showWheelLogo ?? true)}>
+                            {(settings.showWheelLogo ?? true) ? 'ON' : 'OFF'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* 6: Toggle Box Art in Basso a Sinistra */}
+                      <div
+                        ref={registerItemRef(6)}
+                        onClick={() => {
+                          setFocusZone('content');
+                          setItemIdx(6);
+                          soundEngine.playSpinnerTick(1.2);
+                          onUpdateSettings({
+                            showBoxartOverlay: !(settings.showBoxartOverlay ?? true),
+                          });
+                        }}
+                        style={{ ...rowStyle(isContentFocused(6)), cursor: 'pointer' }}
+                      >
+                        <div>
+                          <div
+                            className="font-mono"
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 800,
+                              color: 'var(--accent-primary)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6,
+                            }}
+                          >
+                            <Layers size={13} />
+                            Box Art in Basso a Sinistra
+                          </div>
+                          <div style={{ fontSize: 10.5, color: 'var(--text-secondary)', marginTop: 2 }}>
+                            Mostra la copertina/scatola del gioco (se presente) in basso a sinistra sul video/screenshot.
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
+                          {isContentFocused(6) && focusBadge('arrows')}
+                          <button type="button" style={togglePill(settings.showBoxartOverlay ?? true)}>
+                            {(settings.showBoxartOverlay ?? true) ? 'ON' : 'OFF'}
+                          </button>
+                        </div>
+                      </div>
+
                       {/* Toast Credenziali Salvate */}
                       <AnimatePresence>
                         {credToast && (
@@ -3601,23 +3707,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         )}
                       </AnimatePresence>
 
-                      {/* 5, 6, 7: Credenziali ScreenScraper.fr & TheGamesDB */}
+                      {/* 7, 8, 9: Credenziali ScreenScraper.fr & TheGamesDB */}
                       {(
                         [
                           {
-                            idx: 5,
+                            idx: 7,
                             field: 'screenscraper_user' as const,
                             label: 'ScreenScraper.fr — Nome Utente',
                             masked: false,
                           },
                           {
-                            idx: 6,
+                            idx: 8,
                             field: 'screenscraper_pass' as const,
                             label: 'ScreenScraper.fr — Password',
                             masked: true,
                           },
                           {
-                            idx: 7,
+                            idx: 9,
                             field: 'thegamesdb_api_key' as const,
                             label: 'TheGamesDB — API Key (opzionale)',
                             masked: true,

@@ -142,6 +142,44 @@ export const SystemHardwareArt: React.FC<{
         </svg>
       );
 
+    /* COLLECTION 1B: 🏆 Top Rated (4–5★) — Glowing Arcade Championship Trophy */
+    case 'collection-top-rated':
+      return (
+        <svg width={size} height={size} viewBox="0 0 120 120" fill="none">
+          <defs>
+            <linearGradient id="col-top-grad" x1="25" y1="14" x2="95" y2="106" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#fde047" />
+              <stop offset="55%" stopColor={c1} />
+              <stop offset="100%" stopColor={c2} />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="58" r="46" stroke="url(#col-top-grad)" strokeWidth="2.2" strokeOpacity="0.45" strokeDasharray="10 6" />
+          {/* Trophy Handles */}
+          <path d="M36 32 H24 C24 50 32 58 42 58" stroke="url(#col-top-grad)" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+          <path d="M84 32 H96 C96 50 88 58 78 58" stroke="url(#col-top-grad)" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+          {/* Trophy Cup Body */}
+          <path
+            d="M36 24 H84 V48 C84 64 73 74 60 74 C47 74 36 64 36 48 Z"
+            fill="#140d06"
+            stroke="url(#col-top-grad)"
+            strokeWidth="3"
+          />
+          {/* Glowing Star Inside Cup */}
+          <polygon
+            points="60,34 64,43 74,44 66,50 69,60 60,54 51,60 54,50 46,44 56,43"
+            fill="#fde047"
+          />
+          {/* Stem & Pedestal */}
+          <rect x="54" y="74" width="12" height="14" fill="url(#col-top-grad)" />
+          <rect x="40" y="88" width="40" height="8" rx="3" fill="#140d06" stroke="url(#col-top-grad)" strokeWidth="2.2" />
+          <rect x="32" y="96" width="56" height="8" rx="3" fill="url(#col-top-grad)" />
+          {/* Top 4-5★ Badge */}
+          <text x="60" y="18" textAnchor="middle" fill="#fde047" fontFamily="Orbitron, sans-serif" fontWeight="900" fontSize="9.5" letterSpacing="1.5">
+            4–5 ★
+          </text>
+        </svg>
+      );
+
     /* COLLECTION 3: ↻ Verticali (TATE) — Rotating 90° TATE Monitor with Gyro Arrows */
     case 'collection-tate':
       return (

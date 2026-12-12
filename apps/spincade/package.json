@@ -1,7 +1,7 @@
 {
   "name": "spincade",
   "private": true,
-  "version": "0.3.5",
+  "version": "0.4.2",
   "description": "SpinCade — Flagship Motorized TATE Arcade Frontend for RetroLab OS",
   "type": "module",
   "scripts": {
@@ -16,7 +16,8 @@
     "framer-motion": "^12.0.0",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "spessasynth_lib": "^4.4.13"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
