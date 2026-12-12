@@ -4109,7 +4109,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         className="spincade-credits-viewport"
                         style={{
                           position: 'relative',
-                          height: isPortrait ? 210 : 245,
+                          flex: '1 1 240px',
+                          minHeight: isPortrait ? 210 : 240,
                           borderRadius: 12,
                           background: 'linear-gradient(180deg, rgba(4,7,16,0.72) 0%, rgba(8,12,24,0.86) 100%)',
                           border: '1px solid var(--border-subtle)',
