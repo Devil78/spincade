@@ -711,3 +711,30 @@ body,
     transform: scaleY(1) scaleX(1);
   }
 }
+
+@keyframes spincade-credits-crawl {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+.spincade-credits-track {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  will-change: transform;
+  animation: spincade-credits-crawl 34s linear infinite;
+}
+
+.spincade-credits-viewport:hover .spincade-credits-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spincade-credits-track {
+    animation: none;
+  }
+}

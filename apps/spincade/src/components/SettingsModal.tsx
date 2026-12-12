@@ -4104,24 +4104,148 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                       )}
 
-                      {/* Official Credits Box */}
+                      {/* Scrolling Arcade License, Brand Logos & Tribute Credits Roll */}
                       <div
+                        className="spincade-credits-viewport"
                         style={{
-                          padding: '10px 12px',
-                          borderRadius: 10,
-                          background: 'rgba(255,255,255,0.03)',
+                          position: 'relative',
+                          height: isPortrait ? 210 : 245,
+                          borderRadius: 12,
+                          background: 'linear-gradient(180deg, rgba(4,7,16,0.72) 0%, rgba(8,12,24,0.86) 100%)',
                           border: '1px solid var(--border-subtle)',
-                          textAlign: 'center',
+                          overflow: 'hidden',
+                          padding: '0 16px',
+                          maskImage:
+                            'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
+                          WebkitMaskImage:
+                            'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
                         }}
                       >
-                        <div className="font-mono" style={{ fontSize: 9.5, color: 'var(--text-muted)', letterSpacing: '0.16em' }}>
-                          {t('settings.updates.creditsTitle').toUpperCase()}
-                        </div>
-                        <div
-                          className="font-display"
-                          style={{ fontSize: 12.5, fontWeight: 800, marginTop: 3, color: 'var(--text-primary)' }}
-                        >
-                          SpinCade v{APP_VERSION} — by Davide A. Cusano — RetroLab © 2026
+                        <div className="spincade-credits-track" style={{ paddingTop: 22, paddingBottom: 22 }}>
+                          {[0, 1].map((dup) => (
+                            <div
+                              key={dup}
+                              aria-hidden={dup === 1}
+                              style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                gap: 14,
+                                textAlign: 'center',
+                              }}
+                            >
+                              {/* SpinCade × RetroLab Custom Brand Logos */}
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, flexWrap: 'wrap' }}>
+                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="12" cy="12" r="9.5" stroke="var(--accent-primary)" strokeWidth="2" strokeDasharray="16 6" />
+                                    <circle cx="12" cy="12" r="4.8" stroke="var(--accent-secondary)" strokeWidth="2" />
+                                    <circle cx="12" cy="12" r="2" fill="var(--accent-primary)" />
+                                  </svg>
+                                  <div style={{ textAlign: 'left' }}>
+                                    <div className="font-display" style={{ fontSize: 13.5, fontWeight: 900, letterSpacing: '0.16em', color: 'var(--accent-primary)' }}>
+                                      SPINCADE
+                                    </div>
+                                    <div className="font-mono" style={{ fontSize: 8.5, color: 'var(--text-muted)', letterSpacing: '0.12em' }}>
+                                      ARCADE FRONTEND v{APP_VERSION}
+                                    </div>
+                                  </div>
+                                </div>
+                                <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>×</span>
+                                <div
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 7,
+                                    padding: '4px 10px',
+                                    borderRadius: 8,
+                                    border: '1px solid var(--border-strong)',
+                                    background: 'rgba(255,255,255,0.04)',
+                                  }}
+                                >
+                                  <Cpu size={14} style={{ color: 'var(--accent-secondary)' }} />
+                                  <span className="font-display" style={{ fontSize: 11, fontWeight: 900, letterSpacing: '0.14em', color: 'var(--text-primary)' }}>
+                                    RETROLAB
+                                  </span>
+                                </div>
+                              </div>
+
+                              {/* Freeware / Personal Use License */}
+                              <div style={{ maxWidth: 520 }}>
+                                <div className="font-mono" style={{ fontSize: 9.5, fontWeight: 900, color: 'var(--accent-primary)', letterSpacing: '0.14em' }}>
+                                  LICENZA FREEWARE • USO PERSONALE (ALL RIGHTS RESERVED)
+                                </div>
+                                <div className="font-display" style={{ fontSize: 12, fontWeight: 800, marginTop: 4, color: 'var(--text-primary)' }}>
+                                  SpinCade v{APP_VERSION} — by Davide A. Cusano — RetroLab © 2026
+                                </div>
+                                <p style={{ fontSize: 10.5, lineHeight: 1.5, color: 'var(--text-secondary)', margin: '6px 0 0' }}>
+                                  Distribuito gratuitamente esclusivamente per uso personale e non commerciale. Tutti i diritti
+                                  sul codice, sul design e sul marchio sono riservati all&apos;autore. Nessuna ROM o BIOS protetto da
+                                  copyright è incluso in questo software.
+                                </p>
+                              </div>
+
+                              {/* Tribute & Thank You to Classic Gaming Legends */}
+                              <div style={{ maxWidth: 540 }}>
+                                <div className="font-mono" style={{ fontSize: 9.5, fontWeight: 900, color: 'var(--accent-gold)', letterSpacing: '0.14em' }}>
+                                  ★ TRIBUTO &amp; RINGRAZIAMENTO ALLE LEGGENDE DEL GAMING ★
+                                </div>
+                                <p style={{ fontSize: 10.5, lineHeight: 1.5, color: 'var(--text-secondary)', margin: '6px 0 10px' }}>
+                                  Questo progetto nasce come tributo appassionato per ringraziare le storiche case che hanno
+                                  creato capolavori videoludici, grafici e musicali indimenticabili. Le tracce audio e MIDI
+                                  incluse sono remake/arrangiamenti tributo senza DRM. Tutti i marchi appartengono ai rispettivi proprietari.
+                                </p>
+                                <div
+                                  style={{
+                                    display: 'flex',
+                                    flexWrap: 'wrap',
+                                    justifyContent: 'center',
+                                    gap: 6,
+                                  }}
+                                >
+                                  {[
+                                    { label: 'NINTENDO', color: '#ef4444' },
+                                    { label: 'SEGA', color: '#38bdf8' },
+                                    { label: 'CAPCOM', color: '#facc15' },
+                                    { label: 'SNK', color: '#60a5fa' },
+                                    { label: 'id SOFTWARE', color: '#f97316' },
+                                    { label: 'NAMCO', color: '#fb7185' },
+                                    { label: 'TAITO', color: '#22d3ee' },
+                                    { label: 'KONAMI', color: '#f43f5e' },
+                                    { label: 'ATARI', color: '#fb923c' },
+                                    { label: 'NEC', color: '#818cf8' },
+                                    { label: 'SONY', color: '#cbd5e1' },
+                                    { label: 'COMMODORE', color: '#a78bfa' },
+                                  ].map((brand) => (
+                                    <span
+                                      key={brand.label}
+                                      className="font-display"
+                                      style={{
+                                        padding: '3px 9px',
+                                        borderRadius: 6,
+                                        fontSize: 9,
+                                        fontWeight: 900,
+                                        letterSpacing: '0.1em',
+                                        color: brand.color,
+                                        background: 'rgba(255,255,255,0.04)',
+                                        border: `1px solid ${brand.color}55`,
+                                      }}
+                                    >
+                                      {brand.label}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+
+                              {/* Open-Source Third-Party Credits */}
+                              <div className="font-mono" style={{ fontSize: 9.5, color: 'var(--text-muted)', lineHeight: 1.55, maxWidth: 520 }}>
+                                <div style={{ color: 'var(--text-secondary)', fontWeight: 800, marginBottom: 2 }}>
+                                  COMPONENTI OPEN-SOURCE UTILIZZATI
+                                </div>
+                                SpessaSynth (Apache 2.0) • TimGM6mb.sf2 (GPL) • RetroArch / Libretro (GPLv3) • React • Vite • FastAPI
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     </>
