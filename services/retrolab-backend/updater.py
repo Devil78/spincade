@@ -22,7 +22,7 @@ import httpx
 
 from retroarch_manager import RetroArchManager
 
-APP_VERSION = "0.3.5"
+APP_VERSION = "0.4.2"
 
 UpdateProgressCallback = Callable[[Dict[str, Any]], Awaitable[None]]
 
