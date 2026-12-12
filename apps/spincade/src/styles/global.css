@@ -724,9 +724,10 @@ body,
 .spincade-credits-track {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 0;
+  padding: 0;
   will-change: transform;
-  animation: spincade-credits-crawl 34s linear infinite;
+  animation: spincade-credits-crawl 40s linear infinite;
 }
 
 .spincade-credits-viewport:hover .spincade-credits-track {

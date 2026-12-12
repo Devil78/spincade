@@ -4122,7 +4122,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
                         }}
                       >
-                        <div className="spincade-credits-track" style={{ paddingTop: 22, paddingBottom: 22 }}>
+                        <div className="spincade-credits-track">
                           {[0, 1].map((dup) => (
                             <div
                               key={dup}
@@ -4131,41 +4131,44 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 display: 'flex',
                                 flexDirection: 'column',
                                 alignItems: 'center',
-                                gap: 14,
+                                gap: 18,
+                                paddingTop: 28,
+                                paddingBottom: 44,
                                 textAlign: 'center',
                               }}
                             >
-                              {/* SpinCade × RetroLab Custom Brand Logos */}
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, flexWrap: 'wrap' }}>
-                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                              {/* SpinCade × RetroLab Custom Brand Logos (Prominent) */}
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18, flexWrap: 'wrap' }}>
+                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 11 }}>
+                                  <svg width="42" height="42" viewBox="0 0 24 24" fill="none" style={{ filter: 'drop-shadow(0 0 8px var(--accent-primary))' }}>
                                     <circle cx="12" cy="12" r="9.5" stroke="var(--accent-primary)" strokeWidth="2" strokeDasharray="16 6" />
                                     <circle cx="12" cy="12" r="4.8" stroke="var(--accent-secondary)" strokeWidth="2" />
-                                    <circle cx="12" cy="12" r="2" fill="var(--accent-primary)" />
+                                    <circle cx="12" cy="12" r="2.1" fill="var(--accent-primary)" />
                                   </svg>
                                   <div style={{ textAlign: 'left' }}>
-                                    <div className="font-display" style={{ fontSize: 13.5, fontWeight: 900, letterSpacing: '0.16em', color: 'var(--accent-primary)' }}>
+                                    <div className="font-display" style={{ fontSize: 18, fontWeight: 900, letterSpacing: '0.18em', color: 'var(--accent-primary)' }}>
                                       SPINCADE
                                     </div>
-                                    <div className="font-mono" style={{ fontSize: 8.5, color: 'var(--text-muted)', letterSpacing: '0.12em' }}>
+                                    <div className="font-mono" style={{ fontSize: 9.5, color: 'var(--text-muted)', letterSpacing: '0.14em' }}>
                                       ARCADE FRONTEND v{APP_VERSION}
                                     </div>
                                   </div>
                                 </div>
-                                <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>×</span>
+                                <span style={{ color: 'var(--text-muted)', fontSize: 15, fontWeight: 700 }}>×</span>
                                 <div
                                   style={{
                                     display: 'inline-flex',
                                     alignItems: 'center',
-                                    gap: 7,
-                                    padding: '4px 10px',
-                                    borderRadius: 8,
-                                    border: '1px solid var(--border-strong)',
-                                    background: 'rgba(255,255,255,0.04)',
+                                    gap: 9,
+                                    padding: '7px 14px',
+                                    borderRadius: 10,
+                                    border: '1.5px solid var(--border-strong)',
+                                    background: 'rgba(255,255,255,0.05)',
+                                    boxShadow: 'var(--glow-primary)',
                                   }}
                                 >
-                                  <Cpu size={14} style={{ color: 'var(--accent-secondary)' }} />
-                                  <span className="font-display" style={{ fontSize: 11, fontWeight: 900, letterSpacing: '0.14em', color: 'var(--text-primary)' }}>
+                                  <Cpu size={20} style={{ color: 'var(--accent-secondary)' }} />
+                                  <span className="font-display" style={{ fontSize: 14.5, fontWeight: 900, letterSpacing: '0.16em', color: 'var(--text-primary)' }}>
                                     RETROLAB
                                   </span>
                                 </div>
@@ -4279,11 +4282,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                             key={brand.label}
                                             className="font-display"
                                             style={{
-                                              padding: '3px 9px',
-                                              borderRadius: 6,
-                                              fontSize: 9,
+                                              padding: '5px 12px',
+                                              borderRadius: 7,
+                                              fontSize: 10.5,
                                               fontWeight: 900,
-                                              letterSpacing: '0.1em',
+                                              letterSpacing: '0.11em',
                                               color: brand.color,
                                               background: 'rgba(255,255,255,0.04)',
                                               border: `1px solid ${brand.color}55`,
