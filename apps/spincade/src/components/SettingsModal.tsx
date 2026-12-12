@@ -4170,80 +4170,139 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 </div>
                               </div>
 
-                              {/* Freeware / Personal Use License */}
-                              <div style={{ maxWidth: 520 }}>
-                                <div className="font-mono" style={{ fontSize: 9.5, fontWeight: 900, color: 'var(--accent-primary)', letterSpacing: '0.14em' }}>
-                                  LICENZA FREEWARE • USO PERSONALE (ALL RIGHTS RESERVED)
-                                </div>
-                                <div className="font-display" style={{ fontSize: 12, fontWeight: 800, marginTop: 4, color: 'var(--text-primary)' }}>
-                                  SpinCade v{APP_VERSION} — by Davide A. Cusano — RetroLab © 2026
-                                </div>
-                                <p style={{ fontSize: 10.5, lineHeight: 1.5, color: 'var(--text-secondary)', margin: '6px 0 0' }}>
-                                  Distribuito gratuitamente esclusivamente per uso personale e non commerciale. Tutti i diritti
-                                  sul codice, sul design e sul marchio sono riservati all&apos;autore. Nessuna ROM o BIOS protetto da
-                                  copyright è incluso in questo software.
-                                </p>
-                              </div>
+                              {/* Freeware / Personal Use License (Localized IT/EN/ES/DE/FR) */}
+                              {(() => {
+                                const loc = (
+                                  {
+                                    it: {
+                                      licTitle: 'LICENZA FREEWARE • USO PERSONALE (ALL RIGHTS RESERVED)',
+                                      licBody:
+                                        "Distribuito gratuitamente esclusivamente per uso personale e non commerciale. Tutti i diritti sul codice, sul design e sul marchio sono riservati all'autore. Nessuna ROM o BIOS protetto da copyright è incluso in questo software.",
+                                      tribTitle: '★ TRIBUTO & RINGRAZIAMENTO ALLE LEGGENDE DEL GAMING ★',
+                                      tribBody:
+                                        'Questo progetto nasce come tributo appassionato per ringraziare le storiche case che hanno creato capolavori videoludici, grafici e musicali indimenticabili. Le tracce audio e MIDI incluse sono remake/arrangiamenti tributo senza DRM. Tutti i marchi appartengono ai rispettivi proprietari.',
+                                      ossTitle: 'COMPONENTI OPEN-SOURCE UTILIZZATI',
+                                    },
+                                    en: {
+                                      licTitle: 'FREEWARE LICENSE • PERSONAL USE ONLY (ALL RIGHTS RESERVED)',
+                                      licBody:
+                                        'Distributed free of charge strictly for personal, private, non-commercial use. All rights to the source code, design, and branding remain reserved to the author. No copyrighted ROMs or BIOS files are included with this software.',
+                                      tribTitle: '★ TRIBUTE & THANKS TO GAMING LEGENDS ★',
+                                      tribBody:
+                                        'This project is a heartfelt fan tribute thanking the legendary studios that created unforgettable video game, visual, and musical masterpieces. Included audio and MIDI tracks are DRM-free tribute remakes/arrangements. All trademarks belong to their respective owners.',
+                                      ossTitle: 'THIRD-PARTY OPEN-SOURCE COMPONENTS',
+                                    },
+                                    es: {
+                                      licTitle: 'LICENCIA FREEWARE • USO PERSONAL (ALL RIGHTS RESERVED)',
+                                      licBody:
+                                        'Distribuido gratuitamente solo para uso personal y no comercial. Todos los derechos sobre el código, el diseño y la marca pertenecen al autor. Este software no incluye ROMs ni BIOS con derechos de autor.',
+                                      tribTitle: '★ TRIBUTO Y AGRADECIMIENTO A LAS LEYENDAS DEL GAMING ★',
+                                      tribBody:
+                                        'Este proyecto nace como un tributo apasionado para agradecer a los estudios históricos que crearon obras maestras inolvidables. Las pistas de audio y MIDI incluidas son remakes tributo sin DRM. Todas las marcas pertenecen a sus respectivos propietarios.',
+                                      ossTitle: 'COMPONENTES OPEN-SOURCE UTILIZADOS',
+                                    },
+                                    de: {
+                                      licTitle: 'FREEWARE-LIZENZ • NUR FÜR DEN PRIVATGEBRAUCH (ALL RIGHTS RESERVED)',
+                                      licBody:
+                                        'Kostenlos ausschließlich für den privaten, nicht-kommerziellen Gebrauch. Alle Rechte an Code, Design und Marke bleiben dem Autor vorbehalten. Es sind keine urheberrechtlich geschützten ROMs oder BIOS-Dateien enthalten.',
+                                      tribTitle: '★ TRIBUT & DANK AN DIE GAMING-LEGENDEN ★',
+                                      tribBody:
+                                        'Dieses Projekt ist ein leidenschaftliches Fan-Tribut an die legendären Studios hinter unvergesslichen Videospiel- und Musikklassikern. Enthaltene Audio- und MIDI-Tracks sind DRM-freie Tribut-Remakes. Alle Marken gehören ihren jeweiligen Eigentümern.',
+                                      ossTitle: 'VERWENDETE OPEN-SOURCE-KOMPONENTEN',
+                                    },
+                                    fr: {
+                                      licTitle: 'LICENCE FREEWARE • USAGE PERSONNEL (ALL RIGHTS RESERVED)',
+                                      licBody:
+                                        "Distribué gratuitement exclusivement pour un usage personnel et non commercial. Tous les droits sur le code, le design et la marque sont réservés à l'auteur. Aucune ROM ni aucun BIOS protégé n'est inclus dans ce logiciel.",
+                                      tribTitle: '★ HOMMAGE & REMERCIEMENTS AUX LÉGENDES DU JEU VIDÉO ★',
+                                      tribBody:
+                                        "Ce projet est un hommage passionné remerciant les studios historiques ayant créé des chefs-d'œuvre vidéoludiques et musicaux inoubliables. Les pistes audio et MIDI incluses sont des remakes hommage sans DRM. Toutes les marques appartiennent à leurs propriétaires respectifs.",
+                                      ossTitle: 'COMPOSANTS OPEN-SOURCE UTILISÉS',
+                                    },
+                                  } as const
+                                )[lang] ?? {
+                                  licTitle: 'FREEWARE LICENSE • PERSONAL USE ONLY (ALL RIGHTS RESERVED)',
+                                  licBody:
+                                    'Distributed free of charge strictly for personal, private, non-commercial use. All rights reserved to the author. No copyrighted ROMs or BIOS files are included.',
+                                  tribTitle: '★ TRIBUTE & THANKS TO GAMING LEGENDS ★',
+                                  tribBody:
+                                    'This project is a heartfelt fan tribute thanking the legendary studios behind unforgettable gaming and musical masterpieces. Included audio/MIDI tracks are DRM-free tribute remakes. All trademarks belong to their respective owners.',
+                                  ossTitle: 'THIRD-PARTY OPEN-SOURCE COMPONENTS',
+                                };
+                                return (
+                                  <>
+                                    <div style={{ maxWidth: 520 }}>
+                                      <div className="font-mono" style={{ fontSize: 9.5, fontWeight: 900, color: 'var(--accent-primary)', letterSpacing: '0.14em' }}>
+                                        {loc.licTitle}
+                                      </div>
+                                      <div className="font-display" style={{ fontSize: 12, fontWeight: 800, marginTop: 4, color: 'var(--text-primary)' }}>
+                                        SpinCade v{APP_VERSION} — by Davide A. Cusano — RetroLab © 2026
+                                      </div>
+                                      <p style={{ fontSize: 10.5, lineHeight: 1.5, color: 'var(--text-secondary)', margin: '6px 0 0' }}>
+                                        {loc.licBody}
+                                      </p>
+                                    </div>
 
-                              {/* Tribute & Thank You to Classic Gaming Legends */}
-                              <div style={{ maxWidth: 540 }}>
-                                <div className="font-mono" style={{ fontSize: 9.5, fontWeight: 900, color: 'var(--accent-gold)', letterSpacing: '0.14em' }}>
-                                  ★ TRIBUTO &amp; RINGRAZIAMENTO ALLE LEGGENDE DEL GAMING ★
-                                </div>
-                                <p style={{ fontSize: 10.5, lineHeight: 1.5, color: 'var(--text-secondary)', margin: '6px 0 10px' }}>
-                                  Questo progetto nasce come tributo appassionato per ringraziare le storiche case che hanno
-                                  creato capolavori videoludici, grafici e musicali indimenticabili. Le tracce audio e MIDI
-                                  incluse sono remake/arrangiamenti tributo senza DRM. Tutti i marchi appartengono ai rispettivi proprietari.
-                                </p>
-                                <div
-                                  style={{
-                                    display: 'flex',
-                                    flexWrap: 'wrap',
-                                    justifyContent: 'center',
-                                    gap: 6,
-                                  }}
-                                >
-                                  {[
-                                    { label: 'NINTENDO', color: '#ef4444' },
-                                    { label: 'SEGA', color: '#38bdf8' },
-                                    { label: 'CAPCOM', color: '#facc15' },
-                                    { label: 'SNK', color: '#60a5fa' },
-                                    { label: 'id SOFTWARE', color: '#f97316' },
-                                    { label: 'NAMCO', color: '#fb7185' },
-                                    { label: 'TAITO', color: '#22d3ee' },
-                                    { label: 'KONAMI', color: '#f43f5e' },
-                                    { label: 'ATARI', color: '#fb923c' },
-                                    { label: 'NEC', color: '#818cf8' },
-                                    { label: 'SONY', color: '#cbd5e1' },
-                                    { label: 'COMMODORE', color: '#a78bfa' },
-                                  ].map((brand) => (
-                                    <span
-                                      key={brand.label}
-                                      className="font-display"
-                                      style={{
-                                        padding: '3px 9px',
-                                        borderRadius: 6,
-                                        fontSize: 9,
-                                        fontWeight: 900,
-                                        letterSpacing: '0.1em',
-                                        color: brand.color,
-                                        background: 'rgba(255,255,255,0.04)',
-                                        border: `1px solid ${brand.color}55`,
-                                      }}
-                                    >
-                                      {brand.label}
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
+                                    <div style={{ maxWidth: 540 }}>
+                                      <div className="font-mono" style={{ fontSize: 9.5, fontWeight: 900, color: 'var(--accent-gold)', letterSpacing: '0.14em' }}>
+                                        {loc.tribTitle}
+                                      </div>
+                                      <p style={{ fontSize: 10.5, lineHeight: 1.5, color: 'var(--text-secondary)', margin: '6px 0 10px' }}>
+                                        {loc.tribBody}
+                                      </p>
+                                      <div
+                                        style={{
+                                          display: 'flex',
+                                          flexWrap: 'wrap',
+                                          justifyContent: 'center',
+                                          gap: 6,
+                                        }}
+                                      >
+                                        {[
+                                          { label: 'NINTENDO', color: '#ef4444' },
+                                          { label: 'SEGA', color: '#38bdf8' },
+                                          { label: 'CAPCOM', color: '#facc15' },
+                                          { label: 'SNK', color: '#60a5fa' },
+                                          { label: 'id SOFTWARE', color: '#f97316' },
+                                          { label: 'DELPHINE SOFTWARE', color: '#2dd4bf' },
+                                          { label: 'ELECTRONIC ARTS', color: '#fbbf24' },
+                                          { label: 'NAMCO', color: '#fb7185' },
+                                          { label: 'TAITO', color: '#22d3ee' },
+                                          { label: 'KONAMI', color: '#f43f5e' },
+                                          { label: 'ATARI', color: '#fb923c' },
+                                          { label: 'NEC', color: '#818cf8' },
+                                          { label: 'SONY', color: '#cbd5e1' },
+                                          { label: 'COMMODORE', color: '#a78bfa' },
+                                        ].map((brand) => (
+                                          <span
+                                            key={brand.label}
+                                            className="font-display"
+                                            style={{
+                                              padding: '3px 9px',
+                                              borderRadius: 6,
+                                              fontSize: 9,
+                                              fontWeight: 900,
+                                              letterSpacing: '0.1em',
+                                              color: brand.color,
+                                              background: 'rgba(255,255,255,0.04)',
+                                              border: `1px solid ${brand.color}55`,
+                                            }}
+                                          >
+                                            {brand.label}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    </div>
 
-                              {/* Open-Source Third-Party Credits */}
-                              <div className="font-mono" style={{ fontSize: 9.5, color: 'var(--text-muted)', lineHeight: 1.55, maxWidth: 520 }}>
-                                <div style={{ color: 'var(--text-secondary)', fontWeight: 800, marginBottom: 2 }}>
-                                  COMPONENTI OPEN-SOURCE UTILIZZATI
-                                </div>
-                                SpessaSynth (Apache 2.0) • TimGM6mb.sf2 (GPL) • RetroArch / Libretro (GPLv3) • React • Vite • FastAPI
-                              </div>
+                                    <div className="font-mono" style={{ fontSize: 9.5, color: 'var(--text-muted)', lineHeight: 1.55, maxWidth: 520 }}>
+                                      <div style={{ color: 'var(--text-secondary)', fontWeight: 800, marginBottom: 2 }}>
+                                        {loc.ossTitle}
+                                      </div>
+                                      SpessaSynth (Apache 2.0) • TimGM6mb.sf2 (GPL) • RetroArch / Libretro (GPLv3) • React • Vite • FastAPI
+                                    </div>
+                                  </>
+                                );
+                              })()}
                             </div>
                           ))}
                         </div>
