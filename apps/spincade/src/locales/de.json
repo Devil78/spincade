@@ -167,7 +167,10 @@
       "showEmptySystemsDesc": "Blendet Konsolen ohne erkannte ROMs im Karussell aus, wenn deaktiviert.",
       "powerExit": "Energie / Beenden",
       "powerExitDesc": "Standby, Neustart oder sicheres Herunterfahren ({platform}).",
-      "openAction": "Öffnen"
+      "openAction": "Öffnen",
+      "screensaverTimeout": "Auto-Bildschirmschoner (Attract-Mode)",
+      "screensaverTimeoutDesc": "Startet automatisch Spielvorschau-Videos nach dieser Inaktivitätszeit.",
+      "screensaverOff": "Aus"
     },
     "themes": {
       "installedTitle": "8 Integrierte Themes (Sofortwechsel)",

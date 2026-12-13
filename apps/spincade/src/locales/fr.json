@@ -167,7 +167,10 @@
       "showEmptySystemsDesc": "Si désactivé, masque du carrousel les consoles sans ROM détectée.",
       "powerExit": "Alimentation / Quitter",
       "powerExitDesc": "Veille, redémarrage ou arrêt sécurisé ({platform}).",
-      "openAction": "Ouvrir"
+      "openAction": "Ouvrir",
+      "screensaverTimeout": "Économiseur Automatique (Attract-Mode)",
+      "screensaverTimeoutDesc": "Lance automatiquement les vidéos des jeux après ce délai d'inactivité.",
+      "screensaverOff": "Désactivé"
     },
     "themes": {
       "installedTitle": "8 Thèmes Inclus (Changement Direct)",

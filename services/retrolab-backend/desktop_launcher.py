@@ -7,6 +7,7 @@ fluido verso SpinCade Desktop UI senza browser né console.
 
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 import socket
@@ -188,7 +189,22 @@ def _wait_for_backend(port: int, timeout: float = 45.0) -> bool:
     return False
 
 
+def _set_windows_keep_awake(enable: bool) -> None:
+    """Impedisce a Windows di spegnere lo schermo o attivare il proprio screensaver mentre SpinCade è aperto."""
+    if sys.platform != "win32":
+        return
+    try:
+        ES_CONTINUOUS = 0x80000000
+        ES_SYSTEM_REQUIRED = 0x00000001
+        ES_DISPLAY_REQUIRED = 0x00000002
+        flags = (ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED) if enable else ES_CONTINUOUS
+        ctypes.windll.kernel32.SetThreadExecutionState(flags)
+    except Exception:
+        pass
+
+
 def main() -> None:
+    _set_windows_keep_awake(True)
     # In PyInstaller --windowed mode, sys.stdout/sys.stderr are None:
     # redirect to devnull so uvicorn/logging never crash on .isatty()
     if sys.stdout is None:
@@ -238,6 +254,7 @@ def main() -> None:
             pass
 
     def _on_closed() -> None:
+        _set_windows_keep_awake(False)
         srv = server_ref.get("server")
         if srv is not None:
             setattr(srv, "should_exit", True)

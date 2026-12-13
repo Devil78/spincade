@@ -167,7 +167,10 @@
       "showEmptySystemsDesc": "Si está desactivado, oculta del carrusel las consolas sin ROM en disco.",
       "powerExit": "Energía / Salir",
       "powerExitDesc": "Standby, reinicio o apagado seguro ({platform}).",
-      "openAction": "Abrir"
+      "openAction": "Abrir",
+      "screensaverTimeout": "Salvapantallas Automático (Attract-Mode)",
+      "screensaverTimeoutDesc": "Inicia automáticamente los vídeos de juegos tras este tiempo de inactividad.",
+      "screensaverOff": "Desactivado"
     },
     "themes": {
       "installedTitle": "8 Temas Incluidos (Cambio en Vivo)",

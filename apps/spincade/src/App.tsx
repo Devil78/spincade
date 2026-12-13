@@ -632,6 +632,79 @@ export const App: React.FC = () => {
     setStandbyActive(true);
   }, []);
 
+  // Auto-Screensaver (Attract-Mode) after inactivity (default: 3 minutes = 180s)
+  const lastActivityRef = useRef<number>(Date.now());
+  const [screensaverConfigRev, setScreensaverConfigRev] = useState(0);
+
+  useEffect(() => {
+    const onChanged = () => setScreensaverConfigRev((r) => r + 1);
+    window.addEventListener('spincade:screensaver-timeout-changed', onChanged);
+    return () => window.removeEventListener('spincade:screensaver-timeout-changed', onChanged);
+  }, []);
+
+  useEffect(() => {
+    lastActivityRef.current = Date.now();
+  }, [view, systemIdx, gameIdx, searchQuery, settingsOpen, powerMenuOpen, searchOskOpen, standbyActive]);
+
+  useEffect(() => {
+    const isBlocked =
+      booting ||
+      view === 'ingame' ||
+      settingsOpen ||
+      powerMenuOpen ||
+      searchOskOpen ||
+      standbyActive ||
+      Boolean(rotationOverlay);
+
+    if (isBlocked) return;
+
+    let timeoutSec = 180;
+    try {
+      const saved = window.localStorage.getItem('spincade_screensaver_timeout_sec');
+      if (saved !== null) {
+        const parsed = Number(saved);
+        if (Number.isFinite(parsed) && parsed >= 0) timeoutSec = parsed;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    if (timeoutSec <= 0) return;
+
+    const timeoutMs = timeoutSec * 1000;
+    lastActivityRef.current = Date.now();
+
+    let lastMouseMark = 0;
+    const markActivity = () => {
+      lastActivityRef.current = Date.now();
+    };
+    const markMouse = () => {
+      const now = Date.now();
+      if (now - lastMouseMark > 500) {
+        lastMouseMark = now;
+        lastActivityRef.current = now;
+      }
+    };
+
+    window.addEventListener('keydown', markActivity, true);
+    window.addEventListener('pointerdown', markActivity, true);
+    window.addEventListener('wheel', markActivity, true);
+    window.addEventListener('mousemove', markMouse, { passive: true });
+
+    const intervalId = window.setInterval(() => {
+      if (Date.now() - lastActivityRef.current >= timeoutMs) {
+        handleEnterStandby();
+      }
+    }, 1000);
+
+    return () => {
+      window.removeEventListener('keydown', markActivity, true);
+      window.removeEventListener('pointerdown', markActivity, true);
+      window.removeEventListener('wheel', markActivity, true);
+      window.removeEventListener('mousemove', markMouse);
+      window.clearInterval(intervalId);
+    };
+  }, [booting, view, settingsOpen, powerMenuOpen, searchOskOpen, standbyActive, rotationOverlay, handleEnterStandby, screensaverConfigRev]);
+
   const handleClearSearch = useCallback(() => {
     soundEngine.playBack();
     setSearchQuery('');

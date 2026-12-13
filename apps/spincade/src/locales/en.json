@@ -184,7 +184,10 @@
       "showEmptySystemsDesc": "When off, hides consoles with no detected ROMs from the carousel.",
       "powerExit": "Power / Exit",
       "powerExitDesc": "Standby, restart or safe shutdown ({platform}).",
-      "openAction": "Open"
+      "openAction": "Open",
+      "screensaverTimeout": "Auto Screensaver (Attract-Mode)",
+      "screensaverTimeoutDesc": "Automatically start game preview videos after this period of inactivity.",
+      "screensaverOff": "Off"
     },
     "themes": {
       "installedTitle": "8 Built-In Themes (Live Switch)",

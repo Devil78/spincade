@@ -184,7 +184,10 @@
       "showEmptySystemsDesc": "Se disattivo, nasconde dal carosello le console senza ROM rilevate su disco.",
       "powerExit": "Alimentazione / Esci",
       "powerExitDesc": "Standby, riavvio o spegnimento sicuro ({platform}).",
-      "openAction": "Apri"
+      "openAction": "Apri",
+      "screensaverTimeout": "Screensaver Automatico (Attract-Mode)",
+      "screensaverTimeoutDesc": "Avvia automaticamente i video dei giochi dopo questo tempo di inattività.",
+      "screensaverOff": "Disattivato"
     },
     "themes": {
       "installedTitle": "8 Temi di Serie (Cambio Istantaneo)",

@@ -883,10 +883,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }, 1000);
   }, [downloadingUpdate]);
 
+  const SCREENSAVER_TIMEOUT_OPTIONS = [0, 60, 180, 300, 600] as const;
+  const [screensaverTimeoutSec, setScreensaverTimeoutSec] = useState<number>(() => {
+    try {
+      const saved = window.localStorage.getItem('spincade_screensaver_timeout_sec');
+      if (saved !== null) {
+        const parsed = Number(saved);
+        if (Number.isFinite(parsed) && parsed >= 0) return parsed;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return 180;
+  });
+
+  const cycleScreensaverTimeout = useCallback((dir: -1 | 1) => {
+    soundEngine.playSpinnerTick(1.2);
+    setScreensaverTimeoutSec((prev) => {
+      const idx = SCREENSAVER_TIMEOUT_OPTIONS.indexOf(prev as (typeof SCREENSAVER_TIMEOUT_OPTIONS)[number]);
+      const curIdx = idx >= 0 ? idx : 2;
+      const next = SCREENSAVER_TIMEOUT_OPTIONS[(curIdx + dir + SCREENSAVER_TIMEOUT_OPTIONS.length) % SCREENSAVER_TIMEOUT_OPTIONS.length];
+      try {
+        window.localStorage.setItem('spincade_screensaver_timeout_sec', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      window.dispatchEvent(new Event('spincade:screensaver-timeout-changed'));
+      return next;
+    });
+  }, []);
+
   const getSectionItemCount = useCallback((): number => {
     switch (activeTab) {
       case 'general':
-        return 5; // lang, bootAnim, customCollections, showEmptySystems, powerMenu
+        return 6; // lang, bootAnim, customCollections, showEmptySystems, screensaverTimeout, powerMenu
       case 'hardware':
         return hasSimToggle ? 3 : 2; // (simToggle), smartStay, rotateNow
       case 'controller':
@@ -950,6 +980,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         if (itemIdx === 3) {
           soundEngine.playSpinnerTick(1.2);
           onUpdateSettings({ showEmptySystems: !settings.showEmptySystems });
+          return;
+        }
+        if (itemIdx === 4) {
+          cycleScreensaverTimeout(dir);
           return;
         }
       } else if (activeTab === 'hardware') {
@@ -1119,6 +1153,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         soundEngine.playSpinnerTick(1.2);
         onUpdateSettings({ showEmptySystems: !settings.showEmptySystems });
       } else if (itemIdx === 4) {
+        cycleScreensaverTimeout(1);
+      } else if (itemIdx === 5) {
         soundEngine.playSelect();
         onClose();
         onOpenPowerMenu?.();
@@ -1741,17 +1777,45 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                       </div>
 
-                      {/* 4. Alimentazione / Esci */}
+                      {/* 4. Screensaver Automatico (Attract-Mode) */}
                       <div
                         ref={registerItemRef(4)}
                         onClick={() => {
                           setFocusZone('content');
                           setItemIdx(4);
+                          cycleScreensaverTimeout(1);
+                        }}
+                        style={{ ...rowStyle(isContentFocused(4)), cursor: 'pointer' }}
+                      >
+                        <div>
+                          <div style={{ fontSize: 13, fontWeight: 800 }}>
+                            {t('settings.general.screensaverTimeout')}
+                          </div>
+                          <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+                            {t('settings.general.screensaverTimeoutDesc')}
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
+                          {isContentFocused(4) && focusBadge('arrows')}
+                          <button type="button" style={togglePill(screensaverTimeoutSec > 0)}>
+                            {screensaverTimeoutSec === 0
+                              ? t('settings.general.screensaverOff')
+                              : `${Math.round(screensaverTimeoutSec / 60)} min`}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* 5. Alimentazione / Esci */}
+                      <div
+                        ref={registerItemRef(5)}
+                        onClick={() => {
+                          setFocusZone('content');
+                          setItemIdx(5);
                           soundEngine.playSelect();
                           onClose();
                           onOpenPowerMenu?.();
                         }}
-                        style={{ ...rowStyle(isContentFocused(4)), cursor: 'pointer' }}
+                        style={{ ...rowStyle(isContentFocused(5)), cursor: 'pointer' }}
                       >
                         <div>
                           <div style={{ fontSize: 13, fontWeight: 800 }}>
@@ -1764,7 +1828,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           </div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
-                          {isContentFocused(4) && focusBadge('enter')}
+                          {isContentFocused(5) && focusBadge('enter')}
                           <button
                             type="button"
                             className="font-mono"
