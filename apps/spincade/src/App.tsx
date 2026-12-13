@@ -540,6 +540,17 @@ export const App: React.FC = () => {
     setLaunchState(null);
     soundEngine.fadeInBgm(650);
 
+    // Force WebView2 / GPU compositor repaint after fullscreen Direct3D/Vulkan game exit
+    try {
+      document.body.style.transform = 'translateZ(0)';
+      window.requestAnimationFrame(() => {
+        document.body.style.transform = '';
+        window.dispatchEvent(new Event('resize'));
+      });
+    } catch {
+      // ignore
+    }
+
     if (!hardware.smartStay && orientation === 'portrait') {
       void performRotation(0, null);
     }
@@ -554,6 +565,44 @@ export const App: React.FC = () => {
     });
     return unsub;
   }, [view, handleExitGame]);
+
+  // Fallback HTTP status check + window focus recovery (prevents stuck black screen if WS event is missed)
+  useEffect(() => {
+    if (view !== 'ingame' || launchState?.status !== 'launched') return;
+    let cancelled = false;
+
+    const checkRunning = async () => {
+      try {
+        const res = await fetch('/api/v1/retroarch/status', { cache: 'no-store' });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as { running?: boolean };
+        if (data.running === false && !cancelled) {
+          handleExitGame();
+        }
+      } catch {
+        // ignore transient network errors
+      }
+    };
+
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void checkRunning();
+      }
+    };
+
+    const timer = window.setInterval(() => {
+      void checkRunning();
+    }, 1500);
+    window.addEventListener('focus', onFocusOrVisible);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onFocusOrVisible);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+    };
+  }, [view, launchState?.status, handleExitGame]);
 
   const handleRotateToggle = useCallback(() => {
     if (rotationOverlay || view === 'ingame') return;

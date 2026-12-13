@@ -509,6 +509,13 @@ async def api_diagnostics_romset() -> Dict[str, Any]:
 # --- RetroArch Core, Shader & Settings ---
 
 
+@app.get("/api/v1/retroarch/status")
+async def api_retroarch_status() -> Dict[str, Any]:
+    proc = state.retroarch.get_active_process()
+    running = bool(proc is not None and proc.poll() is None)
+    return {"running": running, "pid": proc.pid if running and proc is not None else None}
+
+
 @app.get("/api/v1/retroarch/cores")
 async def api_retroarch_cores(system: Optional[str] = Query(None)) -> Dict[str, Any]:
     return state.retroarch.get_cores(system=system)

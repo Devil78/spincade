@@ -958,7 +958,7 @@ export const SYSTEMS: SystemEntry[] = [
     accentColor: '#3b82f6',
     secondaryColor: '#facc15',
     coreDefault: 'yabasanshiro_libretro',
-    availableCores: ['yabasanshiro_libretro', 'beetle_saturn_libretro'],
+    availableCores: ['yabasanshiro_libretro', 'mednafen_saturn_libretro'],
     games: [
       {
         id: 'radiant-silvergun',
