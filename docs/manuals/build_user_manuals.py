@@ -1,5 +1,5 @@
 """
-SpinCade v0.4.2 — Multilingual Illustrated User Manual PDF Generator
+SpinCade v0.4.3 — Multilingual Illustrated User Manual PDF Generator
 Generates 5 clean, publication-grade 5-page A4 PDFs (IT, EN, ES, DE, FR)
 with real live SpinCade screenshots via Microsoft Edge Headless.
 """
@@ -26,7 +26,7 @@ TRANSLATIONS: Dict[str, Dict[str, object]] = {
         "lang_name": "Italiano",
         "title": "Manuale Utente Ufficiale",
         "subtitle": "Frontend Arcade Multi-Piattaforma & Motore TATE Dual-Orientation",
-        "version_line": "Versione 0.4.2 • Windows Desktop & RetroLab OS (Raspberry Pi 5)",
+        "version_line": "Versione 0.4.3 • Windows Desktop & RetroLab OS (Raspberry Pi 5)",
         "p1_story_title": "L'Idea del Progetto — Perché si chiama «SpinCade»",
         "p1_story_p1": (
             "SpinCade nasce da un'esigenza reale di progettazione: costruire un cabinato arcade da tavolo moderno "
@@ -126,7 +126,7 @@ TRANSLATIONS: Dict[str, Dict[str, object]] = {
         ),
         "p5_lic_title": "Licenza Freeware & Tributo",
         "p5_lic_p": (
-            "SpinCade v0.4.2 — by Davide A. Cusano — RetroLab © 2026. Distribuito gratuitamente per uso personale e "
+            "SpinCade v0.4.3 — by Davide A. Cusano — RetroLab © 2026. Distribuito gratuitamente per uso personale e "
             "non commerciale (All Rights Reserved). Nessuna ROM o BIOS protetto da copyright è incluso. Un sentito "
             "ringraziamento a Nintendo, SEGA, Capcom, SNK, id Software, Delphine Software, Electronic Arts, Namco, "
             "Taito, Konami, Atari, NEC, Sony e Commodore per i capolavori che hanno ispirato questo tributo."
@@ -138,7 +138,7 @@ TRANSLATIONS: Dict[str, Dict[str, object]] = {
         "lang_name": "English",
         "title": "Official User Manual",
         "subtitle": "Cross-Platform Arcade Frontend & Dual-Orientation TATE Engine",
-        "version_line": "Version 0.4.2 • Windows Desktop & RetroLab OS (Raspberry Pi 5)",
+        "version_line": "Version 0.4.3 • Windows Desktop & RetroLab OS (Raspberry Pi 5)",
         "p1_story_title": "The Project Story — Why It Is Called «SpinCade»",
         "p1_story_p1": (
             "SpinCade was born from a concrete engineering goal: building a modern tabletop arcade cabinet capable of "
@@ -236,7 +236,7 @@ TRANSLATIONS: Dict[str, Dict[str, object]] = {
         ),
         "p5_lic_title": "Freeware License & Tribute",
         "p5_lic_p": (
-            "SpinCade v0.4.2 — by Davide A. Cusano — RetroLab © 2026. Distributed free of charge for personal, "
+            "SpinCade v0.4.3 — by Davide A. Cusano — RetroLab © 2026. Distributed free of charge for personal, "
             "non-commercial use (All Rights Reserved). No copyrighted ROMs or BIOS files are included. Heartfelt thanks "
             "to Nintendo, SEGA, Capcom, SNK, id Software, Delphine Software, Electronic Arts, Namco, Taito, Konami, "
             "Atari, NEC, Sony, and Commodore for the timeless masterpieces that inspired this tribute."
@@ -248,7 +248,7 @@ TRANSLATIONS: Dict[str, Dict[str, object]] = {
         "lang_name": "Español",
         "title": "Manual de Usuario Oficial",
         "subtitle": "Frontend Arcade Multiplataforma y Motor TATE Dual-Orientation",
-        "version_line": "Versión 0.4.2 • Windows Desktop y RetroLab OS (Raspberry Pi 5)",
+        "version_line": "Versión 0.4.3 • Windows Desktop y RetroLab OS (Raspberry Pi 5)",
         "p1_story_title": "La Historia del Proyecto — Por qué se llama «SpinCade»",
         "p1_story_p1": (
             "SpinCade nació de un objetivo real de diseño: construir una recreativa de sobremesa moderna capaz de "
@@ -345,7 +345,7 @@ TRANSLATIONS: Dict[str, Dict[str, object]] = {
         ),
         "p5_lic_title": "Licencia Freeware y Tributo",
         "p5_lic_p": (
-            "SpinCade v0.4.2 — by Davide A. Cusano — RetroLab © 2026. Distribuido gratuitamente para uso personal y "
+            "SpinCade v0.4.3 — by Davide A. Cusano — RetroLab © 2026. Distribuido gratuitamente para uso personal y "
             "no comercial (All Rights Reserved). No se incluyen ROMs ni BIOS con derechos de autor. Agradecimiento "
             "especial a Nintendo, SEGA, Capcom, SNK, id Software, Delphine Software, Electronic Arts, Namco, Taito, "
             "Konami, Atari, NEC, Sony y Commodore por las obras maestras que inspiraron este tributo."
@@ -357,7 +357,7 @@ TRANSLATIONS: Dict[str, Dict[str, object]] = {
         "lang_name": "Deutsch",
         "title": "Offizielles Benutzerhandbuch",
         "subtitle": "Plattformübergreifendes Arcade-Frontend & Dual-Orientation TATE-Engine",
-        "version_line": "Version 0.4.2 • Windows Desktop & RetroLab OS (Raspberry Pi 5)",
+        "version_line": "Version 0.4.3 • Windows Desktop & RetroLab OS (Raspberry Pi 5)",
         "p1_story_title": "Die Projektidee — Warum es «SpinCade» heißt",
         "p1_story_p1": (
             "SpinCade entstand aus einem konkreten Ziel: einen modernen Tabletop-Arcade-Automaten zu bauen, dessen "
@@ -453,7 +453,7 @@ TRANSLATIONS: Dict[str, Dict[str, object]] = {
         ),
         "p5_lic_title": "Freeware-Lizenz & Tribut",
         "p5_lic_p": (
-            "SpinCade v0.4.2 — by Davide A. Cusano — RetroLab © 2026. Kostenlos für den privaten, nicht-kommerziellen "
+            "SpinCade v0.4.3 — by Davide A. Cusano — RetroLab © 2026. Kostenlos für den privaten, nicht-kommerziellen "
             "Gebrauch (All Rights Reserved). Keine urheberrechtlich geschützten ROMs oder BIOS-Dateien enthalten. "
             "Herzlichen Dank an Nintendo, SEGA, Capcom, SNK, id Software, Delphine Software, Electronic Arts, Namco, "
             "Taito, Konami, Atari, NEC, Sony und Commodore für die unvergesslichen Klassiker hinter diesem Tribut."
@@ -465,7 +465,7 @@ TRANSLATIONS: Dict[str, Dict[str, object]] = {
         "lang_name": "Français",
         "title": "Manuel Utilisateur Officiel",
         "subtitle": "Frontend Arcade Multiplateforme & Moteur TATE Double Orientation",
-        "version_line": "Version 0.4.2 • Windows Desktop & RetroLab OS (Raspberry Pi 5)",
+        "version_line": "Version 0.4.3 • Windows Desktop & RetroLab OS (Raspberry Pi 5)",
         "p1_story_title": "L'Histoire du Projet — Pourquoi «SpinCade»",
         "p1_story_p1": (
             "SpinCade est né d'un objectif concret : concevoir une borne d'arcade de table moderne capable de faire "
@@ -561,7 +561,7 @@ TRANSLATIONS: Dict[str, Dict[str, object]] = {
         ),
         "p5_lic_title": "Licence Freeware & Hommage",
         "p5_lic_p": (
-            "SpinCade v0.4.2 — by Davide A. Cusano — RetroLab © 2026. Distribué gratuitement pour un usage personnel "
+            "SpinCade v0.4.3 — by Davide A. Cusano — RetroLab © 2026. Distribué gratuitement pour un usage personnel "
             "et non commercial (All Rights Reserved). Aucune ROM ni aucun BIOS protégé n'est inclus. Merci à Nintendo, "
             "SEGA, Capcom, SNK, id Software, Delphine Software, Electronic Arts, Namco, Taito, Konami, Atari, NEC, "
             "Sony et Commodore pour les chefs-d'œuvre qui ont inspiré cet hommage."
@@ -590,7 +590,7 @@ def render_html(code: str, tr: Dict[str, object], shots: Dict[str, str]) -> str:
 <html lang="{code.lower()}">
 <head>
 <meta charset="utf-8" />
-<title>SpinCade v0.4.2 — {tr['title']} ({code})</title>
+<title>SpinCade v0.4.3 — {tr['title']} ({code})</title>
 <style>
   @page {{ size: A4 portrait; margin: 14mm; }}
   * {{ box-sizing: border-box; }}
@@ -800,7 +800,7 @@ def render_html(code: str, tr: Dict[str, object], shots: Dict[str, str]) -> str:
     <ul>{li_list(tr['p1_highlights'])}</ul>
   </div>
   <div class="footer">
-    <span>SpinCade v0.4.2 — by Davide A. Cusano — RetroLab © 2026</span>
+    <span>SpinCade v0.4.3 — by Davide A. Cusano — RetroLab © 2026</span>
     <span>1 / 5</span>
   </div>
 </div>
@@ -823,7 +823,7 @@ def render_html(code: str, tr: Dict[str, object], shots: Dict[str, str]) -> str:
     <div class="note-box">{tr['p2_scraper_note']}</div>
   </div>
   <div class="footer">
-    <span>SpinCade v0.4.2 — by Davide A. Cusano — RetroLab © 2026</span>
+    <span>SpinCade v0.4.3 — by Davide A. Cusano — RetroLab © 2026</span>
     <span>2 / 5</span>
   </div>
 </div>
@@ -844,7 +844,7 @@ def render_html(code: str, tr: Dict[str, object], shots: Dict[str, str]) -> str:
     <ul>{li_list(tr['p3_nav_items'])}</ul>
   </div>
   <div class="footer">
-    <span>SpinCade v0.4.2 — by Davide A. Cusano — RetroLab © 2026</span>
+    <span>SpinCade v0.4.3 — by Davide A. Cusano — RetroLab © 2026</span>
     <span>3 / 5</span>
   </div>
 </div>
@@ -869,7 +869,7 @@ def render_html(code: str, tr: Dict[str, object], shots: Dict[str, str]) -> str:
     <div class="note-box">{tr['p4_ss_note']}</div>
   </div>
   <div class="footer">
-    <span>SpinCade v0.4.2 — by Davide A. Cusano — RetroLab © 2026</span>
+    <span>SpinCade v0.4.3 — by Davide A. Cusano — RetroLab © 2026</span>
     <span>4 / 5</span>
   </div>
 </div>
@@ -892,7 +892,7 @@ def render_html(code: str, tr: Dict[str, object], shots: Dict[str, str]) -> str:
     </div>
   </div>
   <div class="footer">
-    <span>SpinCade v0.4.2 — by Davide A. Cusano — RetroLab © 2026</span>
+    <span>SpinCade v0.4.3 — by Davide A. Cusano — RetroLab © 2026</span>
     <span>5 / 5</span>
   </div>
 </div>

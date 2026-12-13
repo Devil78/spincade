@@ -217,7 +217,11 @@
       "integerScaling": "Integer Scaling",
       "integerScalingDesc": "Preserve crisp integer pixel ratios without shimmer",
       "uiScanlines": "UI Scanlines Overlay",
-      "uiScanlinesDesc": "Subtle CRT scanlines over SpinCade menus"
+      "uiScanlinesDesc": "Subtle CRT scanlines over SpinCade menus",
+      "windowMode": "Window Mode (Desktop)",
+      "windowModeDesc": "Switch between standard window or borderless fullscreen (F11).",
+      "windowed": "Windowed",
+      "borderlessFullscreen": "Borderless"
     },
     "diagnostics": {
       "biosTitle": "System BIOS Status",

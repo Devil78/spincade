@@ -217,7 +217,11 @@
       "integerScaling": "Integer Scaling (Pixel Esatti)",
       "integerScalingDesc": "Mantiene proporzioni pixel intere senza distorsioni",
       "uiScanlines": "Scanlines Interfaccia UI",
-      "uiScanlinesDesc": "Sovrapposizione leggera CRT sui menu di SpinCade"
+      "uiScanlinesDesc": "Sovrapposizione leggera CRT sui menu di SpinCade",
+      "windowMode": "Modalità Finestra (Desktop)",
+      "windowModeDesc": "Scegli tra finestra standard o schermo intero senza bordi (F11).",
+      "windowed": "Finestra",
+      "borderlessFullscreen": "Senza bordi"
     },
     "diagnostics": {
       "biosTitle": "Stato File BIOS di Sistema",

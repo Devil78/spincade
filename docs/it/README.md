@@ -1,10 +1,10 @@
-# RetroLab OS & SpinCade v0.4.2 — Guida Completa
+# RetroLab OS & SpinCade v0.4.3 — Guida Completa
 
-> **RetroLab OS & SpinCade v0.4.2**  
+> **RetroLab OS & SpinCade v0.4.3**  
 > **by Davide A. Cusano — RetroLab © 2026**  
 > Sistema Operativo Embedded Linux & Frontend Arcade Motorizzato per **Raspberry Pi 5 + NVMe** con simulatore desktop cross-platform su Windows.
 
-[![Versione](https://img.shields.io/badge/versione-v0.4.2-00f5ff?style=flat-square)](#)
+[![Versione](https://img.shields.io/badge/versione-v0.4.3-00f5ff?style=flat-square)](#)
 [![Piattaforma](https://img.shields.io/badge/piattaforma-Raspberry%20Pi%205%20%7C%20Windows%20Dev-ff00aa?style=flat-square)](#)
 [![Licenza](https://img.shields.io/badge/copyright-RetroLab%20%C2%A9%202026-a855f7?style=flat-square)](#)
 
@@ -28,7 +28,7 @@
 
 **RetroLab OS** trasforma un **Raspberry Pi 5** con **Pimoroni NVMe Base** in una vera appliance arcade da salotto con **cold boot inferiore ai 10 secondi**, zero desktop bloat e rotazione motorizzata automatica dello schermo tra **0° (Landscape)** e **90° (Portrait TATE)**.
 
-**SpinCade v0.4.2** è il frontend nativo di RetroLab OS (disponibile anche come app desktop/Android):
+**SpinCade v0.4.3** è il frontend nativo di RetroLab OS (disponibile anche come app desktop/Android):
 - Interfaccia fluida dual-orientation (`800×480` orizzontale, `480×800` verticale TATE e fluid desktop fino a 4K).
 - **8 temi integrati con scene `<canvas>` animate a 60 FPS** (`cyber-neon`, `classic-crt`, `taito-white`, `kingdom-8bit`, `green-speed` **SONIC**, `heavy-slugger` **World Warrior '91**, `maze-1980`, `doom` **DooM**) + motore audio **SpessaSynth (`AudioWorklet`) + SoundFont `TimGM6mb.sf2`** per playlist **MIDI** automatiche (es. 23 tracce DooM, 7 tracce SONIC) oltre ad MP3/OGG e ducking automatico al 5% durante i video preview.
 - **Layout anteprima stile EmulationStation:** Logo `Wheel` centrato sopra al video, Box Art a cavallo in basso a sinistra (con anti-duplicato automatico sullo Screenshot), card vettoriale `SPINCADE × [Piattaforma] — NO MEDIA`, video MP4 in streaming HTTP `206` e screensaver *Attract Mode*.

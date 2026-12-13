@@ -913,6 +913,44 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     });
   }, []);
 
+  const hasDesktopWindowToggle = clientPlatform !== 'retrolab_pi5';
+  const [borderlessFullscreen, setBorderlessFullscreen] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('spincade_desktop_fullscreen') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (!hasDesktopWindowToggle) return;
+    const pyApi = (window as unknown as { pywebview?: { api?: { get_fullscreen?: () => Promise<boolean> } } }).pywebview?.api;
+    if (pyApi?.get_fullscreen) {
+      void pyApi.get_fullscreen().then((v) => setBorderlessFullscreen(Boolean(v))).catch(() => {});
+    }
+  }, [hasDesktopWindowToggle, open]);
+
+  const toggleBorderlessFullscreen = useCallback(() => {
+    soundEngine.playSpinnerTick(1.2);
+    setBorderlessFullscreen((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('spincade_desktop_fullscreen', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      const pyApi = (window as unknown as { pywebview?: { api?: { set_fullscreen?: (v: boolean) => Promise<boolean> } } }).pywebview?.api;
+      if (pyApi?.set_fullscreen) {
+        void pyApi.set_fullscreen(next);
+      } else if (next && document.documentElement.requestFullscreen) {
+        void document.documentElement.requestFullscreen().catch(() => {});
+      } else if (!next && document.fullscreenElement && document.exitFullscreen) {
+        void document.exitFullscreen().catch(() => {});
+      }
+      return next;
+    });
+  }, []);
+
   const getSectionItemCount = useCallback((): number => {
     switch (activeTab) {
       case 'general':
@@ -926,7 +964,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       case 'audio':
         return 3; // sfx, bgm, volume
       case 'video':
-        return 3; // shader, integerScaling, uiScanlines
+        return hasDesktopWindowToggle ? 4 : 3; // shader, integerScaling, uiScanlines, (windowMode)
       case 'diagnostics':
         return 10; // 0: full scan, 1: rom+bios, 2: scraper, 3: preferredArtwork, 4: videoPreviewEnabled, 5: showWheelLogo, 6: showBoxartOverlay, 7: ss user, 8: ss pass, 9: tgdb key
       case 'updates':
@@ -1075,6 +1113,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onUpdateSettings({ uiScanlines: !settings.uiScanlines });
           return;
         }
+        if (itemIdx === 3 && hasDesktopWindowToggle) {
+          toggleBorderlessFullscreen();
+          return;
+        }
       } else if (activeTab === 'diagnostics') {
         if (itemIdx === 1) {
           soundEngine.playSpinnerTick(dir);
@@ -1211,6 +1253,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       } else if (itemIdx === 2) {
         soundEngine.playSpinnerTick(1.2);
         onUpdateSettings({ uiScanlines: !settings.uiScanlines });
+      } else if (itemIdx === 3 && hasDesktopWindowToggle) {
+        toggleBorderlessFullscreen();
       }
     } else if (activeTab === 'diagnostics') {
       if (itemIdx === 3) {
@@ -3193,6 +3237,35 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           </button>
                         </div>
                       </div>
+
+                      {hasDesktopWindowToggle && (
+                        <div
+                          ref={registerItemRef(3)}
+                          onClick={() => {
+                            setFocusZone('content');
+                            setItemIdx(3);
+                            toggleBorderlessFullscreen();
+                          }}
+                          style={{ ...rowStyle(isContentFocused(3)), cursor: 'pointer' }}
+                        >
+                          <div>
+                            <div style={{ fontSize: 13, fontWeight: 800 }}>
+                              {t('settings.video.windowMode')}
+                            </div>
+                            <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+                              {t('settings.video.windowModeDesc')}
+                            </div>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
+                            {isContentFocused(3) && focusBadge('arrows')}
+                            <button type="button" style={togglePill(borderlessFullscreen)}>
+                              {borderlessFullscreen
+                                ? t('settings.video.borderlessFullscreen')
+                                : t('settings.video.windowed')}
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </>
                   )}
 

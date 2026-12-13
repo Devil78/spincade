@@ -642,6 +642,26 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('spincade:screensaver-timeout-changed', onChanged);
   }, []);
 
+  // Desktop F11 shortcut for borderless fullscreen toggle
+  useEffect(() => {
+    const onF11 = (e: KeyboardEvent) => {
+      if (e.key !== 'F11') return;
+      const pyApi = (window as unknown as { pywebview?: { api?: { toggle_fullscreen?: () => Promise<boolean> } } }).pywebview?.api;
+      if (pyApi?.toggle_fullscreen) {
+        e.preventDefault();
+        void pyApi.toggle_fullscreen().then((isFs) => {
+          try {
+            window.localStorage.setItem('spincade_desktop_fullscreen', isFs ? '1' : '0');
+          } catch {
+            // ignore
+          }
+        });
+      }
+    };
+    window.addEventListener('keydown', onF11);
+    return () => window.removeEventListener('keydown', onF11);
+  }, []);
+
   useEffect(() => {
     lastActivityRef.current = Date.now();
   }, [view, systemIdx, gameIdx, searchQuery, settingsOpen, powerMenuOpen, searchOskOpen, standbyActive]);

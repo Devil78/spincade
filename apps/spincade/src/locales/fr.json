@@ -200,7 +200,11 @@
       "integerScaling": "Mise à l'échelle entière",
       "integerScalingDesc": "Préserve des pixels nets sans distorsion",
       "uiScanlines": "Scanlines d'interface UI",
-      "uiScanlinesDesc": "Léger effet CRT sur les menus SpinCade"
+      "uiScanlinesDesc": "Léger effet CRT sur les menus SpinCade",
+      "windowMode": "Mode Fenêtre (Bureau)",
+      "windowModeDesc": "Choisissez entre fenêtre standard ou plein écran sans bordure (F11).",
+      "windowed": "Fenêtré",
+      "borderlessFullscreen": "Sans bordure"
     },
     "diagnostics": {
       "biosTitle": "État des Fichiers BIOS",

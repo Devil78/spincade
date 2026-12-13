@@ -200,7 +200,11 @@
       "integerScaling": "Integer Scaling",
       "integerScalingDesc": "Exakte ganzzahlige Pixel-Skalierung",
       "uiScanlines": "UI Scanlines-Overlay",
-      "uiScanlinesDesc": "Dezente CRT-Scanlines über SpinCade-Menüs"
+      "uiScanlinesDesc": "Dezente CRT-Scanlines über SpinCade-Menüs",
+      "windowMode": "Fenstermodus (Desktop)",
+      "windowModeDesc": "Wähle zwischen Standardfenster oder randlosem Vollbild (F11).",
+      "windowed": "Fenster",
+      "borderlessFullscreen": "Randlos"
     },
     "diagnostics": {
       "biosTitle": "System-BIOS Status",

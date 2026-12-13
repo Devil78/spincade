@@ -739,3 +739,20 @@ body,
     animation: none;
   }
 }
+
+
+/* Official SpinCade Settings Tile Animated Emblem */
+@keyframes spincade-emblem-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes spincade-emblem-pulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.045); filter: brightness(1.12); }
+}
+.spincade-emblem-spin {
+  animation: spincade-emblem-spin 14s linear infinite;
+}
+.spincade-emblem-pulse {
+  animation: spincade-emblem-pulse 3.2s ease-in-out infinite;
+}

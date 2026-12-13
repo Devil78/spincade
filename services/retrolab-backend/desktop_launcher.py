@@ -7,6 +7,7 @@ fluido verso SpinCade Desktop UI senza browser né console.
 
 from __future__ import annotations
 
+import base64
 import ctypes
 import json
 import os
@@ -126,7 +127,7 @@ SPLASH_HTML = r"""<!DOCTYPE html>
     <div class="spinner-wrap">
       <div class="ring-outer"></div>
       <div class="ring-inner"></div>
-      <div class="core-dot"></div>
+      __SPLASH_LOGO_HTML__
     </div>
     <div class="brand">SPINCADE</div>
     <div class="subtitle">RetroLab Desktop Edition</div>
@@ -222,17 +223,77 @@ def main() -> None:
     import webview
     from updater import APP_VERSION
 
+    # Load official SpinCade icon for splash screen
+    base_dir = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    logo_html = '<div class="core-dot"></div>'
+    for candidate in (
+        base_dir / "spincade_dist" / "branding" / "spincade-icon.png",
+        Path(__file__).resolve().parent.parent.parent / "apps" / "spincade" / "public" / "branding" / "spincade-icon.png",
+    ):
+        if candidate.is_file():
+            try:
+                b64 = base64.b64encode(candidate.read_bytes()).decode("ascii")
+                logo_html = (
+                    f'<img src="data:image/png;base64,{b64}" alt="SpinCade" '
+                    'style="width:58px;height:58px;border-radius:50%;object-fit:cover;'
+                    'box-shadow:0 0 18px rgba(0,229,255,0.6);" />'
+                )
+                break
+            except Exception:
+                pass
+    splash_rendered = SPLASH_HTML.replace("__SPLASH_LOGO_HTML__", logo_html)
+
+    # Restore saved desktop window preference (windowed vs borderless fullscreen)
+    win_prefs_path = (data_dir or Path(__file__).resolve().parent / "data") / "desktop_window.json"
+    initial_fullscreen = False
+    try:
+        if win_prefs_path.is_file():
+            initial_fullscreen = bool(json.loads(win_prefs_path.read_text(encoding="utf-8")).get("fullscreen", False))
+    except Exception:
+        initial_fullscreen = False
+
+    win_state: dict[str, object] = {"fullscreen": initial_fullscreen, "window": None}
+
+    def _save_fullscreen(val: bool) -> None:
+        win_state["fullscreen"] = bool(val)
+        try:
+            win_prefs_path.parent.mkdir(parents=True, exist_ok=True)
+            win_prefs_path.write_text(json.dumps({"fullscreen": bool(val)}), encoding="utf-8")
+        except Exception:
+            pass
+
+    class DesktopWindowApi:
+        def get_fullscreen(self) -> bool:
+            return bool(win_state["fullscreen"])
+
+        def set_fullscreen(self, enabled: bool) -> bool:
+            target = bool(enabled)
+            w = win_state.get("window")
+            if w is not None and target != bool(win_state["fullscreen"]):
+                try:
+                    w.toggle_fullscreen()
+                except Exception:
+                    pass
+            _save_fullscreen(target)
+            return target
+
+        def toggle_fullscreen(self) -> bool:
+            return self.set_fullscreen(not bool(win_state["fullscreen"]))
+
     server_ref: dict[str, object] = {"server": None}
 
     window = webview.create_window(
         title=f"SpinCade v{APP_VERSION}",
-        html=SPLASH_HTML,
+        html=splash_rendered,
         width=1280,
         height=760,
         min_size=(800, 480),
         background_color="#050812",
         resizable=True,
+        fullscreen=initial_fullscreen,
+        js_api=DesktopWindowApi(),
     )
+    win_state["window"] = window
 
     def _update_splash(pct: int, status_text: str, detail_text: str = "") -> None:
         try:
