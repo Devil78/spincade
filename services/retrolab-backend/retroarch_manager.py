@@ -756,9 +756,31 @@ class RetroArchManager:
                 ),
             }
 
-        cmd = [str(ra_bin), "-f", "-L", str(core_path), str(rom_file.resolve())]
+        ra_log_file = self.data_dir / "retroarch_last.log"
+        spincade_log_file = self.data_dir / "spincade.log"
+        cmd = [
+            str(ra_bin),
+            "-f",
+            "--verbose",
+            "--log-file",
+            str(ra_log_file),
+            "-L",
+            str(core_path),
+            str(rom_file.resolve()),
+        ]
         try:
-            popen_kwargs: Dict[str, Any] = {"cwd": str(ra_bin.parent)}
+            from datetime import datetime
+            try:
+                with spincade_log_file.open("a", encoding="utf-8") as lf:
+                    lf.write(f"[{datetime.now().isoformat(timespec='seconds')}] LAUNCH system={system} core={core_path.name} rom={rom_file.name}\n")
+            except Exception:
+                pass
+            popen_kwargs: Dict[str, Any] = {
+                "cwd": str(ra_bin.parent),
+                "stdin": subprocess.DEVNULL,
+                "stdout": subprocess.DEVNULL,
+                "stderr": subprocess.DEVNULL,
+            }
             if os.name == "nt":
                 si = subprocess.STARTUPINFO()
                 si.dwFlags |= subprocess.STARTF_USESHOWWINDOW

@@ -690,6 +690,12 @@ async def api_launch_game(
     if proc is not None:
         async def _watch_exit(p: Any, gid: str) -> None:
             exit_code = await asyncio.to_thread(p.wait)
+            try:
+                from datetime import datetime
+                with (DATA_DIR / "spincade.log").open("a", encoding="utf-8") as lf:
+                    lf.write(f"[{datetime.now().isoformat(timespec='seconds')}] EXIT game_id={gid} pid={p.pid} exit_code={exit_code}\n")
+            except Exception:
+                pass
             state.retroarch.restore_spincade_window()
             await state.ws_hub.broadcast(
                 {
