@@ -302,13 +302,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [scanTargetSystem, setScanTargetSystem] = useState<string>('all');
   const scanSystemOptions = React.useMemo(
     () => [
-      { id: 'all', name: 'Tutti i Sistemi (Incrementale)' },
+      { id: 'all', name: t('settings.diagnostics.allSystems') },
       ...SYSTEMS.filter((s) => !s.isSettingsPlatform && !s.isCollection).map((s) => ({
         id: s.id,
         name: s.name,
       })),
     ],
-    []
+    [t]
   );
   const [diagLoaded, setDiagLoaded] = useState(false);
   const [diagOffline, setDiagOffline] = useState(false);
@@ -354,9 +354,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setOskField(null);
       await saveScraperCredentials(next);
       soundEngine.playMotorLock();
-      showCredToast('Credenziali salvate');
+      showCredToast(t('settings.diagnostics.credSavedToast'));
     },
-    [oskField, scraperCreds, showCredToast]
+    [oskField, scraperCreds, showCredToast, t]
   );
 
   const isScanBusy =
@@ -474,7 +474,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setLastUpdatedSystem(null);
       setScrapeProgress({
         percent: 0,
-        currentGame: 'Connessione a Libretro Thumbnails...',
+        currentGame: t('settings.diagnostics.scraperConnecting'),
         status: 'running',
         foundBoxarts: 0,
       });
@@ -482,13 +482,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         const ok = await startRealScraper();
         if (!ok) {
           setScrapeProgress(null);
-          setScraperError('Backend RetroLab OS (127.0.0.1:8080) non raggiungibile.');
+          setScraperError(t('settings.diagnostics.scraperBackendOffline'));
         }
       } finally {
         setScraperStarting(false);
       }
     },
-    [isScanBusy, scraperStarting, scrapeProgress?.status]
+    [isScanBusy, scraperStarting, scrapeProgress?.status, t]
   );
 
   /** 1-Click Full Scan: 1) Disk ROMs (ES-DE + data/roms) -> 2) BIOS & Integrity -> 3) Real Boxart/Metadata Scraper */
@@ -1727,10 +1727,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       >
                         <div>
                           <div style={{ fontSize: 13, fontWeight: 800 }}>
-                            Mostra Sistemi Vuoti (0 ROM)
+                            {t('settings.general.showEmptySystems')}
                           </div>
                           <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-                            Se disattivo, nasconde dal carosello le console senza ROM rilevate su disco.
+                            {t('settings.general.showEmptySystemsDesc')}
                           </div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
@@ -1755,10 +1755,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       >
                         <div>
                           <div style={{ fontSize: 13, fontWeight: 800 }}>
-                            Alimentazione / Esci
+                            {t('settings.general.powerExit')}
                           </div>
                           <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-                            Standby, riavvio o spegnimento sicuro ({clientPlatform === 'retrolab_pi5' ? 'RetroLab OS' : 'SpinCade'}).
+                            {t('settings.general.powerExitDesc', {
+                              platform: clientPlatform === 'retrolab_pi5' ? 'RetroLab OS' : 'SpinCade',
+                            })}
                           </div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
@@ -1781,7 +1783,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             }}
                           >
                             <Power size={12} />
-                            <span>Apri</span>
+                            <span>{t('settings.general.openAction')}</span>
                           </button>
                         </div>
                       </div>
@@ -2382,7 +2384,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 className="font-mono"
                                 style={{ fontSize: 10, color: 'var(--accent-primary)', opacity: 0.85 }}
                               >
-                                ● IN ASCOLTO (TASTIERA + GAMEPAD)...
+                                {t('settings.controller.wizardListening')}
                               </div>
                             )}
 
@@ -3153,7 +3155,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           }}
                         >
                           <RefreshCw size={12} style={{ animation: 'spin 0.8s linear infinite', flexShrink: 0 }} />
-                          <span>OPERAZIONE IN CORSO — ATTENDI IL COMPLETAMENTO</span>
+                          <span>{t('settings.diagnostics.busyBanner')}</span>
                         </div>
                       )}
 
@@ -3173,10 +3175,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       >
                         <div style={{ minWidth: isPortrait ? '100%' : 180, flex: 1 }}>
                           <div className="font-mono" style={{ fontSize: 11.5, fontWeight: 900, color: 'var(--accent-primary)' }}>
-                            Scansione Completa (ROM + BIOS + Copertine)
+                            {t('settings.diagnostics.fullScanTitle')}
                           </div>
                           <div className="font-mono" style={{ fontSize: 9.5, color: 'var(--text-muted)', marginTop: 2 }}>
-                            1. Scansiona C:\Emulation\roms &amp; data/roms • 2. Verifica BIOS • 3. Scarica copertine &amp; gamelist.xml
+                            {t('settings.diagnostics.fullScanDesc')}
                           </div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
@@ -3216,7 +3218,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 animation: isScanBusy ? 'spin 0.8s linear infinite' : undefined,
                               }}
                             />
-                            {isScanBusy ? 'SCANSIONE IN CORSO...' : 'SCANSIONA TUTTO'}
+                            {isScanBusy ? t('settings.diagnostics.fullScanRunning') : t('settings.diagnostics.fullScanAction')}
                           </button>
                         </div>
                       </div>
@@ -3235,7 +3237,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             {t('settings.diagnostics.biosTitle')}
                           </span>
                           <div className="font-mono" style={{ fontSize: 9.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-                            Usa ◄ ► o il menu per scegliere un singolo sistema oppure tutti.
+                            {t('settings.diagnostics.selectSystemHint')}
                           </div>
                           {diagOffline && (
                             <div className="font-mono" style={{ fontSize: 9, color: 'var(--text-muted)' }}>
@@ -3245,7 +3247,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', flexShrink: 0 }}>
                           <select
-                            aria-label="Sistema da scansionare"
+                            aria-label={t('settings.diagnostics.selectSystemAria')}
                             value={scanTargetSystem}
                             onClick={(e) => e.stopPropagation()}
                             onChange={(e) => {
@@ -3348,10 +3350,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               }}
                             >
                               <ImageDown size={13} />
-                              COPERTINE PNG • LIBRETRO THUMBNAILS
+                              {t('settings.diagnostics.scraperTitle')}
                             </div>
                             <div style={{ fontSize: 10.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-                              Scarica le copertine reali ad alta risoluzione per tutte le ROM e aggiorna SpinCade live.
+                              {t('settings.diagnostics.scraperDesc')}
                             </div>
                           </div>
 
@@ -3397,8 +3399,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 <ImageDown size={11} />
                               )}
                               {scrapeProgress?.status === 'running' || scraperStarting
-                                ? `Scraping ${scrapeProgress?.percent ?? 0}%...`
-                                : 'Avvia Scraping Copertine (Libretro)'}
+                                ? t('settings.diagnostics.scraperRunning', { percent: scrapeProgress?.percent ?? 0 })
+                                : t('settings.diagnostics.scraperAction')}
                             </button>
                           </div>
                         </div>
@@ -3442,8 +3444,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 }}
                               >
                                 {scrapeProgress.status === 'completed'
-                                  ? `✓ ${scrapeProgress.currentGame || 'Scraping completato — copertine aggiornate!'}`
-                                  : scrapeProgress.currentGame || 'Scansione catalogo in corso...'}
+                                  ? `✓ ${scrapeProgress.currentGame || t('settings.diagnostics.scraperCompleted')}`
+                                  : scrapeProgress.currentGame || t('settings.diagnostics.scraperScanning')}
                               </span>
                               <div
                                 className="font-mono"
@@ -3468,7 +3470,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                       fontWeight: 800,
                                     }}
                                   >
-                                    ✓ Aggiornato: {lastUpdatedSystem}
+                                    {t('settings.diagnostics.scraperUpdated', { system: lastUpdatedSystem })}
                                   </span>
                                 )}
                                 <span style={{ color: '#4ade80' }}>
@@ -3552,10 +3554,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               }}
                             >
                               <ImageIcon size={13} />
-                              Immagine Preferita (Boxart / Screenshot)
+                              {t('settings.diagnostics.preferredArtworkTitle')}
                             </div>
                             <div style={{ fontSize: 10.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-                              Scegli se mostrare la copertina o lo screenshot di gioco nella lista e nell&apos;anteprima.
+                              {t('settings.diagnostics.preferredArtworkDesc')}
                             </div>
                           </div>
                           {isContentFocused(3) && focusBadge('arrows')}
@@ -3569,8 +3571,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         >
                           {(
                             [
-                              { id: 'boxart', label: 'Boxart (Copertina)' },
-                              { id: 'snap', label: 'Screenshot (Schermata)' },
+                              { id: 'boxart', label: t('settings.diagnostics.artworkBoxart') },
+                              { id: 'snap', label: t('settings.diagnostics.artworkSnap') },
                             ] as const
                           ).map((opt) => {
                             const selected = (settings.preferredArtwork ?? 'boxart') === opt.id;
@@ -3634,10 +3636,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             }}
                           >
                             <Film size={13} />
-                            Video Preview Automatici
+                            {t('settings.diagnostics.videoPreviewTitle')}
                           </div>
                           <div style={{ fontSize: 10.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-                            Riproduce l&apos;anteprima MP4 dopo 0.7s e abbassa automaticamente la musica BGM al 5%.
+                            {t('settings.diagnostics.videoPreviewDesc')}
                           </div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
@@ -3674,10 +3676,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             }}
                           >
                             <Sparkles size={13} />
-                            Logo Gioco (Wheel) in Anteprima
+                            {t('settings.diagnostics.wheelLogoTitle')}
                           </div>
                           <div style={{ fontSize: 10.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-                            Mostra il logo trasparente del gioco (se presente) in alto al centro sopra l&apos;anteprima.
+                            {t('settings.diagnostics.wheelLogoDesc')}
                           </div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
@@ -3714,10 +3716,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             }}
                           >
                             <Layers size={13} />
-                            Box Art in Basso a Sinistra
+                            {t('settings.diagnostics.boxartOverlayTitle')}
                           </div>
                           <div style={{ fontSize: 10.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-                            Mostra la copertina/scatola del gioco (se presente) in basso a sinistra sul video/screenshot.
+                            {t('settings.diagnostics.boxartOverlayDesc')}
                           </div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
@@ -3765,19 +3767,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           {
                             idx: 7,
                             field: 'screenscraper_user' as const,
-                            label: 'ScreenScraper.fr — Nome Utente',
+                            label: t('settings.diagnostics.credUserLabel'),
                             masked: false,
                           },
                           {
                             idx: 8,
                             field: 'screenscraper_pass' as const,
-                            label: 'ScreenScraper.fr — Password',
+                            label: t('settings.diagnostics.credPassLabel'),
                             masked: true,
                           },
                           {
                             idx: 9,
                             field: 'thegamesdb_api_key' as const,
-                            label: 'TheGamesDB — API Key (opzionale)',
+                            label: t('settings.diagnostics.credTgdbLabel'),
                             masked: true,
                           },
                         ] as const
@@ -3788,7 +3790,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           ? credItem.masked
                             ? '••••••••'
                             : rawVal
-                          : 'Premi Invio / A per inserire';
+                          : t('settings.diagnostics.credEnterPrompt');
                         return (
                           <div
                             key={credItem.field}
@@ -3850,7 +3852,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     : '1px solid var(--border-subtle)',
                                 }}
                               >
-                                {configured ? 'CONFIGURATO' : 'NON IMPOSTATO'}
+                                {configured ? t('settings.diagnostics.credConfigured') : t('settings.diagnostics.credNotSet')}
                               </span>
                               {isContentFocused(credItem.idx) && focusBadge('enter')}
                             </div>
@@ -4340,10 +4342,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             open={oskField !== null}
             title={
               oskField === 'screenscraper_user'
-                ? 'ScreenScraper.fr — Nome Utente'
+                ? t('settings.diagnostics.credUserLabel')
                 : oskField === 'screenscraper_pass'
-                  ? 'ScreenScraper.fr — Password'
-                  : 'TheGamesDB — API Key'
+                  ? t('settings.diagnostics.credPassLabel')
+                  : t('settings.diagnostics.credTgdbLabel')
             }
             initialValue={oskField ? scraperCreds[oskField] : ''}
             isPassword={oskField === 'screenscraper_pass' || oskField === 'thegamesdb_api_key'}

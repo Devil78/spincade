@@ -484,7 +484,7 @@ export const App: React.FC = () => {
             setLaunchState({
               status: 'error',
               core: res.core ?? selectedCore,
-              message: res.message ?? 'Impossibile avviare RetroArch.',
+              message: res.message ?? t('ingame.launchFailedDefault'),
             });
           }
         });
@@ -1043,7 +1043,7 @@ export const App: React.FC = () => {
                   whiteSpace: 'nowrap',
                 }}
               >
-                <span>TIENI PREMUTO • MENU ALIMENTAZIONE</span>
+                <span>{t('power.holdPill')}</span>
                 <span style={{ color: 'var(--accent-primary)' }}>
                   {Math.round(powerHoldProgress * 100)}%
                 </span>
@@ -1075,7 +1075,7 @@ export const App: React.FC = () => {
         {/* Quick Game Search On-Screen Keyboard */}
         <OnScreenKeyboard
           open={searchOskOpen}
-          title={`Cerca in ${activeSystem.name}`}
+          title={t('game.searchTitle', { name: activeSystem.name })}
           initialValue={searchQuery}
           onConfirm={(val) => {
             setSearchQuery(val.trim());

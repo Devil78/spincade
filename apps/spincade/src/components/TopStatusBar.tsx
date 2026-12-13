@@ -187,8 +187,8 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
           <button
             type="button"
             onClick={onOpenPowerMenu}
-            title="Menu Alimentazione (Tieni P o START 3s)"
-            aria-label="Menu Alimentazione"
+            title={t('power.tooltip')}
+            aria-label={t('power.title')}
             style={{
               display: 'inline-flex',
               alignItems: 'center',

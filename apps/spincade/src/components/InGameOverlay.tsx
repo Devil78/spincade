@@ -414,7 +414,7 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
             </div>
             <div className="font-mono" style={{ fontSize: 9.5, color: '#94a3b8' }}>
               <Cpu size={10} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} />
-              RetroArch • {resolvedCore} • {isRealRom ? 'ROM LOCALE' : '60 FPS'} • {t('ingame.shaderLabel')}: {videoShader.toUpperCase()}
+              RetroArch • {resolvedCore} • {isRealRom ? t('ingame.localRom') : '60 FPS'} • {t('ingame.shaderLabel')}: {videoShader.toUpperCase()}
             </div>
           </div>
 
@@ -724,7 +724,7 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
                   color: 'var(--accent-primary)',
                 }}
               >
-                {isLaunching ? 'AVVIO IN CORSO...' : 'IN ESECUZIONE'}
+                {isLaunching ? t('ingame.launching') : t('ingame.running')}
               </motion.div>
             </div>
           </div>
@@ -813,7 +813,7 @@ export const InGameOverlay: React.FC<InGameOverlayProps> = ({
                 color: '#fca5a5',
               }}
             >
-              AVVIO RETROARCH NON RIUSCITO
+              {t('ingame.launchFailedTitle')}
             </div>
 
             <div

@@ -32,7 +32,8 @@
     "settings": "Menu",
     "bgmToggle": "Music",
     "cycleCore": "Core",
-    "favorite": "Favorite"
+    "favorite": "Favorite",
+    "search": "Search"
   },
   "game": {
     "launch": "LAUNCH GAME",
@@ -44,7 +45,14 @@
     "favoriteAdd": "Favorite",
     "favoriteSaved": "Favorited",
     "favoriteHint": "Press V or click to toggle Favorite",
-    "emptyBack": "Back to Systems"
+    "emptyBack": "Back to Systems",
+    "searchTitle": "Search in {name}",
+    "searchPlaceholder": "Search ({count} games)",
+    "searchFound": "\"{query}\" • {count} found",
+    "searchEmpty": "No games found for \"{query}\" out of {total} titles.",
+    "editSearch": "Edit Search",
+    "clearSearch": "Clear Search",
+    "clearSearchHint": "Clear search (B)"
   },
   "collections": {
     "favoritesName": "★ Favorites",
@@ -69,7 +77,12 @@
     "moveShip": "ARROWS = MOVE SHIP",
     "smartStayKeep": "SMART STAY: STAY 90° ON EXIT",
     "backToSpincade": "BACK TO SPINCADE",
-    "shaderLabel": "SHADER"
+    "shaderLabel": "SHADER",
+    "localRom": "LOCAL ROM",
+    "launching": "LAUNCHING...",
+    "running": "RUNNING",
+    "launchFailedTitle": "RETROARCH LAUNCH FAILED",
+    "launchFailedDefault": "Unable to launch RetroArch."
   },
   "rotation": {
     "autoTateSeq": "AUTO-TATE LAUNCH SEQUENCE",
@@ -155,7 +168,8 @@
       "spinnerSensDesc": "Adjusts clickwheel scroll speed across ROM lists (10% – 100%)",
       "liveTesterTitle": "Live Input Tester",
       "liveTesterIdle": "Press any key, joystick direction or gamepad button to test...",
-      "liveTesterLast": "LAST INPUT DETECTED"
+      "liveTesterLast": "LAST INPUT DETECTED",
+      "wizardListening": "● LISTENING (KEYBOARD + GAMEPAD)..."
     },
     "general": {
       "language": "Interface Language",
@@ -165,7 +179,12 @@
       "bootAnim": "Boot Animation",
       "bootAnimDesc": "Play cinematic startup sequence on launch",
       "customCollections": "Custom Collections in Carousel",
-      "customCollectionsDesc": "Show Favorites, Ready to Play, Vertical TATE & Last Played (ES-DE style)"
+      "customCollectionsDesc": "Show Favorites, Ready to Play, Vertical TATE & Last Played (ES-DE style)",
+      "showEmptySystems": "Show Empty Systems (0 ROMs)",
+      "showEmptySystemsDesc": "When off, hides consoles with no detected ROMs from the carousel.",
+      "powerExit": "Power / Exit",
+      "powerExitDesc": "Standby, restart or safe shutdown ({platform}).",
+      "openAction": "Open"
     },
     "themes": {
       "installedTitle": "8 Built-In Themes (Live Switch)",
@@ -208,7 +227,41 @@
       "missingCount": "Missing",
       "corrupted": "Corrupted",
       "totalSize": "Total Size",
-      "offlineNote": "Backend offline — Local simulated diagnostics"
+      "offlineNote": "Backend offline — Local simulated diagnostics",
+      "busyBanner": "OPERATION IN PROGRESS — PLEASE WAIT",
+      "fullScanTitle": "Full Scan (ROMs + BIOS + Artwork)",
+      "fullScanDesc": "1. Scan C:\\Emulation\\roms & data/roms • 2. Verify BIOS • 3. Download artwork & gamelist.xml",
+      "fullScanRunning": "SCANNING...",
+      "fullScanAction": "SCAN ALL",
+      "selectSystemHint": "Use ◄ ► or the menu to choose a single system or all.",
+      "selectSystemAria": "System to scan",
+      "allSystems": "All Systems (Incremental)",
+      "scraperTitle": "PNG ARTWORK • LIBRETRO THUMBNAILS",
+      "scraperDesc": "Downloads high-resolution boxart for all ROMs and updates SpinCade live.",
+      "scraperRunning": "Scraping {percent}%...",
+      "scraperAction": "Start Artwork Scraping (Libretro)",
+      "scraperConnecting": "Connecting to Libretro Thumbnails...",
+      "scraperBackendOffline": "RetroLab OS backend (127.0.0.1:8080) unreachable.",
+      "scraperCompleted": "Scraping complete — artwork updated!",
+      "scraperScanning": "Scanning catalog...",
+      "scraperUpdated": "✓ Updated: {system}",
+      "preferredArtworkTitle": "Preferred Artwork (Boxart / Screenshot)",
+      "preferredArtworkDesc": "Choose whether to show boxart or gameplay screenshot in the list and preview.",
+      "artworkBoxart": "Boxart (Cover)",
+      "artworkSnap": "Screenshot (Gameplay)",
+      "videoPreviewTitle": "Automatic Video Previews",
+      "videoPreviewDesc": "Plays MP4 preview after 0.7s and automatically ducks BGM to 5%.",
+      "wheelLogoTitle": "Game Logo (Wheel) in Preview",
+      "wheelLogoDesc": "Shows the transparent game logo (if available) top-center above the preview.",
+      "boxartOverlayTitle": "Bottom-Left Box Art Overlay",
+      "boxartOverlayDesc": "Shows the game boxart (if available) in the bottom-left over the video/screenshot.",
+      "credSavedToast": "Credentials saved",
+      "credUserLabel": "ScreenScraper.fr — Username",
+      "credPassLabel": "ScreenScraper.fr — Password",
+      "credTgdbLabel": "TheGamesDB — API Key (optional)",
+      "credEnterPrompt": "Press Enter / A to enter",
+      "credConfigured": "CONFIGURED",
+      "credNotSet": "NOT SET"
     },
     "updates": {
       "installedVersion": "Installed Version",
@@ -232,5 +285,54 @@
     "badgeThemes": "8 THEMES",
     "badgeBios": "BIOS & CORES",
     "badgeVersion": "v0.3.5"
+  },
+  "osk": {
+    "space": "SPACE",
+    "backspace": "DELETE",
+    "clear": "CLEAR",
+    "cancel": "CANCEL",
+    "confirm": "CONFIRM (OK)",
+    "caps": "CAPS",
+    "closeAria": "Close keyboard",
+    "passwordPlaceholder": "Enter password...",
+    "textPlaceholder": "Type text...",
+    "show": "SHOW",
+    "hide": "HIDE",
+    "hintMove": "JOYSTICK: Move",
+    "hintInsert": "A: Type",
+    "hintCancel": "B: Cancel"
+  },
+  "power": {
+    "title": "POWER MENU",
+    "closeAria": "Close power menu",
+    "tooltip": "Power Menu (Hold P or START 3s)",
+    "holdPill": "HOLD • POWER MENU",
+    "standbyLabel": "Standby / Screen Saver",
+    "standbyDesc": "Suspends audio & screen • Press any key to resume",
+    "restartUiLabel": "Restart SpinCade",
+    "restartUiDescPi5": "Reloads the frontend UI while keeping the system running",
+    "restartUiDescDesktop": "Instantly reloads the SpinCade interface",
+    "rebootLabel": "Reboot System",
+    "rebootDesc": "Full safe reboot of RetroLab OS",
+    "shutdownPi5Label": "Shutdown Cabinet",
+    "shutdownPi5Desc": "Safe shutdown of Raspberry Pi 5 and cabinet",
+    "exitAppLabel": "Exit SpinCade",
+    "exitAppDesc": "Closes SpinCade and returns to the OS",
+    "shutdownPcLabel": "Shutdown PC",
+    "shutdownPcDesc": "Safe system shutdown",
+    "confirmPrompt": "Confirm? [A] Yes • [B] Cancel",
+    "yes": "Yes",
+    "cancel": "Cancel",
+    "statusRestartingUi": "Restarting SpinCade...",
+    "statusClosingApp": "Closing SpinCade...",
+    "statusCloseBrowserManual": "Please close the browser window manually.",
+    "statusRebooting": "Rebooting system...",
+    "statusRebootFailed": "Unable to reboot the system.",
+    "statusShuttingDownPi5": "Shutting down cabinet...",
+    "statusShuttingDownPc": "Shutting down PC...",
+    "statusShutdownFailed": "Unable to shut down the system.",
+    "hintConfirm": "A Confirm",
+    "hintClose": "B Close",
+    "screensaverWake": "PRESS ANY BUTTON TO RESUME"
   }
 }

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Delete, Eye, EyeOff, Keyboard, Trash2, X } from 'lucide-react';
 import { soundEngine } from '../audio/soundEngine';
+import { useI18n } from '../i18n/useI18n';
 
 export interface OnScreenKeyboardProps {
   open: boolean;
@@ -50,11 +51,11 @@ const ROW_3: KeyAction[] = [
 ];
 
 const ROW_4: KeyAction[] = [
-  { type: 'space', label: 'SPAZIO' },
-  { type: 'backspace', label: 'CANCELLA' },
-  { type: 'clear', label: 'SVUOTA' },
-  { type: 'cancel', label: 'ANNULLA' },
-  { type: 'confirm', label: 'CONFERMA (OK)' },
+  { type: 'space', label: 'osk.space' },
+  { type: 'backspace', label: 'osk.backspace' },
+  { type: 'clear', label: 'osk.clear' },
+  { type: 'cancel', label: 'osk.cancel' },
+  { type: 'confirm', label: 'osk.confirm' },
 ];
 
 const KEYBOARD_ROWS: KeyAction[][] = [ROW_0, ROW_1, ROW_2, ROW_3, ROW_4];
@@ -67,6 +68,7 @@ export const OnScreenKeyboard: React.FC<OnScreenKeyboardProps> = ({
   onConfirm,
   onCancel,
 }) => {
+  const { t } = useI18n();
   const [value, setValue] = useState(initialValue);
   const [shift, setShift] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -415,7 +417,7 @@ export const OnScreenKeyboard: React.FC<OnScreenKeyboardProps> = ({
                       letterSpacing: '0.08em',
                     }}
                   >
-                    MAIUSC
+                    {t('osk.caps')}
                   </span>
                 )}
                 <button
@@ -424,7 +426,7 @@ export const OnScreenKeyboard: React.FC<OnScreenKeyboardProps> = ({
                     soundEngine.playBack();
                     onCancel();
                   }}
-                  aria-label="Chiudi tastiera"
+                  aria-label={t('osk.closeAria')}
                   style={{
                     width: 26,
                     height: 26,
@@ -474,7 +476,7 @@ export const OnScreenKeyboard: React.FC<OnScreenKeyboardProps> = ({
                   alignItems: 'center',
                 }}
               >
-                <span>{displayedValue || (isPassword ? 'Inserisci password...' : 'Digita testo...')}</span>
+                <span>{displayedValue || (isPassword ? t('osk.passwordPlaceholder') : t('osk.textPlaceholder'))}</span>
                 <span
                   aria-hidden="true"
                   style={{
@@ -498,7 +500,7 @@ export const OnScreenKeyboard: React.FC<OnScreenKeyboardProps> = ({
                     soundEngine.playSpinnerTick(1.1);
                     setShowPassword((s) => !s);
                   }}
-                  title={showPassword ? 'Nascondi' : 'Mostra'}
+                  title={showPassword ? t('osk.hide') : t('osk.show')}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -516,7 +518,7 @@ export const OnScreenKeyboard: React.FC<OnScreenKeyboardProps> = ({
                   }}
                 >
                   {showPassword ? <EyeOff size={12} /> : <Eye size={12} />}
-                  <span>{showPassword ? 'NASCONDI' : 'MOSTRA'}</span>
+                  <span>{showPassword ? t('osk.hide') : t('osk.show')}</span>
                 </button>
               )}
             </div>
@@ -557,25 +559,27 @@ export const OnScreenKeyboard: React.FC<OnScreenKeyboardProps> = ({
                         label = (
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                             <Delete size={12} />
-                            <span>{keyItem.label}</span>
+                            <span>{t(keyItem.label)}</span>
                           </span>
                         );
                       } else if (keyItem.type === 'clear') {
                         label = (
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                             <Trash2 size={11} />
-                            <span>{keyItem.label}</span>
+                            <span>{t(keyItem.label)}</span>
                           </span>
                         );
                       } else if (keyItem.type === 'confirm') {
                         label = (
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                             <Check size={12} />
-                            <span>{keyItem.label}</span>
+                            <span>{t(keyItem.label)}</span>
                           </span>
                         );
-                      } else {
+                      } else if (keyItem.type === 'shift') {
                         label = keyItem.label;
+                      } else {
+                        label = t(keyItem.label);
                       }
 
                       const bg = focused
@@ -662,11 +666,11 @@ export const OnScreenKeyboard: React.FC<OnScreenKeyboardProps> = ({
                 flexShrink: 0,
               }}
             >
-              <span>JOYSTICK: Muovi</span>
+              <span>{t('osk.hintMove')}</span>
               <span>•</span>
-              <span>A: Inserisci</span>
+              <span>{t('osk.hintInsert')}</span>
               <span>•</span>
-              <span>B: Annulla</span>
+              <span>{t('osk.hintCancel')}</span>
             </div>
           </motion.div>
         </motion.div>

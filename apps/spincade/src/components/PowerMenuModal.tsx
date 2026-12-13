@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Disc3, LogOut, Moon, Power, RefreshCw, RotateCcw, X } from 'lucide-react';
 import { soundEngine } from '../audio/soundEngine';
 import { useArcadeInput } from '../hooks/useArcadeInput';
+import { useI18n } from '../i18n/useI18n';
 import { PowerAction, triggerPowerAction } from '../services/apiClient';
 import { Orientation } from '../types';
 import { GameEntry } from '../types';
@@ -31,6 +32,7 @@ export const PowerMenuModal: React.FC<PowerMenuModalProps> = ({
   onClose,
   onEnterStandby,
 }) => {
+  const { t } = useI18n();
   const isPi5 = clientPlatform === 'retrolab_pi5';
   const isPortrait = orientation === 'portrait';
 
@@ -39,27 +41,27 @@ export const PowerMenuModal: React.FC<PowerMenuModalProps> = ({
       return [
         {
           id: 'standby',
-          label: 'Standby / Screen Saver',
-          description: 'Sospende audio e schermo • Premi un tasto per riprendere',
+          label: t('power.standbyLabel'),
+          description: t('power.standbyDesc'),
           icon: Moon,
         },
         {
           id: 'restart_ui',
-          label: 'Riavvia SpinCade',
-          description: 'Ricarica l’interfaccia frontend mantenendo il sistema attivo',
+          label: t('power.restartUiLabel'),
+          description: t('power.restartUiDescPi5'),
           icon: RefreshCw,
         },
         {
           id: 'reboot',
-          label: 'Riavvia Sistema',
-          description: 'Riavvio completo e sicuro di RetroLab OS',
+          label: t('power.rebootLabel'),
+          description: t('power.rebootDesc'),
           icon: RotateCcw,
           requiresConfirm: true,
         },
         {
           id: 'shutdown',
-          label: 'Spegni Cabinato',
-          description: 'Arresto sicuro del Raspberry Pi 5 e del cabinato',
+          label: t('power.shutdownPi5Label'),
+          description: t('power.shutdownPi5Desc'),
           icon: Power,
           requiresConfirm: true,
         },
@@ -69,31 +71,31 @@ export const PowerMenuModal: React.FC<PowerMenuModalProps> = ({
     return [
       {
         id: 'standby',
-        label: 'Standby / Screen Saver',
-        description: 'Sospende audio e schermo • Premi un tasto per riprendere',
+        label: t('power.standbyLabel'),
+        description: t('power.standbyDesc'),
         icon: Moon,
       },
       {
         id: 'restart_ui',
-        label: 'Riavvia SpinCade',
-        description: 'Ricarica istantaneamente l’interfaccia SpinCade',
+        label: t('power.restartUiLabel'),
+        description: t('power.restartUiDescDesktop'),
         icon: RefreshCw,
       },
       {
         id: 'exit_app',
-        label: 'Esci da SpinCade',
-        description: 'Chiude SpinCade e torna al sistema operativo',
+        label: t('power.exitAppLabel'),
+        description: t('power.exitAppDesc'),
         icon: LogOut,
       },
       {
         id: 'shutdown',
-        label: 'Spegni PC',
-        description: 'Arresto sicuro del sistema',
+        label: t('power.shutdownPcLabel'),
+        description: t('power.shutdownPcDesc'),
         icon: Power,
         requiresConfirm: true,
       },
     ];
-  }, [isPi5]);
+  }, [isPi5, t]);
 
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [confirmingId, setConfirmingId] = useState<Exclude<PowerAction, 'wake'> | null>(null);
@@ -133,14 +135,14 @@ export const PowerMenuModal: React.FC<PowerMenuModalProps> = ({
       soundEngine.playSelect();
 
       if (opt.id === 'restart_ui') {
-        setStatusMessage('Riavvio SpinCade in corso...');
+        setStatusMessage(t('power.statusRestartingUi'));
         await triggerPowerAction('restart_ui', true);
         window.location.reload();
         return;
       }
 
       if (opt.id === 'exit_app') {
-        setStatusMessage('Chiusura SpinCade in corso...');
+        setStatusMessage(t('power.statusClosingApp'));
         const res = await triggerPowerAction('exit_app', true);
         if (!res.ok) {
           try {
@@ -148,36 +150,36 @@ export const PowerMenuModal: React.FC<PowerMenuModalProps> = ({
           } catch {
             // ignore browser restriction
           }
-          setStatusMessage(res.message ?? 'Chiudi manualmente la finestra del browser.');
+          setStatusMessage(res.message ?? t('power.statusCloseBrowserManual'));
           setBusy(false);
         }
         return;
       }
 
       if (opt.id === 'reboot') {
-        setStatusMessage('Riavvio del sistema in corso...');
+        setStatusMessage(t('power.statusRebooting'));
         soundEngine.fadeOutBgm(350);
         const res = await triggerPowerAction('reboot', true);
         if (!res.ok) {
           soundEngine.fadeInBgm(450);
-          setStatusMessage(res.message ?? 'Impossibile riavviare il sistema.');
+          setStatusMessage(res.message ?? t('power.statusRebootFailed'));
           setBusy(false);
         }
         return;
       }
 
       if (opt.id === 'shutdown') {
-        setStatusMessage(isPi5 ? 'Spegnimento cabinato in corso...' : 'Spegnimento PC in corso...');
+        setStatusMessage(isPi5 ? t('power.statusShuttingDownPi5') : t('power.statusShuttingDownPc'));
         soundEngine.fadeOutBgm(350);
         const res = await triggerPowerAction('shutdown', true);
         if (!res.ok) {
           soundEngine.fadeInBgm(450);
-          setStatusMessage(res.message ?? 'Impossibile spegnere il sistema.');
+          setStatusMessage(res.message ?? t('power.statusShutdownFailed'));
           setBusy(false);
         }
       }
     },
-    [busy, confirmingId, isPi5, onEnterStandby]
+    [busy, confirmingId, isPi5, onEnterStandby, t]
   );
 
   const moveFocus = useCallback(
@@ -291,7 +293,7 @@ export const PowerMenuModal: React.FC<PowerMenuModalProps> = ({
                       color: 'var(--text-primary)',
                     }}
                   >
-                    MENU ALIMENTAZIONE
+                    {t('power.title')}
                   </div>
                   <div
                     className="font-mono"
@@ -310,7 +312,7 @@ export const PowerMenuModal: React.FC<PowerMenuModalProps> = ({
                 type="button"
                 disabled={busy}
                 onClick={handleBack}
-                aria-label="Chiudi menu alimentazione"
+                aria-label={t('power.closeAria')}
                 style={{
                   width: 28,
                   height: 28,
@@ -451,7 +453,7 @@ export const PowerMenuModal: React.FC<PowerMenuModalProps> = ({
                             letterSpacing: '0.03em',
                           }}
                         >
-                          Confermi? [A] Sì • [B] Annulla
+                          {t('power.confirmPrompt')}
                         </span>
                         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                           <button
@@ -470,7 +472,7 @@ export const PowerMenuModal: React.FC<PowerMenuModalProps> = ({
                               cursor: 'pointer',
                             }}
                           >
-                            Sì
+                            {t('power.yes')}
                           </button>
                           <button
                             type="button"
@@ -488,7 +490,7 @@ export const PowerMenuModal: React.FC<PowerMenuModalProps> = ({
                               cursor: 'pointer',
                             }}
                           >
-                            Annulla
+                            {t('power.cancel')}
                           </button>
                         </div>
                       </div>
@@ -531,9 +533,9 @@ export const PowerMenuModal: React.FC<PowerMenuModalProps> = ({
             >
               <span>JOYSTICK ▲▼</span>
               <span>•</span>
-              <span>A Conferma</span>
+              <span>{t('power.hintConfirm')}</span>
               <span>•</span>
-              <span>B Chiudi</span>
+              <span>{t('power.hintClose')}</span>
             </div>
           </motion.div>
         </motion.div>
@@ -562,6 +564,7 @@ export const StandbyOverlay: React.FC<StandbyOverlayProps> = ({
   muted = false,
   onWake,
 }) => {
+  const { t } = useI18n();
   const isPi5 = clientPlatform === 'retrolab_pi5';
   const [currentIdx, setCurrentIdx] = useState<number>(0);
   const [wheelFailed, setWheelFailed] = useState<boolean>(false);
@@ -918,7 +921,7 @@ export const StandbyOverlay: React.FC<StandbyOverlayProps> = ({
                   color: 'var(--text-secondary)',
                 }}
               >
-                PREMI UN PULSANTE PER RIPRENDERE
+                {t('power.screensaverWake')}
               </span>
             </div>
           </div>

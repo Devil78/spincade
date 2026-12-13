@@ -199,7 +199,7 @@ export const GameListView: React.FC<GameListViewProps> = ({
             }}
           >
             {hasSearchFilter
-              ? `Nessun gioco trovato per "${searchQuery.trim()}" su ${totalCount} titoli.`
+              ? t('game.searchEmpty', { query: searchQuery.trim(), total: totalCount })
               : (system.emptyHint ?? system.tagline)}
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center', marginTop: 6 }}>
@@ -224,7 +224,7 @@ export const GameListView: React.FC<GameListViewProps> = ({
                 }}
               >
                 <Search size={12} />
-                Modifica Ricerca <span className="hint-key">HOTKEY</span>
+                {t('game.editSearch')} <span className="hint-key">HOTKEY</span>
               </button>
             )}
             {hasSearchFilter && onClearSearch ? (
@@ -248,7 +248,7 @@ export const GameListView: React.FC<GameListViewProps> = ({
                 }}
               >
                 <X size={13} />
-                Pulisci Ricerca <span className="hint-key">B</span>
+                {t('game.clearSearch')} <span className="hint-key">B</span>
               </button>
             ) : (
               onBack && (
@@ -1185,8 +1185,8 @@ export const GameListView: React.FC<GameListViewProps> = ({
                   }}
                 >
                   {hasSearchFilter
-                    ? `"${searchQuery.trim()}" • ${games.length} trovati`
-                    : `Cerca (${totalCount} giochi)`}
+                    ? t('game.searchFound', { query: searchQuery.trim(), count: games.length })
+                    : t('game.searchPlaceholder', { count: totalCount })}
                 </span>
               </div>
 
@@ -1197,7 +1197,7 @@ export const GameListView: React.FC<GameListViewProps> = ({
                     e.stopPropagation();
                     onClearSearch();
                   }}
-                  title="Pulisci ricerca (B)"
+                  title={t('game.clearSearchHint')}
                   className="font-mono"
                   style={{
                     display: 'inline-flex',

@@ -32,7 +32,8 @@
     "settings": "Menu",
     "bgmToggle": "Musica",
     "cycleCore": "Core",
-    "favorite": "Preferito"
+    "favorite": "Preferito",
+    "search": "Cerca"
   },
   "game": {
     "launch": "AVVIA GIOCO",
@@ -44,7 +45,14 @@
     "favoriteAdd": "Preferito",
     "favoriteSaved": "Nei Preferiti",
     "favoriteHint": "Premi V o clicca per aggiungere/rimuovere dai Preferiti",
-    "emptyBack": "Torna ai Sistemi"
+    "emptyBack": "Torna ai Sistemi",
+    "searchTitle": "Cerca in {name}",
+    "searchPlaceholder": "Cerca ({count} giochi)",
+    "searchFound": "\"{query}\" • {count} trovati",
+    "searchEmpty": "Nessun gioco trovato per \"{query}\" su {total} titoli.",
+    "editSearch": "Modifica Ricerca",
+    "clearSearch": "Pulisci Ricerca",
+    "clearSearchHint": "Pulisci ricerca (B)"
   },
   "collections": {
     "favoritesName": "★ Preferiti",
@@ -69,7 +77,12 @@
     "moveShip": "FRECCE = MUOVI NAVICELLA",
     "smartStayKeep": "SMART STAY: RESTA 90° ALL'USCITA",
     "backToSpincade": "TORNA A SPINCADE",
-    "shaderLabel": "SHADER"
+    "shaderLabel": "SHADER",
+    "localRom": "ROM LOCALE",
+    "launching": "AVVIO IN CORSO...",
+    "running": "IN ESECUZIONE",
+    "launchFailedTitle": "AVVIO RETROARCH NON RIUSCITO",
+    "launchFailedDefault": "Impossibile avviare RetroArch."
   },
   "rotation": {
     "autoTateSeq": "SEQUENZA AUTO-TATE",
@@ -155,7 +168,8 @@
       "spinnerSensDesc": "Regola la velocità di scorrimento clickwheel tra le liste ROM (10% – 100%)",
       "liveTesterTitle": "Live Input Tester",
       "liveTesterIdle": "Premi qualsiasi tasto, joystick o bottone del gamepad per testare...",
-      "liveTesterLast": "ULTIMO INPUT RILEVATO"
+      "liveTesterLast": "ULTIMO INPUT RILEVATO",
+      "wizardListening": "● IN ASCOLTO (TASTIERA + GAMEPAD)..."
     },
     "general": {
       "language": "Lingua Interfaccia",
@@ -165,7 +179,12 @@
       "bootAnim": "Animazione Avvio (Boot Sequence)",
       "bootAnimDesc": "Mostra la sequenza cinematica iniziale all'accensione",
       "customCollections": "Collezioni Custom nel Carosello",
-      "customCollectionsDesc": "Mostra Preferiti, Giochi Pronti, Verticali TATE e Ultimi Giocati (stile ES-DE)"
+      "customCollectionsDesc": "Mostra Preferiti, Giochi Pronti, Verticali TATE e Ultimi Giocati (stile ES-DE)",
+      "showEmptySystems": "Mostra Sistemi Vuoti (0 ROM)",
+      "showEmptySystemsDesc": "Se disattivo, nasconde dal carosello le console senza ROM rilevate su disco.",
+      "powerExit": "Alimentazione / Esci",
+      "powerExitDesc": "Standby, riavvio o spegnimento sicuro ({platform}).",
+      "openAction": "Apri"
     },
     "themes": {
       "installedTitle": "8 Temi di Serie (Cambio Istantaneo)",
@@ -208,7 +227,41 @@
       "missingCount": "Mancanti",
       "corrupted": "Corrotte",
       "totalSize": "Spazio Totale",
-      "offlineNote": "Backend offline — Diagnostica simulata locale"
+      "offlineNote": "Backend offline — Diagnostica simulata locale",
+      "busyBanner": "OPERAZIONE IN CORSO — ATTENDI IL COMPLETAMENTO",
+      "fullScanTitle": "Scansione Completa (ROM + BIOS + Copertine)",
+      "fullScanDesc": "1. Scansiona C:\\Emulation\\roms & data/roms • 2. Verifica BIOS • 3. Scarica copertine & gamelist.xml",
+      "fullScanRunning": "SCANSIONE IN CORSO...",
+      "fullScanAction": "SCANSIONA TUTTO",
+      "selectSystemHint": "Usa ◄ ► o il menu per scegliere un singolo sistema oppure tutti.",
+      "selectSystemAria": "Sistema da scansionare",
+      "allSystems": "Tutti i Sistemi (Incrementale)",
+      "scraperTitle": "COPERTINE PNG • LIBRETRO THUMBNAILS",
+      "scraperDesc": "Scarica le copertine reali ad alta risoluzione per tutte le ROM e aggiorna SpinCade live.",
+      "scraperRunning": "Scraping {percent}%...",
+      "scraperAction": "Avvia Scraping Copertine (Libretro)",
+      "scraperConnecting": "Connessione a Libretro Thumbnails...",
+      "scraperBackendOffline": "Backend RetroLab OS (127.0.0.1:8080) non raggiungibile.",
+      "scraperCompleted": "Scraping completato — copertine aggiornate!",
+      "scraperScanning": "Scansione catalogo in corso...",
+      "scraperUpdated": "✓ Aggiornato: {system}",
+      "preferredArtworkTitle": "Immagine Preferita (Boxart / Screenshot)",
+      "preferredArtworkDesc": "Scegli se mostrare la copertina o lo screenshot di gioco nella lista e nell'anteprima.",
+      "artworkBoxart": "Boxart (Copertina)",
+      "artworkSnap": "Screenshot (Schermata)",
+      "videoPreviewTitle": "Video Preview Automatici",
+      "videoPreviewDesc": "Riproduce l'anteprima MP4 dopo 0.7s e abbassa automaticamente la musica BGM al 5%.",
+      "wheelLogoTitle": "Logo Gioco (Wheel) in Anteprima",
+      "wheelLogoDesc": "Mostra il logo trasparente del gioco (se presente) in alto al centro sopra l'anteprima.",
+      "boxartOverlayTitle": "Box Art in Basso a Sinistra",
+      "boxartOverlayDesc": "Mostra la copertina/scatola del gioco (se presente) in basso a sinistra sul video/screenshot.",
+      "credSavedToast": "Credenziali salvate",
+      "credUserLabel": "ScreenScraper.fr — Nome Utente",
+      "credPassLabel": "ScreenScraper.fr — Password",
+      "credTgdbLabel": "TheGamesDB — API Key (opzionale)",
+      "credEnterPrompt": "Premi Invio / A per inserire",
+      "credConfigured": "CONFIGURATO",
+      "credNotSet": "NON IMPOSTATO"
     },
     "updates": {
       "installedVersion": "Versione Installata",
@@ -232,5 +285,54 @@
     "badgeThemes": "8 TEMI",
     "badgeBios": "BIOS & CORE",
     "badgeVersion": "v0.3.5"
+  },
+  "osk": {
+    "space": "SPAZIO",
+    "backspace": "CANCELLA",
+    "clear": "SVUOTA",
+    "cancel": "ANNULLA",
+    "confirm": "CONFERMA (OK)",
+    "caps": "MAIUSC",
+    "closeAria": "Chiudi tastiera",
+    "passwordPlaceholder": "Inserisci password...",
+    "textPlaceholder": "Digita testo...",
+    "show": "MOSTRA",
+    "hide": "NASCONDI",
+    "hintMove": "JOYSTICK: Muovi",
+    "hintInsert": "A: Inserisci",
+    "hintCancel": "B: Annulla"
+  },
+  "power": {
+    "title": "MENU ALIMENTAZIONE",
+    "closeAria": "Chiudi menu alimentazione",
+    "tooltip": "Menu Alimentazione (Tieni P o START 3s)",
+    "holdPill": "TIENI PREMUTO • MENU ALIMENTAZIONE",
+    "standbyLabel": "Standby / Screen Saver",
+    "standbyDesc": "Sospende audio e schermo • Premi un tasto per riprendere",
+    "restartUiLabel": "Riavvia SpinCade",
+    "restartUiDescPi5": "Ricarica l'interfaccia frontend mantenendo il sistema attivo",
+    "restartUiDescDesktop": "Ricarica istantaneamente l'interfaccia SpinCade",
+    "rebootLabel": "Riavvia Sistema",
+    "rebootDesc": "Riavvio completo e sicuro di RetroLab OS",
+    "shutdownPi5Label": "Spegni Cabinato",
+    "shutdownPi5Desc": "Arresto sicuro del Raspberry Pi 5 e del cabinato",
+    "exitAppLabel": "Esci da SpinCade",
+    "exitAppDesc": "Chiude SpinCade e torna al sistema operativo",
+    "shutdownPcLabel": "Spegni PC",
+    "shutdownPcDesc": "Arresto sicuro del sistema",
+    "confirmPrompt": "Confermi? [A] Sì • [B] Annulla",
+    "yes": "Sì",
+    "cancel": "Annulla",
+    "statusRestartingUi": "Riavvio SpinCade in corso...",
+    "statusClosingApp": "Chiusura SpinCade in corso...",
+    "statusCloseBrowserManual": "Chiudi manualmente la finestra del browser.",
+    "statusRebooting": "Riavvio del sistema in corso...",
+    "statusRebootFailed": "Impossibile riavviare il sistema.",
+    "statusShuttingDownPi5": "Spegnimento cabinato in corso...",
+    "statusShuttingDownPc": "Spegnimento PC in corso...",
+    "statusShutdownFailed": "Impossibile spegnere il sistema.",
+    "hintConfirm": "A Conferma",
+    "hintClose": "B Chiudi",
+    "screensaverWake": "PREMI UN PULSANTE PER RIPRENDERE"
   }
 }

@@ -40,7 +40,7 @@ export const BottomControlHints: React.FC<BottomControlHintsProps> = ({
             {!isPortrait && (
               <span className="hint-chip">
                 <span className="hint-key">START</span>
-                <span>Menu</span>
+                <span>{t('hints.settings')}</span>
               </span>
             )}
           </>
@@ -58,7 +58,7 @@ export const BottomControlHints: React.FC<BottomControlHintsProps> = ({
             </span>
             <span className="hint-chip">
               <span className="hint-key">SELECT</span>
-              <span>Cerca</span>
+              <span>{t('hints.search')}</span>
             </span>
             <span className="hint-chip">
               <span className="hint-key">A</span>
