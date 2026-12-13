@@ -492,7 +492,7 @@ export const App: React.FC = () => {
         setLaunchState(null);
       }
     },
-    [gameCoreOverrides, recordRecentGame, triggerCrtFlash]
+    [gameCoreOverrides, recordRecentGame, triggerCrtFlash, settings.videoShader, t]
   );
 
   /** Perform physical rotation with synchronized RotationInterstitial */
