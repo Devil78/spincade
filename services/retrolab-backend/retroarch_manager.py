@@ -839,8 +839,12 @@ class RetroArchManager:
             return None
 
     def minimize_spincade_window(self) -> None:
-        """Riduce a icona la finestra browser di SpinCade quando parte RetroArch."""
+        """Evita ShowWindow(SW_MINIMIZE) cross-thread su pywebview/WebView2 (causa freeze/black screen al rientro)."""
         if os.name != "nt":
+            return
+        # Su SpinCade.exe (pywebview WinForms + Edge WebView2), minimizzare da un thread
+        # di background manda in freeze il surface D3D di WebView2. RetroArch si apre già in primo piano.
+        if getattr(sys, "frozen", False):
             return
         try:
             import ctypes
@@ -852,7 +856,7 @@ class RetroArchManager:
             pass
 
     def restore_spincade_window(self) -> None:
-        """Ripristina e porta in primo piano la finestra SpinCade alla chiusura di RetroArch."""
+        """Riporta in primo piano la finestra SpinCade alla chiusura di RetroArch senza freeze WebView2."""
         if os.name != "nt":
             return
         try:
@@ -860,7 +864,8 @@ class RetroArchManager:
             user32 = ctypes.windll.user32
             hwnd = getattr(self, "_spincade_hwnd", None) or self._find_spincade_hwnd()
             if hwnd:
-                user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+                if not getattr(sys, "frozen", False):
+                    user32.ShowWindow(hwnd, 9)  # SW_RESTORE
                 user32.SetForegroundWindow(hwnd)
         except Exception:
             pass
