@@ -758,21 +758,45 @@ class RetroArchManager:
 
         ra_log_file = self.data_dir / "retroarch_last.log"
         spincade_log_file = self.data_dir / "spincade.log"
+        effective_shader = (shader_preset or self._settings.get("shader_preset") or "none").strip()
+        integer_scaling = bool(self._settings.get("integer_scaling", False))
+
+        # Costruisce un override config per applicare davvero Integer Scaling & Shader Preset in RetroArch
+        override_cfg = self.data_dir / "retroarch_override.cfg"
+        shader_file = self._resolve_shader_file(ra_bin.parent, effective_shader)
+        shader_enabled = bool(effective_shader != "none" and shader_file is not None)
+        try:
+            lines = [
+                f'video_scale_integer = "{"true" if integer_scaling else "false"}"',
+                f'video_shader_enable = "{"true" if shader_enabled else "false"}"',
+            ]
+            if shader_enabled and shader_file is not None:
+                lines.append(f'video_shader = "{shader_file}"')
+            override_cfg.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        except Exception:
+            pass
+
         cmd = [
             str(ra_bin),
             "-f",
             "--verbose",
             "--log-file",
             str(ra_log_file),
-            "-L",
-            str(core_path),
-            str(rom_file.resolve()),
+            "--appendconfig",
+            str(override_cfg),
         ]
+        if shader_enabled and shader_file is not None:
+            cmd.extend(["--set-shader", str(shader_file)])
+        cmd.extend(["-L", str(core_path), str(rom_file.resolve())])
         try:
             from datetime import datetime
             try:
                 with spincade_log_file.open("a", encoding="utf-8") as lf:
-                    lf.write(f"[{datetime.now().isoformat(timespec='seconds')}] LAUNCH system={system} core={core_path.name} rom={rom_file.name}\n")
+                    lf.write(
+                        f"[{datetime.now().isoformat(timespec='seconds')}] LAUNCH system={system} "
+                        f"core={core_path.name} rom={rom_file.name} shader={effective_shader} "
+                        f"shader_file={shader_file.name if shader_file else 'none'} int_scale={integer_scaling}\n"
+                    )
             except Exception:
                 pass
             popen_kwargs: Dict[str, Any] = {
@@ -828,6 +852,85 @@ class RetroArchManager:
             "shader_preset": shader_preset or self._settings.get("shader_preset", "none"),
             "command": cmd,
         }
+
+    def _resolve_shader_file(self, ra_dir: Path, shader_id: str) -> Optional[Path]:
+        """Risolve il preset .slangp/.glslp reale in base al video_driver di RetroArch."""
+        if not shader_id or shader_id == "none":
+            return None
+        shaders_root = ra_dir / "shaders"
+        if not shaders_root.is_dir():
+            return None
+
+        # Rileva video_driver da retroarch.cfg (gl -> glslp, glcore/vulkan/d3d11/d3d12 -> slangp)
+        use_slang = True
+        cfg_path = ra_dir / "retroarch.cfg"
+        try:
+            if cfg_path.is_file():
+                for line in cfg_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+                    if line.strip().startswith("video_driver"):
+                        drv = line.split("=", 1)[1].strip().strip('"').lower()
+                        if drv in ("gl", "gl1"):
+                            use_slang = False
+                        break
+        except Exception:
+            pass
+
+        slang_candidates: Dict[str, List[str]] = {
+            "scanlines": [
+                "shaders_slang/scanlines/scanline.slangp",
+                "shaders_slang/crt/GritsScanlines.slangp",
+                "shaders_slang/crt/crt-easymode.slangp",
+            ],
+            "zfast-crt": [
+                "shaders_slang/crt/zfast_crt_standard.slangp",
+                "shaders_slang/crt/zfast_crt.slangp",
+                "shaders_slang/crt/zfast_crt_geo.slangp",
+                "shaders_slang/crt/zfast_crt_nogeo.slangp",
+            ],
+            "crt-geom": [
+                "shaders_slang/crt/crt-geom.slangp",
+                "shaders_slang/crt/crt-geom-mini.slangp",
+                "shaders_slang/crt/fake-CRT-Geom.slangp",
+            ],
+            "lcd-grid": [
+                "shaders_slang/handheld/lcd-grid-v2.slangp",
+                "shaders_slang/handheld/lcd3x.slangp",
+                "shaders_slang/handheld/lcd1x.slangp",
+            ],
+        }
+        glsl_candidates: Dict[str, List[str]] = {
+            "scanlines": [
+                "shaders_glsl/scanlines/scanline.glslp",
+                "shaders_glsl/crt/GritsScanlines.glslp",
+                "shaders_glsl/crt/crt-easymode.glslp",
+            ],
+            "zfast-crt": [
+                "shaders_glsl/crt/zfast_crt_geo.glslp",
+                "shaders_glsl/crt/zfast_crt_nogeo.glslp",
+                "shaders_glsl/crt/zfast_crt.glslp",
+            ],
+            "crt-geom": [
+                "shaders_glsl/crt/crt-geom.glslp",
+                "shaders_glsl/crt/crt-geom-mini.glslp",
+                "shaders_glsl/crt/fake-CRT-Geom.glslp",
+            ],
+            "lcd-grid": [
+                "shaders_glsl/handheld/lcd-grid-v2.glslp",
+                "shaders_glsl/handheld/lcd3x.glslp",
+                "shaders_glsl/handheld/lcd1x.glslp",
+            ],
+        }
+
+        ordered = (
+            (slang_candidates.get(shader_id, []) + glsl_candidates.get(shader_id, []))
+            if use_slang
+            else (glsl_candidates.get(shader_id, []) + slang_candidates.get(shader_id, []))
+        )
+        for rel in ordered:
+            p = shaders_root / rel
+            if p.is_file():
+                return p
+        return None
 
     def get_active_process(self) -> Optional[subprocess.Popen]:
         return getattr(self, "_active_proc", None)
