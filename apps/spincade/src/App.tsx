@@ -471,7 +471,7 @@ export const App: React.FC = () => {
       if (game.playable) {
         const selectedCore = gameCoreOverrides[game.id] ?? game.core;
         setLaunchState({ status: 'launching', core: selectedCore });
-        void launchGameInRetroArch(game.id, selectedCore).then((res) => {
+        void launchGameInRetroArch(game.id, selectedCore, settings.videoShader).then((res) => {
           if (res.launched) {
             setLaunchState({
               status: 'launched',

@@ -855,6 +855,11 @@ class RetroArchManager:
 
     def _resolve_shader_file(self, ra_dir: Path, shader_id: str) -> Optional[Path]:
         """Risolve il preset .slangp/.glslp reale in base al video_driver di RetroArch."""
+        aliases = {
+            "crt-light": "scanlines",
+            "crt-phosphor": "zfast-crt",
+        }
+        shader_id = aliases.get((shader_id or "").strip().lower(), (shader_id or "").strip().lower())
         if not shader_id or shader_id == "none":
             return None
         shaders_root = ra_dir / "shaders"
@@ -877,25 +882,26 @@ class RetroArchManager:
 
         slang_candidates: Dict[str, List[str]] = {
             "scanlines": [
-                "shaders_slang/scanlines/scanline.slangp",
-                "shaders_slang/crt/GritsScanlines.slangp",
+                "shaders_slang/scanlines/res-independent-scanlines.slangp",
+                "shaders_slang/scanlines/scanline-fract.slangp",
+                "shaders_slang/scanlines/integer-scaling-scanlines.slangp",
                 "shaders_slang/crt/crt-easymode.slangp",
             ],
             "zfast-crt": [
-                "shaders_slang/crt/zfast_crt_standard.slangp",
-                "shaders_slang/crt/zfast_crt.slangp",
-                "shaders_slang/crt/zfast_crt_geo.slangp",
-                "shaders_slang/crt/zfast_crt_nogeo.slangp",
+                "shaders_slang/crt/zfast-crt-geo.slangp",
+                "shaders_slang/crt/zfast-crt-curvature.slangp",
+                "shaders_slang/crt/zfast-crt-composite.slangp",
+                "shaders_slang/crt/crt-easymode.slangp",
             ],
             "crt-geom": [
                 "shaders_slang/crt/crt-geom.slangp",
                 "shaders_slang/crt/crt-geom-mini.slangp",
-                "shaders_slang/crt/fake-CRT-Geom.slangp",
+                "shaders_slang/crt/fake-crt-geom-potato.slangp",
             ],
             "lcd-grid": [
                 "shaders_slang/handheld/lcd-grid-v2.slangp",
-                "shaders_slang/handheld/lcd3x.slangp",
-                "shaders_slang/handheld/lcd1x.slangp",
+                "shaders_slang/handheld/lcd-grid.slangp",
+                "shaders_slang/handheld/lcd-shader.slangp",
             ],
         }
         glsl_candidates: Dict[str, List[str]] = {

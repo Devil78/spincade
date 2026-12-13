@@ -722,17 +722,21 @@ export async function triggerRomScan(system?: string, force = false): Promise<Ga
 
 export async function launchGameInRetroArch(
   gameId: string,
-  core?: string
+  core?: string,
+  shaderPreset?: string
 ): Promise<LaunchGameResult> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 6000);
   try {
+    const reqBody: Record<string, string> = {};
+    if (core) reqBody.core = core;
+    if (shaderPreset) reqBody.shader = shaderPreset;
     const res = await fetch(
       `${API_BASE}/api/v1/games/${encodeURIComponent(gameId)}/launch`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(core ? { core } : {}),
+        body: JSON.stringify(reqBody),
         signal: controller.signal,
       }
     );
