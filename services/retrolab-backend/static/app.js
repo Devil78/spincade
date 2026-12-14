@@ -955,3 +955,31 @@
   refreshTelemetry();
   setInterval(refreshTelemetry, 3000);
 })();
+
+
+// v0.5.0: Selective per-platform ROM scan from Web Companion
+(() => {
+  const btn = document.getElementById('btn-scan-selected');
+  const sel = document.getElementById('scan-system-select');
+  const out = document.getElementById('diag-output');
+  const badge = document.getElementById('diag-status-badge');
+  if (!btn || !sel) return;
+  btn.addEventListener('click', async () => {
+    const sys = sel.value || '';
+    const qs = sys ? `?system=${encodeURIComponent(sys)}&force=true` : '?force=true';
+    btn.disabled = true;
+    if (badge) { badge.textContent = 'SCANSIONE...'; badge.className = 'badge warn'; }
+    if (out) out.innerHTML = `<p class="muted">Scansione in corso (${sys || 'tutti i sistemi'})...</p>`;
+    try {
+      const res = await fetch(`/api/v1/roms/scan${qs}`, { method: 'POST' });
+      const data = await res.json();
+      if (badge) { badge.textContent = 'OK'; badge.className = 'badge ok'; }
+      if (out) out.innerHTML = `<p><strong>Scansione completata!</strong> Giochi totali: <strong>${data.total_games ?? 0}</strong> (sistemi scansionati: ${data.scanned_systems ?? 1}).</p>`;
+    } catch (err) {
+      if (badge) { badge.textContent = 'ERRORE'; badge.className = 'badge err'; }
+      if (out) out.innerHTML = `<p class="muted">Errore durante la scansione: ${String(err)}</p>`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();

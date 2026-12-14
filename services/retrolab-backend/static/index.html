@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RetroLab OS — Web Companion</title>
+  <title>RetroLab OS — Web Companion v0.5.0</title>
+  <link rel="icon" type="image/png" href="/static/spincade-icon.png" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -135,7 +136,7 @@
                 <h2>Selettore Tema SpinCade (8 Temi)</h2>
                 <p class="muted">Cambia in tempo reale l'estetica del frontend SpinCade sul cabinato.</p>
               </div>
-              <span class="badge horiz">v0.2.0</span>
+              <span class="badge horiz">v0.5.0</span>
             </div>
 
             <div id="theme-grid" class="theme-grid theme-grid-2col">
@@ -170,15 +171,15 @@
               <button class="theme-option" data-theme="green-speed">
                 <div class="theme-swatch swatch-green"></div>
                 <div class="theme-meta">
-                  <strong>Green Speed</strong>
-                  <span>16-Bit Emerald Blur</span>
+                  <strong>SONIC</strong>
+                  <span>16-Bit Emerald Speed • MIDI</span>
                 </div>
               </button>
               <button class="theme-option" data-theme="heavy-slugger">
                 <div class="theme-swatch swatch-slugger"></div>
                 <div class="theme-meta">
-                  <strong>Heavy Slugger</strong>
-                  <span>Neo Geo Metal Gold</span>
+                  <strong>World Warrior '91</strong>
+                  <span>Sunset Dojo • Fighter '91</span>
                 </div>
               </button>
               <button class="theme-option" data-theme="maze-1980">
@@ -188,11 +189,11 @@
                   <span>Labirinto Blu Neon</span>
                 </div>
               </button>
-              <button class="theme-option" data-theme="bubble-arcade">
+              <button class="theme-option" data-theme="doom">
                 <div class="theme-swatch swatch-bubble"></div>
                 <div class="theme-meta">
-                  <strong>Bubble Arcade</strong>
-                  <span>Pastel Pop Sala Giochi</span>
+                  <strong>DooM</strong>
+                  <span>Phobos Hangar • 23 MIDI</span>
                 </div>
               </button>
             </div>
@@ -261,6 +262,31 @@
               <button id="btn-check-bios" class="btn btn-primary btn-sm">🔍 Verifica BIOS</button>
               <button id="btn-check-romset" class="btn btn-outline btn-sm">📦 Verifica ROMset</button>
             </div>
+            <div class="diag-actions" style="margin-top:8px;">
+              <select id="scan-system-select" class="input" style="flex:1;min-width:140px;">
+                <option value="">Tutti i sistemi</option>
+                <option value="arcade">Arcade (MAME / FBNeo)</option>
+                <option value="nes">Nintendo NES</option>
+                <option value="snes">Super Nintendo</option>
+                <option value="n64">Nintendo 64</option>
+                <option value="gb">Game Boy</option>
+                <option value="gbc">Game Boy Color</option>
+                <option value="gba">Game Boy Advance</option>
+                <option value="megadrive">SEGA Mega Drive</option>
+                <option value="mastersystem">SEGA Master System</option>
+                <option value="gamegear">SEGA Game Gear</option>
+                <option value="sega32x">SEGA 32X</option>
+                <option value="saturn">SEGA Saturn</option>
+                <option value="dreamcast">SEGA Dreamcast</option>
+                <option value="pcengine">PC Engine</option>
+                <option value="ps1">PlayStation 1</option>
+                <option value="psp">PlayStation Portable</option>
+                <option value="msx">MSX / MSX2</option>
+                <option value="c64">Commodore 64</option>
+                <option value="amiga">Commodore Amiga</option>
+              </select>
+              <button id="btn-scan-selected" class="btn btn-primary btn-sm">🔄 Scansiona ROM</button>
+            </div>
 
             <div id="diag-output" class="diag-output">
               <p class="muted">Premi un pulsante per avviare la verifica BIOS (MD5) o la scansione del ROMset.</p>
@@ -272,9 +298,9 @@
             <div class="card-header">
               <div>
                 <h2>Aggiornamenti RetroLab OS</h2>
-                <p class="muted">Versione installata: <strong class="accent">v0.2.0</strong></p>
+                <p class="muted">Versione installata: <strong class="accent">v0.5.0</strong></p>
               </div>
-              <span id="update-status-badge" class="badge ok">v0.2.0</span>
+              <span id="update-status-badge" class="badge ok">v0.5.0</span>
             </div>
 
             <div class="diag-actions">
@@ -551,7 +577,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>RetroLabOS v0.2.0 • SpinCade — by Davide A. Cusano — RetroLab © 2026</span>
+      <span>RetroLabOS v0.5.0 • SpinCade — by Davide A. Cusano — RetroLab © 2026</span>
     </footer>
   </div>
 
