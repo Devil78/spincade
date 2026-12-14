@@ -3,16 +3,16 @@
 > **RetroLabOS & SpinCade by Davide A. Cusano — RetroLab © 2026**  
 > Embedded Linux Arcade Appliance OS & Motorized TATE Frontend for **Raspberry Pi 5 + NVMe** — with a full **Windows Cabinet Simulator**.
 
-[![Version](https://img.shields.io/badge/version-v0.4.3-00f5ff?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/version-v0.5.0-00f5ff?style=for-the-badge)](#)
 [![Raspberry Pi 5](https://img.shields.io/badge/Raspberry%20Pi%205-64--bit%20NVMe-ff00aa?style=for-the-badge)](#)
 [![Windows Sim](https://img.shields.io/badge/Windows-Dev%20%26%20Simulator-a855f7?style=for-the-badge)](#)
 [![Docs](https://img.shields.io/badge/Docs-IT%20%7C%20EN-00f5a0?style=for-the-badge)](#documentation--documentazione)
 
 ---
 
-## Platform Support & Roadmap (v0.4.3)
+## Platform Support & Roadmap (v0.5.0)
 
-> **What's New in v0.4.3:** 8 bespoke **60 FPS HTML5 `<canvas>` animated theme backgrounds** (`ThemeBackgroundCanvas.tsx`) including **`DooM`** (Phobos E1M1 corridor + procedural pixel Hellfire), **`SONIC`** (3D spinning golden rings + emerald checkerboard hills) & **`World Warrior '91`** (Sunset Dojo + VS diagonal beams); **SpessaSynth AudioWorklet MIDI + `TimGM6mb.sf2`** SoundFont engine with automatic multi-track playlists (**DooM 23 MIDI**, **SONIC 7 MIDI**) and loudness-matched soft limiter; **EmulationStation-style preview layout** (dedicated top-center `Wheel` logo, straddling bottom-left `Box Art` with anti-duplicate Screenshot logic, configurable toggles, and `SPINCADE × Platform — NO MEDIA` vector card); **`🏆 Top Rated (5★)`** multilingual collection; **Smart Incremental Scan (`~0.32s` on 5,690+ ROMs)** with auto-refresh on `F5` and **per-system selective scan** in Settings.
+> **What's New in v0.5.0:** 8 bespoke **60 FPS HTML5 `<canvas>` animated theme backgrounds** (`ThemeBackgroundCanvas.tsx`) including **`DooM`** (Phobos E1M1 corridor + procedural pixel Hellfire), **`SONIC`** (3D spinning golden rings + emerald checkerboard hills) & **`World Warrior '91`** (Sunset Dojo + VS diagonal beams); **SpessaSynth AudioWorklet MIDI + `TimGM6mb.sf2`** SoundFont engine with automatic multi-track playlists (**DooM 23 MIDI**, **SONIC 7 MIDI**) and loudness-matched soft limiter; **EmulationStation-style preview layout** (dedicated top-center `Wheel` logo, straddling bottom-left `Box Art` with anti-duplicate Screenshot logic, configurable toggles, and `SPINCADE × Platform — NO MEDIA` vector card); **`🏆 Top Rated (5★)`** multilingual collection; **Smart Incremental Scan (`~0.32s` on 5,690+ ROMs)** with auto-refresh on `F5` and **per-system selective scan** in Settings.
 
 > **What's New in v0.4.0 (Hardware):** 100% 3D-printed modern curved **SEGA Astro City-style tabletop arcade cabinet** (12 watertight STLs for Bambu Lab H2D & P1S Combo AMS, heat-set brass inserts M2.5/M3/M4, **Industrias Lorenzo PSL-L** controls, flush removable rear service hatch) + complete 12-page vector PDF Technical Manual ([RetroLab-SpinCade-Manuale-Tecnico-v0.4.0.pdf](./hardware/RetroLab-SpinCade-Manuale-Tecnico-v0.4.0.pdf)).
 

@@ -1,10 +1,10 @@
-# RetroLab OS & SpinCade v0.4.3 — Complete Guide
+# RetroLab OS & SpinCade v0.5.0 — Complete Guide
 
-> **RetroLab OS & SpinCade v0.4.3**  
+> **RetroLab OS & SpinCade v0.5.0**  
 > **by Davide A. Cusano — RetroLab © 2026**  
 > Embedded Linux Arcade Appliance OS & Motorized Frontend for **Raspberry Pi 5 + NVMe**, featuring a built-in cross-platform Windows Cabinet Simulator.
 
-[![Version](https://img.shields.io/badge/version-v0.4.3-00f5ff?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/version-v0.5.0-00f5ff?style=flat-square)](#)
 [![Platform](https://img.shields.io/badge/platform-Raspberry%20Pi%205%20%7C%20Windows%20Dev-ff00aa?style=flat-square)](#)
 [![Copyright](https://img.shields.io/badge/copyright-RetroLab%20%C2%A9%202026-a855f7?style=flat-square)](#)
 
@@ -28,7 +28,7 @@
 
 **RetroLab OS** turns a **Raspberry Pi 5** equipped with a **Pimoroni NVMe Base** into a dedicated, zero-bloat arcade console with **sub-10-second cold boot** and motorized automatic display rotation between **0° (Landscape)** and **90° (Portrait TATE)**.
 
-**SpinCade v0.4.3** is the native frontend of RetroLab OS (also available as a standalone Desktop/Android app):
+**SpinCade v0.5.0** is the native frontend of RetroLab OS (also available as a standalone Desktop/Android app):
 - Dual-orientation fluid UI (`800×480` Landscape, `480×800` Portrait TATE, and full-viewport desktop up to 4K).
 - **8 built-in themes with 60 FPS animated `<canvas>` scenes** (`cyber-neon`, `classic-crt`, `taito-white`, `kingdom-8bit`, `green-speed` **SONIC**, `heavy-slugger` **World Warrior '91**, `maze-1980`, `doom` **DooM**) plus **SpessaSynth (`AudioWorklet`) + `TimGM6mb.sf2` SoundFont** engine for automatic multi-track **MIDI playlists** (e.g., 23 DooM tracks, 7 SONIC tracks), MP3/OGG playback, and automatic 5% BGM ducking during MP4 video previews.
 - **EmulationStation-style preview layout:** dedicated top-center `Wheel` logo above the video, straddling bottom-left `Box Art` (with automatic anti-duplicate Screenshot logic), `SPINCADE × [Platform] — NO MEDIA` vector fallback card, HTTP `206` MP4 streaming, and Attract-Mode video screensaver.
