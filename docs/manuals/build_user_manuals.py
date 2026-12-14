@@ -865,11 +865,7 @@ def render_html(code: str, tr: Dict[str, object], shots: Dict[str, str]) -> str:
   <div>
     <div class="cover-banner">
       <div class="cover-top">
-        <svg width="56" height="56" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="9.5" stroke="#00f5ff" stroke-width="2" stroke-dasharray="16 6" />
-          <circle cx="12" cy="12" r="4.8" stroke="#ff00aa" stroke-width="2" />
-          <circle cx="12" cy="12" r="2.1" fill="#00f5ff" />
-        </svg>
+        <img src="{shots['logo']}" alt="SpinCade" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:1.5px solid #00f5ff;box-shadow:0 0 14px rgba(0,245,255,0.45);" />
         <div>
           <div class="brand-word">SPINCADE</div>
           <div class="brand-sub">{tr['subtitle']}</div>
@@ -1017,6 +1013,7 @@ def render_html(code: str, tr: Dict[str, object], shots: Dict[str, str]) -> str:
 
 def main() -> None:
     shots = {
+        "logo": img_data_uri("spincade-icon.png"),
         "carousel": img_data_uri("01_carousel.png"),
         "gamelist": img_data_uri("02_gamelist.png"),
         "settings": img_data_uri("03_settings.png"),
