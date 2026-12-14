@@ -572,7 +572,97 @@ TRANSLATIONS: Dict[str, Dict[str, object]] = {
 }
 
 
+
+P6_REMOTE = {
+    "IT": {
+        "p6_title": "Controllo Remoto — Web Companion",
+        "p6_shot_cap": "Schermata reale — Web Companion v0.5.0 accessibile da smartphone, tablet o PC in rete.",
+        "p6_access_title": "Come accedere senza toccare SpinCade",
+        "p6_access_p": (
+            "Su Raspberry Pi 5 (RetroLab OS) apri il browser sulla stessa rete Wi-Fi e vai su "
+            "http://retrolab.local:8080/ (oppure http://<IP-del-Pi5>:8080/). Su Windows Desktop con SpinCade.exe "
+            "aperto, accedi in locale da http://127.0.0.1:8080/companion."
+        ),
+        "p6_feat_title": "Funzioni disponibili dal pannello remoto",
+        "p6_feat_items": [
+            "Gestione ROM & Upload: carica nuove ROM dal browser, seleziona la console e avvia la scansione selettiva.",
+            "Rotazione Monitor 0° ↔ 90° & Smart Stay: ruota il display motorizzato e verifica i sensori Hall in tempo reale.",
+            "Temi, Shader & Lingua Live: cambia tema SpinCade, filtro video RetroArch (CRT/Scanlines/LCD) e lingua all'istante.",
+            "Diagnostica BIOS (MD5), ROMset & Aggiornamenti: verifica l'integrità dei BIOS e controlla nuove release.",
+        ],
+    },
+    "EN": {
+        "p6_title": "Remote Control — Web Companion",
+        "p6_shot_cap": "Real screenshot — Web Companion v0.5.0 accessible from smartphone, tablet or PC on your network.",
+        "p6_access_title": "How to access without touching SpinCade",
+        "p6_access_p": (
+            "On Raspberry Pi 5 (RetroLab OS), open a browser on the same Wi-Fi network and visit "
+            "http://retrolab.local:8080/ (or http://<Pi5-IP>:8080/). On Windows Desktop while SpinCade.exe is "
+            "running, open http://127.0.0.1:8080/companion locally."
+        ),
+        "p6_feat_title": "Features available from the remote dashboard",
+        "p6_feat_items": [
+            "ROM Manager & Upload: upload new ROMs from your browser, pick a platform and trigger selective scans.",
+            "Monitor Rotation 0° ↔ 90° & Smart Stay: rotate the motorized display and monitor Hall sensors live.",
+            "Live Themes, Shaders & Language: switch SpinCade themes, RetroArch shaders and UI language instantly.",
+            "BIOS (MD5) Diagnostics, ROMset Check & Updates: verify BIOS integrity and check for new releases.",
+        ],
+    },
+    "ES": {
+        "p6_title": "Control Remoto — Web Companion",
+        "p6_shot_cap": "Captura real — Web Companion v0.5.0 accesible desde móvil, tablet o PC en tu red.",
+        "p6_access_title": "Cómo acceder sin tocar SpinCade",
+        "p6_access_p": (
+            "En Raspberry Pi 5 (RetroLab OS), abre el navegador en la misma red Wi-Fi y entra en "
+            "http://retrolab.local:8080/ (o http://<IP-del-Pi5>:8080/). En Windows Desktop con SpinCade.exe "
+            "abierto, accede localmente en http://127.0.0.1:8080/companion."
+        ),
+        "p6_feat_title": "Funciones disponibles desde el panel remoto",
+        "p6_feat_items": [
+            "Gestión de ROMs y Subida: sube nuevas ROMs desde el navegador, elige la consola y escanea de forma selectiva.",
+            "Rotación de Monitor 0° ↔ 90° y Smart Stay: gira la pantalla motorizada y supervisa los sensores Hall en vivo.",
+            "Temas, Shaders e Idioma en Vivo: cambia tema, filtro RetroArch (CRT/Scanlines/LCD) e idioma al instante.",
+            "Diagnóstico BIOS (MD5), ROMset y Actualizaciones: verifica la integridad de las BIOS y busca nuevas versiones.",
+        ],
+    },
+    "DE": {
+        "p6_title": "Fernsteuerung — Web Companion",
+        "p6_shot_cap": "Echter Screenshot — Web Companion v0.5.0 per Smartphone, Tablet oder PC im Netzwerk.",
+        "p6_access_title": "Zugriff ohne SpinCade direkt zu bedienen",
+        "p6_access_p": (
+            "Öffne auf dem Raspberry Pi 5 (RetroLab OS) im selben WLAN den Browser unter "
+            "http://retrolab.local:8080/ (oder http://<Pi5-IP>:8080/). Unter Windows Desktop öffne bei laufender "
+            "SpinCade.exe lokal http://127.0.0.1:8080/companion."
+        ),
+        "p6_feat_title": "Funktionen im Remote-Dashboard",
+        "p6_feat_items": [
+            "ROM-Verwaltung & Upload: lade neue ROMs im Browser hoch, wähle eine Konsole und starte gezielte Scans.",
+            "Monitor-Rotation 0° ↔ 90° & Smart Stay: drehe das Display und prüfe die Hall-Sensoren live.",
+            "Live-Themes, Shader & Sprache: wechsle Themes, RetroArch-Shader und Sprache in Echtzeit.",
+            "BIOS-Prüfung (MD5), ROMset & Updates: prüfe BIOS-Integrität und suche nach neuen Releases.",
+        ],
+    },
+    "FR": {
+        "p6_title": "Contrôle à Distance — Web Companion",
+        "p6_shot_cap": "Capture réelle — Web Companion v0.5.0 accessible depuis smartphone, tablette ou PC sur le réseau.",
+        "p6_access_title": "Comment y accéder sans toucher à SpinCade",
+        "p6_access_p": (
+            "Sur Raspberry Pi 5 (RetroLab OS), ouvrez un navigateur sur le même réseau Wi-Fi à l'adresse "
+            "http://retrolab.local:8080/ (ou http://<IP-du-Pi5>:8080/). Sur Windows Desktop avec SpinCade.exe "
+            "ouvert, accédez localement à http://127.0.0.1:8080/companion."
+        ),
+        "p6_feat_title": "Fonctions disponibles depuis le tableau de bord distant",
+        "p6_feat_items": [
+            "Gestionnaire de ROMs & Envoi : envoyez de nouvelles ROMs depuis le navigateur et lancez un scan sélectif.",
+            "Rotation Écran 0° ↔ 90° & Smart Stay : pivotez l'écran motorisé et surveillez les capteurs Hall en direct.",
+            "Thèmes, Shaders & Langue en Direct : changez de thème, de filtre RetroArch et de langue instantanément.",
+            "Diagnostic BIOS (MD5), ROMset & Mises à jour : vérifiez l'intégrité des BIOS et les nouvelles versions.",
+        ],
+    },
+}
+
 def render_html(code: str, tr: Dict[str, object], shots: Dict[str, str]) -> str:
+    p6 = P6_REMOTE[code]
     def li_list(items: List[str]) -> str:
         return "".join(f"<li>{x}</li>" for x in items)
 
@@ -801,7 +891,7 @@ def render_html(code: str, tr: Dict[str, object], shots: Dict[str, str]) -> str:
   </div>
   <div class="footer">
     <span>SpinCade v0.5.0 — by Davide A. Cusano — RetroLab © 2026</span>
-    <span>1 / 5</span>
+    <span>1 / 6</span>
   </div>
 </div>
 
@@ -824,7 +914,7 @@ def render_html(code: str, tr: Dict[str, object], shots: Dict[str, str]) -> str:
   </div>
   <div class="footer">
     <span>SpinCade v0.5.0 — by Davide A. Cusano — RetroLab © 2026</span>
-    <span>2 / 5</span>
+    <span>2 / 6</span>
   </div>
 </div>
 
@@ -845,7 +935,7 @@ def render_html(code: str, tr: Dict[str, object], shots: Dict[str, str]) -> str:
   </div>
   <div class="footer">
     <span>SpinCade v0.5.0 — by Davide A. Cusano — RetroLab © 2026</span>
-    <span>3 / 5</span>
+    <span>3 / 6</span>
   </div>
 </div>
 
@@ -870,7 +960,7 @@ def render_html(code: str, tr: Dict[str, object], shots: Dict[str, str]) -> str:
   </div>
   <div class="footer">
     <span>SpinCade v0.5.0 — by Davide A. Cusano — RetroLab © 2026</span>
-    <span>4 / 5</span>
+    <span>4 / 6</span>
   </div>
 </div>
 
@@ -893,7 +983,30 @@ def render_html(code: str, tr: Dict[str, object], shots: Dict[str, str]) -> str:
   </div>
   <div class="footer">
     <span>SpinCade v0.5.0 — by Davide A. Cusano — RetroLab © 2026</span>
-    <span>5 / 5</span>
+    <span>5 / 6</span>
+  </div>
+</div>
+
+<!-- PAGE 6: REMOTE CONTROL (WEB COMPANION) -->
+<div class="page">
+  <div>
+    <h2>{p6['p6_title']}</h2>
+    <div class="shot-wrap">
+      <img src="{shots['companion']}" alt="Web Companion" style="max-height:112mm;object-fit:contain;background:#070c18;" />
+      <div class="shot-cap">{p6['p6_shot_cap']}</div>
+    </div>
+
+    <h3>{p6['p6_access_title']}</h3>
+    <p>{p6['p6_access_p']}</p>
+
+    <h3>{p6['p6_feat_title']}</h3>
+    <ul class="bullet-list">
+      {"".join(f"<li>{item}</li>" for item in p6['p6_feat_items'])}
+    </ul>
+  </div>
+  <div class="footer">
+    <span>SpinCade v0.5.0 — by Davide A. Cusano — RetroLab © 2026</span>
+    <span>6 / 6</span>
   </div>
 </div>
 
@@ -907,6 +1020,7 @@ def main() -> None:
         "carousel": img_data_uri("01_carousel.png"),
         "gamelist": img_data_uri("02_gamelist.png"),
         "settings": img_data_uri("03_settings.png"),
+        "companion": img_data_uri("04_web_companion.jpg"),
     }
 
     for code, tr in TRANSLATIONS.items():
