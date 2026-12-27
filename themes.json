@@ -1,0 +1,32 @@
+[
+  {
+    "id": "hyrule-quest",
+    "name": "Hyrule Quest (Zelda)",
+    "subtitle": "Foresta Smeraldo, Triforza 3D & 9 tracce MIDI (Title 5 + BOTW)",
+    "category": "community",
+    "author": "Davide A. Cusano — RetroLab",
+    "version": "1.1.0",
+    "size_kb": 185,
+    "swatch": "linear-gradient(135deg, #071f14 20%, #22c55e 60%, #facc15)"
+  },
+  {
+    "id": "outrun-86",
+    "name": "OutRun '86",
+    "subtitle": "Tramonto Miami, autostrada neon 60 FPS & 5 tracce MIDI",
+    "category": "community",
+    "author": "Davide A. Cusano — RetroLab",
+    "version": "1.1.0",
+    "size_kb": 140,
+    "swatch": "linear-gradient(135deg, #1a0b2e 20%, #ff2e93 60%, #00e5ff)"
+  },
+  {
+    "id": "metal-slug",
+    "name": "Metal Mission (Metal Slug)",
+    "subtitle": "Radar tattico Neo Geo, scintille pixel-art & 18 tracce MIDI",
+    "category": "community",
+    "author": "Davide A. Cusano — RetroLab",
+    "version": "1.1.0",
+    "size_kb": 260,
+    "swatch": "linear-gradient(135deg, #141a10 20%, #84cc16 60%, #f59e0b)"
+  }
+]
